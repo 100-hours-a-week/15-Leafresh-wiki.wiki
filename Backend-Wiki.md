@@ -1,7 +1,7 @@
 # Leafresh Backend Wiki
 
 ### [서비스 바로가기]()
-[Backend Repository]()
+[Backend Repository](https://github.com/100-hours-a-week/15-Leafresh-BE)
 
 <br />
 

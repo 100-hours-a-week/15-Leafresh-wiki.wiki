@@ -48,6 +48,15 @@ Backend | ex.Sprint Boot
 <br>
 
 ## 개발 일정
+기간 | 주요 작업
+-- | -- 
+MM/DD ~ MM/DD | 기획
+MM/DD ~ MM/DD | 디자인
+MM/DD ~ MM/DD | 개발
+MM/DD ~ MM/DD | 테스팅 및 배포
+<br>
+
+## 아키텍처 구조
 > (이미지 혹은 도식 첨부)
 <br>
 

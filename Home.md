@@ -29,8 +29,13 @@
 
 이름 | 역할 | 주요 업무
 -- | -- | --
-kellyn.lee(이가은) | 인공지능 | -
-이름 | 프론트엔드 | -
+kellyn.lee(이가은) | AI | -
+mac.lee(이원호) | AI | -
+izzy.lee(이주미) | CL | -
+andrea.jeon(전찬호) | CL | -
+noah.kim(김지호) | FE | -
+wren.kim(김시은) | BE | -
+huni.kwon(권상훈) | FE | -
 <br>
 
 ## 주요 기능
@@ -44,8 +49,10 @@ kellyn.lee(이가은) | 인공지능 | -
 
 분류 | 기술
 -- | -- 
-Frontend | ex.React, TypeScript
-Backend | ex.Sprint Boot
+FE | ex.React, TypeScript
+BE | ex.Sprint Boot
+AI | -
+CL | -
 <br>
 
 ## 개발 일정

@@ -31,7 +31,7 @@
 -- | -- | --
 kellyn.lee(이가은) | AI | 챗봇 개발
 mac.lee(이원호) | AI | 이미지 분석 모델 개발
-izzy.lee(이주미) | CL | -
+izzy.lee(이주미) | CL | 자원 배포 및 관리, 인프라 자동화 
 andrea.jeon(전찬호) | CL | -
 noah.kim(김지호) | FE | 디자인, 프론트엔드 개발
 huni.kwon(권상훈) | FE | -
@@ -45,7 +45,7 @@ wren.kim(김시은) | BE | 백엔드 전체 API 개발
 FE | TypeScript 5, Next.js 15, Tanstack Query 5, Styled Components 6, zustand 5
 BE | Java 21, Spring Boot 3.4.4, MySQL 8.0.41, Redis, etc.
 AI | OCR, OpenAI API, LangChain, LangGraph, RAG, chromaDB, FastAPI etc.
-CL | -
+CL | AWS-EC2,EKS,ECS,RDS, Terraform, GitHub Actions, etc. 
 <br>
 
 ## 주요 기능

@@ -32,7 +32,25 @@
 
 | 이름 (업무 항목)                     | 기간                               | 담당자 |
 |--------------------------------------|------------------------------------|--------|
-| [업무 이름 - 단계]                   | 2099년 00월 00일 → 2099년 00월 00일 | [이름] |
-| [업무 이름 - 단계]                   | 2099년 00월 00일 → 2099년 00월 00일 | [이름] |
-| [업무 이름 - 단계]                   | 2099년 00월 00일 → 2099년 00월 00일 | [이름] |
-| [업무 이름 - 단계]                   | 2099년 00월 00일 → 2099년 00월 00일 | [이름] |
+| AWS 스택별 IAM 계정 생성                   | 2025년 04월 07일 → 2025년 04월 07일 | @jchanho99 @pieceofizzy |
+| GCP 개인별 계정 생성                   | 2025년 04월 07일 → 2025년 04월 08일 | @jchanho99 @pieceofizzy |
+| 인프라 아키텍처 v1 설계                   | 2025년 04월 07일 → 2025년 04월 08일 | @jchanho99 @pieceofizzy |
+| GCP VPC 설정 및 연결 확인                   | 2025년 04월 08일 → 2025년 04월 10일 | @jchanho99 @pieceofizzy |
+| GCP VM 생성 및 어플리케이션 배포 설정(오픈할 포트, SG, etc.)                   | 2025년 04월 08일 → 2025년 04월 10일 | @jchanho99 @pieceofizzy |
+| GCP leafresh v1 적용 및 피드백 반영                   | 2025년 04월 10일 → 2025년 04월 15일 | @jchanho99 @pieceofizzy |
+| GCP leafresh v1 코드 빌드 방식으로 어플리케이션 배포                 | 2025년 04월 12일 → 2025년 04월 15일 | @jchanho99 @pieceofizzy |
+| 인프라 아키텍처 v2 설계                   | 2025년 04월 16일 → 2025년 04월 17일 | @jchanho99 @pieceofizzy |
+| GCP GPU 예약 진행                  | 2025년 04월 16일 → 2025년 04월 17일 | @jchanho99 @pieceofizzy |
+| Local Dockerfile, Docker-compose.yaml 작성                   | 2025년 04월 18일 → 2025년 04월 21일 | @jchanho99 @pieceofizzy |
+| Local Dockerfile, Docker-compose.yaml 테스트                   | 2025년 04월 18일 → 2025년 04월 21일 | @jchanho99 @pieceofizzy |
+| GCP Cloud Run 설정 및 연결 확인                   | 2025년 04월 22일 → 2025년 04월 23일 | @jchanho99 @pieceofizzy |
+| GCP leafresh v2 적용 및 피드백 반영                   | 2025년 04월 24일 → 2025년 04월 27일 | @jchanho99 @pieceofizzy |
+| GCP leafresh v2 Github Actions로 컨테이너 빌드 및 자동화                   | 2025년 04월 24일 → 2025년 04월 27일 | @jchanho99 @pieceofizzy |
+| 인프라 아키텍처 v3 설계                   | 2025년 04월 28일 → 2025년 04월 29일 | @jchanho99 @pieceofizzy |
+| GCP GPU 적용 및 연결 확인                  | 2025년 04월 30일 → 2025년 05월 02일 | @jchanho99 @pieceofizzy |
+| GCP 통신 및 트래픽 안정화                  | 2025년 05월 03일 → 2025년 05월 06일 | @jchanho99 @pieceofizzy |
+| GCP leafresh v3 적용 및 피드백 반영                  | 2025년 05월 03일 → 2025년 05월 07일 | @jchanho99 @pieceofizzy |
+| 인프라 아키텍처 v4 설계                   | 2025년 05월 08일 → 2025년 05월 10일 | @jchanho99 @pieceofizzy |
+| Terraform GCP -> AWS 프로비저닝                  | 2025년 05월 10일 → 2025년 05월 14일 | @jchanho99 @pieceofizzy |
+| AWS Terraform 정상 작동여부 확인                  | 2025년 05월 14일 → 2025년 05월 16일 | @jchanho99 @pieceofizzy |
+|                   | 2025년 05월 07일 → 2025년 05월 11일 | @jchanho99 @pieceofizzy |

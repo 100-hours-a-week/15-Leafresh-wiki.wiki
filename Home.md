@@ -35,7 +35,7 @@ izzy.lee(이주미) | CL | -
 andrea.jeon(전찬호) | CL | -
 noah.kim(김지호) | FE | -
 huni.kwon(권상훈) | FE | -
-wren.kim(김시은) | BE | -
+wren.kim(김시은) | BE | 백엔드 전체 API 개발
 <br>
 
 ## 기술 스택

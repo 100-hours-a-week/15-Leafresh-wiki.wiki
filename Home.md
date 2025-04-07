@@ -43,7 +43,7 @@ huni.kwon(권상훈) | FE | -
 분류 | 기술
 -- | -- 
 FE | ex.React, TypeScript
-BE | ex.Sprint Boot
+BE | Java 21, Spring Boot 3, MySQL, Redis, etc
 AI | -
 CL | -
 <br>

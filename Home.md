@@ -33,7 +33,7 @@ kellyn.lee(이가은) | AI | 챗봇 개발
 mac.lee(이원호) | AI | 이미지 분석 모델 개발
 izzy.lee(이주미) | CL | -
 andrea.jeon(전찬호) | CL | -
-noah.kim(김지호) | FE | -
+noah.kim(김지호) | FE | 디자인, 프론트엔드 개발
 huni.kwon(권상훈) | FE | -
 wren.kim(김시은) | BE | 백엔드 전체 API 개발
 <br>
@@ -42,7 +42,7 @@ wren.kim(김시은) | BE | 백엔드 전체 API 개발
 
 분류 | 기술
 -- | -- 
-FE | ex.React, TypeScript
+FE | TypeScript 5, Next.js 15, Tanstack Query 5, Styled Components v6, zustand v5
 BE | Java 21, Spring Boot 3.4.4, MySQL 8.0.41, Redis, etc.
 AI | OCR, OpenAI API, LangChain, LangGraph, RAG, chromaDB, FastAPI etc.
 CL | -
@@ -82,8 +82,9 @@ CL | -
 <br>
 
 ## 하위 위키 보기
-- [Backend Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend-Wiki)
 - [Frontend Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend-Wiki)
+- [Backend Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend-Wiki)
+
 <br>
 
 ## Link

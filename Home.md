@@ -34,8 +34,8 @@ mac.lee(이원호) | AI | -
 izzy.lee(이주미) | CL | -
 andrea.jeon(전찬호) | CL | -
 noah.kim(김지호) | FE | -
-wren.kim(김시은) | BE | -
 huni.kwon(권상훈) | FE | -
+wren.kim(김시은) | BE | -
 <br>
 
 ## 기술 스택

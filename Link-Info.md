@@ -10,7 +10,7 @@
 ### [ERD](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
 
 
-### [TC, TS URL]()
+### [TC, TS URL](https://docs.google.com/document/d/1ziFFdIbTo-D_8MvCOPYCJxtZL3PALkcaFOmGfLIXGb4/edit?tab=t.0)
 
 
 ### [클라우드 비용 관리](https://docs.google.com/spreadsheets/d/1TMvlcs1QSN0vZ5sptAX5_PS7CHkM-5AmkyHit462x-U/edit?gid=0#gid=0)

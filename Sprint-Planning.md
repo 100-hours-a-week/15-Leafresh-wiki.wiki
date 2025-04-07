@@ -66,9 +66,9 @@
 | 4        | 1         | 로그인, 회원가입 구현   | 3              | @sunsetdust, @jihostudy | 카카오 로그인, 회원가입 구현, Token 사용 |
 | 4        | 2         |  헤더, 푸터 구현  | 1              | @sunsetdust, @jihostudy | 햄버거 버튼 애니메이션 사용 |
 | 4        | 3         |  메인 페이지 구현  | 3              | @sunsetdust, @jihostudy | 나무 애니메이션 서칭, 서비스 소개 작성 |
-| 4        | 4         | 챌린지 페이지 구현   | 1              | @sunsetdust, @jihostudy | 이벤트 논의 |
+| 4        | 4         | 챌린지 페이지 구현   | 2              | @sunsetdust, @jihostudy | 이벤트 논의 |
 | 4        | 5         | 단체 챌린지, 개인 챌린지 화면 구현   | 3              | @sunsetdust, @jihostudy | 참여 시 카메라 연동, 유의 사항 페이지 작성 |
-| 4        | 6         |  챌린지 인증 결과 적용  | 1              | @sunsetdust, @jihostudy | 결과에 따라 컴포넌트 다르게 표현 |
+| 4        | 6         |  챌린지 인증 결과 적용  | 2              | @sunsetdust, @jihostudy | 결과에 따라 컴포넌트 다르게 표현 |
 | 4        | 7         | 인증 페이지 구현   | 3              | @sunsetdust, @jihostudy | 참여 중, 완료 다르게 표시 |
 | 4        | 8         | 챗봇 구현   | 3              | @sunsetdust, @jihostudy | 해당 컴포넌트 클릭 시, 챗봇 영역 시각화 |
 | 4        | 9         | 코드 리뷰   | 2              | @sunsetdust, @jihostudy | 코드 리뷰를 통한 수정사항 파악 |
@@ -77,14 +77,14 @@
 | 5        | 3         | 게시글 커뮤니티 페이지 구현   | 3              | @sunsetdust, @jihostudy | grid 배치 |
 | 5        | 4         | 나뭇잎 상점 페이지 구현| 2              | @sunsetdust, @jihostudy | 핫딜 적용 |
 | 6        | 1         | 유지보수   | 3              | @sunsetdust, @jihostudy | 2차 배포 후 유지보수 |
-| 6        | 2         | 게시글에 태그 적용   | 2              | @sunsetdust, @jihostudy | 태그 여러 개 추가 |
+| 6        | 2         | 게시글에 태그 적용   | 3              | @sunsetdust, @jihostudy | 태그 여러 개 추가 |
 | 6        | 3         | pwa 적용   | 3              | @sunsetdust, @jihostudy | 알림 기능 추가 |
 | 6        | 4         | 코드 리뷰   | 2              | @sunsetdust, @jihostudy | 코드 리뷰 |
 | 7        | 1         | 유지보수   | 4              | @sunsetdust, @jihostudy | 2차 배포 후, 유지보수 |
 | 7        | 2         | 4차 배포 업데이트 개발   | 5              | @sunsetdust, @jihostudy | 4차 업데이트에 대한 논의 필요|
 | 7        | 3         | 코드 리뷰   | 2              | @sunsetdust, @jihostudy | 코드 리뷰 |
 
-**플래닝 포인트: 0**
+**플래닝 포인트: 76**
 
 
 <br />

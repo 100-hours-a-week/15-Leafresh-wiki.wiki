@@ -34,7 +34,7 @@ mac.lee(이원호) | AI | 이미지 분석 모델 개발
 izzy.lee(이주미) | CL | 자원 배포 및 관리, 인프라 자동화 
 andrea.jeon(전찬호) | CL | 아키텍처 설계 및 인프라 자동화
 noah.kim(김지호) | FE | 디자인, 프론트엔드 개발
-huni.kwon(권상훈) | FE | -
+huni.kwon(권상훈) | FE | 디자인, 프론트엔드 개발
 wren.kim(김시은) | BE | 백엔드 전체 API 개발
 <br>
 

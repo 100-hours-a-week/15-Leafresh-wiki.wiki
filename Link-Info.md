@@ -16,3 +16,4 @@
 ### [클라우드 비용 관리](https://docs.google.com/spreadsheets/d/1TMvlcs1QSN0vZ5sptAX5_PS7CHkM-5AmkyHit462x-U/edit?gid=0#gid=0)
 
 
+### [PPT](https://docs.google.com/presentation/d/1enl9Wrnzt7NKesEdUH4kPAK1u38_6Hoib6hOVgkcWvo/edit#slide=id.p)

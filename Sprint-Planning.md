@@ -184,15 +184,11 @@
 | 4 | 1 | 인프라 아키텍처 v3 (GCP 안정화, Terraform) 설계 | 3 | @pieceofizzy, @jchanho99 | 기존 구성 안정화 및 코드화 준비 |
 | 4 | 2 | GCP 아키텍처 v3 적용 및 피드백 반영 | 3 | @pieceofizzy, @jchanho99 | 운영 중 발생한 이슈 해결 및 개선 적용 |
 | 4 | 3 | 통신 및 트래픽 안정화 구성 및 적용 | 3 | @pieceofizzy, @jchanho99 | 서비스 간 연결 안정성과 성능 확보 |
-| 5 | 1 | 인프라 아키텍처 v4 (AWS ECS) 설계 | 3 | @pieceofizzy, @jchanho99 | AWS 마이그레이션을 위한 아키텍처 초안 수립 |
-| 5 | 2 | Terraform: GCP to AWS 전환 및 작동 여부 확인 | 4 | @pieceofizzy, @jchanho99 | IaC 기반 AWS 인프라 구축 가능성 확인 |
-| 5 | 3 | AWS 비밀관리 적용 | 3 | @pieceofizzy, @jchanho99 | 환경 변수와 민감 정보의 안전한 관리 |
-| 5 | 4 | AWS Prod 환경 확장 및 환경 구분 적용 | 3 | @pieceofizzy, @jchanho99 | 개발/운영 분리 및 멀티환경 구성 |
-| 5 | 5 | AWS CI/CD, 리팩토링, 문서화 | 4 | @pieceofizzy, @jchanho99 | 운영 자동화 기반 및 협업을 위한 문서 정리 |
-| 5 | 6 | AWS DB 스케일링 적용 | 3 | @pieceofizzy, @jchanho99 | 서비스 확장에 따른 데이터 처리 대응 |
-| 5 | 7 | AWS CloudWatch Agent 적용 (S3 연동) | 3 | @pieceofizzy, @jchanho99 | 로그 및 메트릭 수집 기반 마련 |
-| 5 | 8 | AWS 통신 및 트래픽 안정화 구성 및 적용 | 3 | @pieceofizzy, @jchanho99 | ECS 기반 운영 안정화 작업 |
-| 5 | 9 | AWS 장애 대응 문서화 | 2 | @pieceofizzy, @jchanho99 | 장애 발생 시 빠른 대응을 위한 문서 정리 |
+| 5 | 1 | AWS ECS 기반 인프라 전환 설계 및 Terraform 이행 | 5 | @pieceofizzy, @jchanho99 | AWS 환경 전환을 위한 IaC 기반 ECS 구성 확립 |
+| 5 | 2 | 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, @jchanho99 | 보안 및 환경 안정성 확보 |
+| 5 | 3 | CI/CD 및 배포 자동화 구성 | 3 | @pieceofizzy, @jchanho99 | 운영 배포 흐름을 자동화하고 문서화하여 협업 효율 향상 |
+| 5 | 4 | 운영 성능 향상을 위한 인프라 최적화 | 5 | @pieceofizzy, @jchanho99 | 확장성과 운영 모니터링 향상을 위한 리소스 튜닝 |
+| 5 | 5 | 장애 대응 프로세스 문서화 | 2 | @pieceofizzy, @jchanho99 | 장애 발생 시 빠른 대응을 위한 문서 기반 마련 |
 | 6 | 1 | 최종 배포 테스트 및 디버깅 | 3 | @pieceofizzy, @jchanho99 | AWS ECS 기반 전체 시스템의 안정성 확인 및 예외 상황 대응력 점검 |
 | 6 | 2 | 리허설 배포 및 장애 대응 시뮬레이션 | 4 | @pieceofizzy, @jchanho99 | 무중단 배포/롤백 시나리오 수행으로 운영 신뢰성 확보 |
 | 6 | 3 | CloudWatch + Fluent Bit 로그 파이프라인 구성 | 2 | @pieceofizzy, @jchanho99 | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 |

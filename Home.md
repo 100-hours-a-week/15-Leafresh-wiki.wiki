@@ -29,8 +29,8 @@
 
 이름 | 역할 | 주요 업무
 -- | -- | --
-kellyn.lee(이가은) | AI | -
-mac.lee(이원호) | AI | -
+kellyn.lee(이가은) | AI | 챗봇 개발
+mac.lee(이원호) | AI | 이미지 분석 모델 개발
 izzy.lee(이주미) | CL | -
 andrea.jeon(전찬호) | CL | -
 noah.kim(김지호) | FE | -
@@ -43,8 +43,8 @@ wren.kim(김시은) | BE | 백엔드 전체 API 개발
 분류 | 기술
 -- | -- 
 FE | ex.React, TypeScript
-BE | Java 21, Spring Boot 3.4.4, MySQL 8.0.41, Redis, etc
-AI | -
+BE | Java 21, Spring Boot 3.4.4, MySQL 8.0.41, Redis, etc.
+AI | OCR, OpenAI API, LangChain, LangGraph, RAG, chromaDB, FastAPI etc.
 CL | -
 <br>
 

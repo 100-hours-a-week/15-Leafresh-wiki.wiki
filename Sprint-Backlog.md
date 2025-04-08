@@ -93,9 +93,9 @@
 | **GCP** VPC 설정 확인 | 2025년 04월 15일 → 2025년 04월 16일 | @jchanho99, @pieceofizzy |
 | **GCP** VM 생성 및 어플리케이션 배포 설정(오픈 포트, SG, etc.) | 2025년 04월 16일 → 2025년 04월 17일 | @jchanho99, @pieceofizzy |
 | **GCP** 생성 인스턴스와 email, discord 연동 설정 | 2025년 04월 17일 → 2025년 04월 18일 | @jchanho99, @pieceofizzy |
-|**GCP** 아키텍처 v1 적용 및 피드백 반영 | 2025년 04월 19일 → 2025년 04월 22일 | @jchanho99, @pieceofizzy |
+|**GCP** 아키텍처 v1 적용 및 유지 보수 | 2025년 04월 19일 → 2025년 04월 22일 | @jchanho99, @pieceofizzy |
 | **GCP** 아키텍처 v1 코드 빌드 방식으로 어플리케이션 배포 및 테스트 | 2025년 04월 23일 → 2025년 04월 27일 | @jchanho99, @pieceofizzy |
-| **인프라** 아키텍처 v2 (Docker Container, Terraform: GCP, Grafana + Prometheus) 설계 | 2025년 04월 28일 → 2025년 05월 01일 | @jchanho99, @pieceofizzy |
+| **인프라** 아키텍처 v2 (Docker Container,Grafana + Prometheus, Terraform: GCP) 설계 | 2025년 04월 28일 → 2025년 05월 01일 | @jchanho99, @pieceofizzy |
 | **Local** Dockerfile, Docker-compose.yaml 작성 | 2025년 05월 01일 → 2025년 05월 03일 | @jchanho99, @pieceofizzy |
 | **Local** Dockerfile, Docker-compose.yaml 테스트 | 2025년 05월 01일 → 2025년 05월 03일 | @jchanho99, @pieceofizzy |
 | **GCP** Cloud Run 설정 및 연결 확인 | 2025년 05월 04일 → 2025년 05월 05일 | @jchanho99, @pieceofizzy |
@@ -103,20 +103,20 @@
 | **GCP** 아키텍처 v2 Github Actions로 컨테이너 빌드 및 자동화 | 2025년 05월 06일 → 2025년 05월 08일 | @jchanho99, @pieceofizzy |
 | **GCP** 아키텍처 v2 무중단 배포 기초 테스트 | 2025년 05월 08일 → 2025년 05월 11일 | @jchanho99, @pieceofizzy |
 | **인프라** 아키텍처 v3 (GCP 안정화, Terraform: GCP) 설계 | 2025년 05월 12일 → 2025년 05월 13일 | @jchanho99, @pieceofizzy | 
-| **GCP** 아키텍처 v3 적용 및 피드백 반영, 통신 및 트래픽 안정화 구성 및 적용 | 2025년 05월 14일 → 2025년 05월 18일 | @jchanho99, @pieceofizzy |
+| **GCP** 아키텍처 v3 적용 및 유지보수 | 2025년 05월 14일 → 2025년 05월 18일 | @jchanho99, @pieceofizzy |
 | **인프라** 아키텍처 v4 (AWS ECS, Terraform: GCP to AWS) 설계 | 2025년 05월 19일 → 2025년 05월 20일 | @jchanho99, @pieceofizzy |
-| **Terraform**: from GCP to AWS 및 작동여부 확인 | 2025년 05월 21일 → 2025년 05월 25일 | @jchanho99, @pieceofizzy |
+| **AWS** 아키텍처 v4 적용 및 작동여부 확인 | 2025년 05월 21일 → 2025년 05월 25일 | @jchanho99, @pieceofizzy |
 | **AWS** 비밀관리 적용 | 2025년 05월 26일 → 2025년 05월 27일 | @jchanho99, @pieceofizzy | 
 | **AWS** Prod 환경 확장 및 환경별 구분 적용 | 2025년 05월 28일 → 2025년 05월 29일 | @jchanho99, @pieceofizzy | 
 | **AWS** CI/CD, 리팩토링, 문서화 | 2025년 05월 30일 → 2025년 06월 02일 | @jchanho99, @pieceofizzy |
 | **AWS** DB 스케일링 적용 | 2025년 06월 03일 → 2025년 06월 05일 | @jchanho99, @pieceofizzy |
 | **AWS** CloudWatch Agent 적용 (S3) | 2025년 06월 06일 → 2025년 06월 08일 | @jchanho99, @pieceofizzy |
-| **AWS** 통신 및 트래픽 안정화 구성 및 적용 | 2025년 06월 09일 → 2025년 06월 12일 | @jchanho99, @pieceofizzy |
+| **AWS** 서비스 유지보수 | 2025년 06월 09일 → 2025년 06월 12일 | @jchanho99, @pieceofizzy |
 | **AWS** 장애 대응 문서화 | 2025년 06월 13일 → 2025년 06월 15일 | @jchanho99, @pieceofizzy |
-| **인프라** 아키텍처 v5 (AWS EKS) 설계 | 2025년 06월 23일 → 2025년 06월 25일 | @jchanho99, @pieceofizzy | 
+| **인프라** 아키텍처 v5 (AWS EKS, Terraform: AWS) 설계 | 2025년 06월 23일 → 2025년 06월 25일 | @jchanho99, @pieceofizzy | 
 | **AWS** EKS 부하 테스트 설계 확인 | 2025년 06월 26일 → 2025년 06월 28일 | @jchanho99, @pieceofizzy |
-| **AWS** 아키텍처 v5 적용 및 피드백 반영 | 2025년 06월 29일 → 2025년 07월 03일 | @jchanho99, @pieceofizzy |
-| **Terraform** AWS 작성 및 작동여부 확인 | 2025년 07월 04일 → 2025년 07월 06일 | @jchanho99, @pieceofizzy |
+| **AWS** 아키텍처 v5 적용 및 유지 보수 | 2025년 06월 29일 → 2025년 07월 03일 | @jchanho99, @pieceofizzy |
+| **Terraform** AWS용 작성 및 작동여부 확인 | 2025년 07월 04일 → 2025년 07월 06일 | @jchanho99, @pieceofizzy |
 | **AWS** 부하 테스트 준비 | 2025년 07월 07일 → 2025년 07월 13일 | @jchanho99, @pieceofizzy |
 | **AWS** 부하 테스트 | 2025년 07월 14일 → 2025년 07월 18일 | @jchanho99, @pieceofizzy |
 | **AWS** 통신 및 트래픽 안정화 | 2025년 07월 19일 → 2025년 08월 01일 | @jchanho99, @pieceofizzy |

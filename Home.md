@@ -74,7 +74,7 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 <br>
 
 ## 아키텍처 구조
-> [(인프라 아키텍처 v1)](https://drive.google.com/file/d/1SXzzXrDeQIwihlRfmJkigSHT2YcapG-9/view?usp=drive_link)
+> [인프라 아키텍처 v1](https://drive.google.com/file/d/1SXzzXrDeQIwihlRfmJkigSHT2YcapG-9/view?usp=drive_link)
 <br>
 
 ## API 명세서

@@ -104,7 +104,7 @@
 | **GCP** 아키텍처 v2 무중단 배포 기초 테스트 | 2025년 05월 08일 → 2025년 05월 11일 | @jchanho99, @pieceofizzy |
 | **인프라** 아키텍처 v3 (GCP 안정화, Terraform: GCP) 설계 | 2025년 05월 12일 → 2025년 05월 13일 | @jchanho99, @pieceofizzy | 
 | **GCP** 아키텍처 v3 적용 및 피드백 반영, 통신 및 트래픽 안정화 구성 및 적용 | 2025년 05월 14일 → 2025년 05월 18일 | @jchanho99, @pieceofizzy |
-| **인프라** 아키텍처 v4 (AWS ECS) 설계 | 2025년 05월 19일 → 2025년 05월 20일 | @jchanho99, @pieceofizzy |
+| **인프라** 아키텍처 v4 (AWS ECS, Terraform: GCP to AWS) 설계 | 2025년 05월 19일 → 2025년 05월 20일 | @jchanho99, @pieceofizzy |
 | **Terraform**: from GCP to AWS 및 작동여부 확인 | 2025년 05월 21일 → 2025년 05월 25일 | @jchanho99, @pieceofizzy |
 | **AWS** 비밀관리 적용 | 2025년 05월 26일 → 2025년 05월 27일 | @jchanho99, @pieceofizzy | 
 | **AWS** Prod 환경 확장 및 환경별 구분 적용 | 2025년 05월 28일 → 2025년 05월 29일 | @jchanho99, @pieceofizzy | 

@@ -83,6 +83,8 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 ## 하위 위키 보기
 - [Frontend Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend-Wiki)
 - [Backend Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend-Wiki)
+- [AI Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Wiki)
+- [Cloud Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki)
 
 <br>
 

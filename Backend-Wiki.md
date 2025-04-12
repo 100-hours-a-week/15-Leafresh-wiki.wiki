@@ -118,7 +118,7 @@ deploy |
 <br />
 
 ## ERD
-> ERD 이미지 또는 링크 삽입
+> [Leafresh ERD](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
 
 <br />
 

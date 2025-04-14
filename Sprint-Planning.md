@@ -175,7 +175,8 @@
 | 1 | 1 | GCP 계정 생성 및 스택별 AWS IAM 권한 구성 | 1 | @pieceofizzy, (@jchanho99) | 클라우드 작업 및 협업을 위해 |
 | 1 | 2 | 초기 배초 전략 및 인프라 구성 논의 | 2 | @pieceofizzy, (@jchanho99) | 서비스 초기 배포 방식과 인프라 기본 구조를 명확하기 하기 위해  |
 | 2 | 1 | 인프라 아키텍처 v1 설계 | 2 | @jchanho99, (@pieceofizzy) | GCP 기반 서비스 배포를 위한 초기 구조 정의 |
-| 2 | 2 | GCP 아키텍처 v2 콘솔 태스트 | 2 | @jchanho99, (@pieceofizzy) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
+| 2 | 2 | GCP 아키텍처 v1 콘솔 태스트 | 2 | @jchanho99, (@pieceofizzy) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
+| 2 | 2 | GCP 아키텍처 v1 유지보수 | 2 | @jchanho99, (@pieceofizzy) | |
 | 3 | 1 | 인프라 아키텍처 v2 설계 (Docker 기반 + 모니터링 도구 포함) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환 및 모니터링 도입 준비 |
 | 3 | 2 | 로컬 개발 환경 컨테이너화 | 2 | @pieceofizzy, (@jchanho99) | 로컬에서 앱을 실행하고 테스트하기 위한 컨테이너 환경 구축 |
 | 3 | 3 | GCP Cloud Run 배포 테스트 | 3 | @pieceofizzy, (@jchanho99) | 서버리스 기반 GCP 배포환경 테스트 |

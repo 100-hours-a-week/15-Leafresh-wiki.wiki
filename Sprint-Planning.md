@@ -185,11 +185,12 @@
 | 4 | 1 | 인프라 아키텍처 v3 설계 (GCP 안정화, Terraform) | 3 | @jchanho99, (@pieceofizzy) | 기존 구성 안정화 및 코드화 준비 |
 | 4 | 2 | GCP 아키텍처 v3 적용 및 개선 | 3 | @jchanho99, (@pieceofizzy) | 운영 중 발생한 이슈 해결 및 개선 적용 |
 | 4 | 3 | GCP 통신 및 트래픽 안정화 구성 및 적용 | 3 | @jchanho99, (@pieceofizzy) | 서비스 간 연결 안정성과 성능 확보 |
-| 5 | 1 | 인프라 구조 v4 설계 및 AWS ECS 전환 준비 (Terraform 적용) | 5 | @pieceofizzy, (@jchanho99) | AWS 환경으로 전환, 코드 기반 인프라 구성 |
+
+| 5 | 1 | 인프라 구조 v4 설계 (AWS ECS 전환 준비 - Terraform 적용) | 5 | @pieceofizzy, (@jchanho99) | AWS 환경으로 전환, 코드 기반 인프라 구성 |
 | 5 | 2 | AWS 배포 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, (@jchanho99) | 보안 및 환경 안정성 확보 |
 | 5 | 3 | AWS 아키텍처 v4 테스트 | 3 | @pieceofizzy,(@jchanho99) | 자동화된 배포 환경을 적용 |
 | 5 | 4 | AWS 장애 대응 프로세스 문서화 | 2 | @pieceofizzy, (@jchanho99) | 장애 발생 시 빠른 대응을 위한 문서 기반 마련 |
-| 6 | 1 | 인프라 아키텍처 v5 (AWS EKS) 설계 | 4 | @pieceofizzy, (@jchanho99) | 확장성과 배포 자동화를 위한 K8s 전환 |
+| 6 | 1 | 인프라 아키텍처 v5 설계 (AWS EKS) | 4 | @pieceofizzy, (@jchanho99) | 확장성과 배포 자동화를 위한 K8s 전환 |
 | 6 | 2 | AWS 아키텍처 v5 적용 | 3 | @pieceofizzy, (@jchanho99) | 초기 적용 및 문제 해결을 통한 안정화 |
 | 6 | 3 | AWS CloudWatch + Fluent Bit 로그 파이프라인 구성 | 2 | @jchanho99, (@pieceofizzy) | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 |
 | 6 | 4 | AWS 트래픽 부하 대비 오토스케일링 테스트 | 3 | @jchanho99, (@pieceofizzy) | 유사 부하 환경에서 오토스케일링이 적절히 작동하는지 확인 |

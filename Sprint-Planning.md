@@ -175,15 +175,15 @@
 | 1 | 1 | GCP 계정 생성 및 스택별 AWS IAM 권한 구성 | 1 | @pieceofizzy, (@jchanho99) | 클라우드 작업 및 협업을 위해 |
 | 1 | 2 | 초기 배초 전략 및 인프라 구성 논의 | 2 | @pieceofizzy, (@jchanho99) | 서비스 초기 배포 방식과 인프라 기본 구조를 명확하기 하기 위해  |
 | 2 | 1 | 인프라 아키텍처 v1 설계 | 2 | @jchanho99, (@pieceofizzy) | GCP 기반 서비스 배포를 위한 초기 구조 정의 |
-| 2 | 2 | GCP 아키텍처 v1 콘솔 태스트 | 2 | @jchanho99, (@pieceofizzy) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
-| 2 | 2 | GCP 아키텍처 v1 유지보수 | 2 | @jchanho99, (@pieceofizzy) | |
+| 2 | 2 | GCP 아키텍처 v1 콘솔 테스트 | 2 | @jchanho99, (@pieceofizzy) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
+| 2 | 3 | GCP CI/CD 적용  | 3 | @jchanho99, (@pieceofizzy) | 배포 중 서비스 중단 없이 배포 가능한지 확인 |
+| 2 | 4 | GCP 아키텍처 v1 유지보수 | 2 | @jchanho99, (@pieceofizzy) | |
 | 3 | 1 | 인프라 아키텍처 v2 설계 (Docker 기반 + 모니터링 도구 포함) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환 및 모니터링 도입 준비 |
 | 3 | 2 | 로컬 개발 환경 컨테이너화 | 2 | @pieceofizzy, (@jchanho99) | 로컬에서 앱을 실행하고 테스트하기 위한 컨테이너 환경 구축 |
-| 3 | 3 | GCP Cloud Run 배포 테스트 | 3 | @pieceofizzy, (@jchanho99) | 서버리스 기반 GCP 배포환경 테스트 |
-| 3 | 4 | GCP 아키텍처 v2 적용 및 개선 | 3 | @pieceofizzy, (@jchanho99) | 작동 확인 후 설계 개선 |
+| 3 | 3 | GCP 아키텍처 v2 테스트 | 3 | @pieceofizzy, (@jchanho99) | |
+| 3 | 4 | GCP 아키텍처 v2 테스트 | 3 | @pieceofizzy, (@jchanho99) | |
 | 3 | 5 | Github Actions를 이용한 컨테이너 자동 빌드 및 배포 설정 | 4 | @pieceofizzy, (@jchanho99) | 자동 배포 기반 마련 및 안정성 확보 |
-| 3 | 6 | 무중단 배포 기초 테스트 | 3 | @pieceofizzy, (@jchanho99) | 배포 중 서비스 중단 없이 배포 가능한지 확인 |
-| 4 | 1 | 인프라 아키텍처 v3 (GCP 안정화, Terraform) 설계 | 3 | @jchanho99, (@pieceofizzy) | 기존 구성 안정화 및 코드화 준비 |
+| 4 | 1 | 인프라 아키텍처 v3 설계 (GCP 안정화, Terraform) | 3 | @jchanho99, (@pieceofizzy) | 기존 구성 안정화 및 코드화 준비 |
 | 4 | 2 | GCP 아키텍처 v3 적용 및 개선 | 3 | @jchanho99, (@pieceofizzy) | 운영 중 발생한 이슈 해결 및 개선 적용 |
 | 4 | 3 | 통신 및 트래픽 안정화 구성 및 적용 | 3 | @jchanho99, (@pieceofizzy) | 서비스 간 연결 안정성과 성능 확보 |
 | 5 | 1 | 인프라 구조 v4 설계 및 AWS ECS 전환 준비 (Terraform 적용) | 5 | @pieceofizzy, (@jchanho99) | AWS 환경으로 전환, 코드 기반 인프라 구성 |

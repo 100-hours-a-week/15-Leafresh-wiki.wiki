@@ -185,7 +185,6 @@
 | 4 | 1 | 인프라 아키텍처 v3 설계 (GCP 안정화, Terraform) | 3 | @jchanho99, (@pieceofizzy) | 기존 구성 안정화 및 코드화 준비 |
 | 4 | 2 | GCP 아키텍처 v3 적용 및 개선 | 3 | @jchanho99, (@pieceofizzy) | 운영 중 발생한 이슈 해결 및 개선 적용 |
 | 4 | 3 | GCP 통신 및 트래픽 안정화 구성 및 적용 | 3 | @jchanho99, (@pieceofizzy) | 서비스 간 연결 안정성과 성능 확보 |
-
 | 5 | 1 | 인프라 구조 v4 설계 (AWS ECS 전환 준비 - Terraform 적용) | 5 | @pieceofizzy, (@jchanho99) | AWS 환경으로 전환, 코드 기반 인프라 구성 |
 | 5 | 2 | AWS 배포 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, (@jchanho99) | 보안 및 환경 안정성 확보 |
 | 5 | 3 | AWS 아키텍처 v4 테스트 | 3 | @pieceofizzy,(@jchanho99) | 자동화된 배포 환경을 적용 |

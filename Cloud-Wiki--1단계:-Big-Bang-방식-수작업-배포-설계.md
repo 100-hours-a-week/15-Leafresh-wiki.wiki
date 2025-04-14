@@ -81,6 +81,18 @@
   1. Cloud DNS에서 A레코드 추가
   2. Firebase Hosting IP 주소와 연결
 
+### ✅ 배포 체크리스트
+
+| 단계 | 항목 | 담당자 | 상태 |
+|------|------|--------|------|
+| 0 | IAM 권한 설정 완료 | Izzy Lee | ☐ |
+| 1 | VPC/서브넷 생성 완료 | Izzy Lee | ☐ |
+| 2 | 방화벽 설정 완료 | Izzy Lee | ☐ |
+| 3 | GCE 인스턴스 생성 완료 | Izzy Lee | ☐ |
+| 4 | Cloud SQL 인스턴스 구성 | Izzy Lee | ☐ |
+| 5 | GCS 버킷 및 권한 구성 |  | ☐ |
+| 6 | Firebase 초기화 및 배포 |  | ☐ |
+| 7 | Cloud DNS 연결 설정 |  | ☐ |
 
 ## 도입 배경 및 한계 분석:
 

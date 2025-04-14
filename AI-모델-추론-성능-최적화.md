@@ -2,14 +2,22 @@
 
 ---
 
-25.04.14
 
-MODELS = {
-    "Mistral 7B v0.3": "mistralai/Mistral-7B-Instruct-v0.3",
-    "Zephyr 7B": "HuggingFaceH4/zephyr-7b-beta",
-    "OpenChat 3.5": "openchat/openchat-3.5-0106",
-    "Falcon 1B": "tiiuae/falcon-rw-1b"
-}
+### 모델
+
+- Mistral 7B v0.3
+- Zephyr 7B
+- OpenChat 3.5
+- Falcon 1B
+
+### 모델 성능 최적화
+---
+
+1. [성능 평가 기준]
+2. [모델 간의 성능 비교]
 - 해당 모델중 최신 & 실전 챗봇에 적합한 모델을 선정하기위해 품질 및 응답 속도 비교 진행
+3. [모델 경량화나 속도 개선 전략 등]
+
+
 
 

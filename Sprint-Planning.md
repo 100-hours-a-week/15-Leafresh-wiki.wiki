@@ -175,34 +175,34 @@
 | 1 | 1 | GCP 계정 생성 및 스택별 AWS IAM 권한 구성 | 1 | @pieceofizzy, (@jchanho99) | 클라우드 작업 및 협업을 위해 |
 | 1 | 2 | 초기 배초 전략 및 인프라 구성 논의 | 2 | @pieceofizzy, (@jchanho99) | 서비스 초기 배포 방식과 인프라 기본 구조를 명확하기 하기 위해  |
 | 2 | 1 | 인프라 아키텍처 v1 설계 | 2 | @jchanho99, (@pieceofizzy) | GCP 기반 서비스 배포를 위한 초기 구조 정의 |
-| 2 | 2 | GCP 아키텍처 v2 콘솔 배포 | 2 | @jchanho99, (@pieceofizzy) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
-| 3 | 1 | 인프라 아키텍처 v2 설계 (Docker 기반 + 모니터링 도구 포함) | 3 | @pieceofizzy, @jchanho99 | 컨테이너 기반 구조 전환 및 모니터링 도입 준비 |
-| 3 | 2 | 로컬 개발 환경 컨테이너화 | 2 | @pieceofizzy, @jchanho99 | 로컬에서 앱을 실행하고 테스트하기 위한 컨테이너 환경 구축 |
-| 3 | 3 | GCP Cloud Run 배포 테스트 | 3 | @pieceofizzy, @jchanho99 | 서버리스 기반 GCP 배포환경 테스트 |
-| 3 | 4 | GCP 아키텍처 v2 적용 및 개선 | 3 | @pieceofizzy, @jchanho99 | 작동 확인 후 설계 개선 |
-| 3 | 5 | Github Actions를 이용한 컨테이너 자동 빌드 및 배포 설정 | 4 | @pieceofizzy, @jchanho99 | 자동 배포 기반 마련 및 안정성 확보 |
-| 3 | 6 | 무중단 배포 기초 테스트 | 3 | @pieceofizzy, @jchanho99 | 배포 중 서비스 중단 없이 배포 가능한지 확인 |
-| 4 | 1 | 인프라 아키텍처 v3 (GCP 안정화, Terraform) 설계 | 3 | @pieceofizzy, @jchanho99 | 기존 구성 안정화 및 코드화 준비 |
-| 4 | 2 | GCP 아키텍처 v3 적용 및 개선 | 3 | @pieceofizzy, @jchanho99 | 운영 중 발생한 이슈 해결 및 개선 적용 |
-| 4 | 3 | 통신 및 트래픽 안정화 구성 및 적용 | 3 | @pieceofizzy, @jchanho99 | 서비스 간 연결 안정성과 성능 확보 |
-| 5 | 1 | 인프라 구조 v4 설계 및 AWS ECS 전환 준비 (Terraform 적용) | 5 | @pieceofizzy, @jchanho99 | AWS 환경으로 전환, 코드 기반 인프라 구성 |
-| 5 | 2 | 배포 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, @jchanho99 | 보안 및 환경 안정성 확보 |
-| 5 | 3 | CI/CD 파이프라인 구성 및 자동 배포 설정 | 3 | @pieceofizzy, @jchanho99 | 자동화된 배포 환경을 통해 협업 생산성과 배포 안정성 확립 |
-| 5 | 4 | 운영 성능 향상을 위한 인프라 최적화 | 5 | @pieceofizzy, @jchanho99 | 확장성과 운영 모니터링 향상을 위한 리소스 튜닝 |
-| 5 | 5 | 장애 대응 프로세스 문서화 | 2 | @pieceofizzy, @jchanho99 | 장애 발생 시 빠른 대응을 위한 문서 기반 마련 |
-| 6 | 1 | 최종 배포 테스트 및 디버깅 | 3 | @pieceofizzy, @jchanho99 | AWS ECS 기반 전체 시스템의 안정성 확인 및 예외 상황 대응력 점검 |
-| 6 | 2 | 리허설 배포 및 장애 대응 시뮬레이션 | 4 | @pieceofizzy, @jchanho99 | 무중단 배포/롤백 시나리오 수행으로 운영 신뢰성 확보 |
-| 6 | 3 | CloudWatch + Fluent Bit 로그 파이프라인 구성 | 2 | @pieceofizzy, @jchanho99 | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 |
-| 6 | 4 | 트래픽 부하 대비 오토스케일링 테스트 | 3 | @pieceofizzy, @jchanho99 | 유사 부하 환경에서 오토스케일링이 적절히 작동하는지 확인 |
-| 6 | 5 | ECS 환경 보안 구성 점검 (WAF, SG 등) | 2 | @pieceofizzy, @jchanho99 | 보안 리스크를 최소화하고 이중 확인을 위해 |
-| 7 | 1 | 인프라 아키텍처 v5 (AWS EKS) 설계 | 4 | @pieceofizzy, @jchanho99 | 확장성과 배포 자동화를 위한 K8s 전환 |
-| 7 | 2 | AWS EKS 부하 테스트 설계 확인 | 3 | @pieceofizzy, @jchanho99 | 클러스터 기반 부하 대응 시나리오 설계 |
-| 7 | 3 | AWS 아키텍처 v5 적용 및 피드백 반영 | 3 | @pieceofizzy, @jchanho99 | 초기 적용 및 문제 해결을 통한 안정화 |
-| 8 | 1 | 부하 테스트 준비 | 3 | @pieceofizzy, @jchanho99 | 테스트 환경 구성 및 시나리오 실행 전 점검 |
-| 9 | 1 | 부하 테스트 실행 | 4 | @pieceofizzy, @jchanho99 | 실제 트래픽 시뮬레이션을 통한 성능 검증 |
-| 9 | 2 | 통신 및 트래픽 안정화 | 3 | @pieceofizzy, @jchanho99 | 트래픽 상황 대응 구성 마무리 |
-| 9 | 3 | 최종 발표 자료용 클라우드 구조 정리 | 3 | @pieceofizzy, @jchanho99 | 클라우드 구조 전달 자료 정리 |
-| 9 | 4 | 인프라 사용 리포트 및 비용 정리  | 2 | @pieceofizzy, @jchanho99 | 비용 및 성능 보고 정리 |
+| 2 | 2 | GCP 아키텍처 v2 콘솔 태스트 | 2 | @jchanho99, (@pieceofizzy) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
+| 3 | 1 | 인프라 아키텍처 v2 설계 (Docker 기반 + 모니터링 도구 포함) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환 및 모니터링 도입 준비 |
+| 3 | 2 | 로컬 개발 환경 컨테이너화 | 2 | @pieceofizzy, (@jchanho99) | 로컬에서 앱을 실행하고 테스트하기 위한 컨테이너 환경 구축 |
+| 3 | 3 | GCP Cloud Run 배포 테스트 | 3 | @pieceofizzy, (@jchanho99) | 서버리스 기반 GCP 배포환경 테스트 |
+| 3 | 4 | GCP 아키텍처 v2 적용 및 개선 | 3 | @pieceofizzy, (@jchanho99) | 작동 확인 후 설계 개선 |
+| 3 | 5 | Github Actions를 이용한 컨테이너 자동 빌드 및 배포 설정 | 4 | @pieceofizzy, (@jchanho99) | 자동 배포 기반 마련 및 안정성 확보 |
+| 3 | 6 | 무중단 배포 기초 테스트 | 3 | @pieceofizzy, (@jchanho99) | 배포 중 서비스 중단 없이 배포 가능한지 확인 |
+| 4 | 1 | 인프라 아키텍처 v3 (GCP 안정화, Terraform) 설계 | 3 | @jchanho99, (@pieceofizzy) | 기존 구성 안정화 및 코드화 준비 |
+| 4 | 2 | GCP 아키텍처 v3 적용 및 개선 | 3 | @jchanho99, (@pieceofizzy) | 운영 중 발생한 이슈 해결 및 개선 적용 |
+| 4 | 3 | 통신 및 트래픽 안정화 구성 및 적용 | 3 | @jchanho99, (@pieceofizzy) | 서비스 간 연결 안정성과 성능 확보 |
+| 5 | 1 | 인프라 구조 v4 설계 및 AWS ECS 전환 준비 (Terraform 적용) | 5 | @pieceofizzy, (@jchanho99) | AWS 환경으로 전환, 코드 기반 인프라 구성 |
+| 5 | 2 | 배포 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, (@jchanho99) | 보안 및 환경 안정성 확보 |
+| 5 | 3 | CI/CD 파이프라인 구성 및 자동 배포 설정 | 3 | @pieceofizzy,(@jchanho99) | 자동화된 배포 환경을 통해 협업 생산성과 배포 안정성 확립 |
+| 5 | 4 | 운영 성능 향상을 위한 인프라 최적화 | 5 | @pieceofizzy, (@jchanho99) | 확장성과 운영 모니터링 향상을 위한 리소스 튜닝 |
+| 5 | 5 | 장애 대응 프로세스 문서화 | 2 | @pieceofizzy, (@jchanho99) | 장애 발생 시 빠른 대응을 위한 문서 기반 마련 |
+| 6 | 1 | 최종 배포 테스트 및 디버깅 | 3 | @jchanho99, (@pieceofizzy) | AWS ECS 기반 전체 시스템의 안정성 확인 및 예외 상황 대응력 점검 |
+| 6 | 2 | 리허설 배포 및 장애 대응 시뮬레이션 | 4 | @jchanho99, (@pieceofizzy) | 무중단 배포/롤백 시나리오 수행으로 운영 신뢰성 확보 |
+| 6 | 3 | CloudWatch + Fluent Bit 로그 파이프라인 구성 | 2 | @jchanho99, (@pieceofizzy) | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 |
+| 6 | 4 | 트래픽 부하 대비 오토스케일링 테스트 | 3 | @jchanho99, (@pieceofizzy) | 유사 부하 환경에서 오토스케일링이 적절히 작동하는지 확인 |
+| 6 | 5 | ECS 환경 보안 구성 점검 (WAF, SG 등) | 2 | @jchanho99, (@pieceofizzy) | 보안 리스크를 최소화하고 이중 확인을 위해 |
+| 7 | 1 | 인프라 아키텍처 v5 (AWS EKS) 설계 | 4 | @pieceofizzy, (@jchanho99) | 확장성과 배포 자동화를 위한 K8s 전환 |
+| 7 | 2 | AWS EKS 부하 테스트 설계 확인 | 3 | @pieceofizzy, (@jchanho99) | 클러스터 기반 부하 대응 시나리오 설계 |
+| 7 | 3 | AWS 아키텍처 v5 적용 및 피드백 반영 | 3 | @pieceofizzy, (@jchanho99) | 초기 적용 및 문제 해결을 통한 안정화 |
+| 8 | 1 | 부하 테스트 준비 | 3 | @jchanho99, (@pieceofizzy) | 테스트 환경 구성 및 시나리오 실행 전 점검 |
+| 9 | 1 | 부하 테스트 실행 | 4 | @pieceofizzy, (@jchanho99) | 실제 트래픽 시뮬레이션을 통한 성능 검증 |
+| 9 | 2 | 통신 및 트래픽 안정화 | 3 | @pieceofizzy, (@jchanho99) | 트래픽 상황 대응 구성 마무리 |
+| 9 | 3 | 최종 발표 자료용 클라우드 구조 정리 | 3 | @pieceofizzy, (@jchanho99) | 클라우드 구조 전달 자료 정리 |
+| 9 | 4 | 인프라 사용 리포트 및 비용 정리  | 2 | @pieceofizzy, (@jchanho99) | 비용 및 성능 보고 정리 |
 
 **플래닝 포인트: 101**
 

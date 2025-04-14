@@ -5,13 +5,10 @@
 
 <br />
 
-## 모델 API 설계
-> [AI API - Link](https://docs.google.com/spreadsheets/d/14gA2-6euYVBmGb_XkqsvtFne1Jb0YFN22uyRBRz0dMQ/edit?usp=sharing)
+## 내용
+- [모델 API 설계]()
+- [모델 추론 성능 최적화]()
+- [서비스 아키텍처 모듈화]()
 
-<br>
+<br />
 
-## 모델 추론 성능 최적화
-
-<br>
-
-## 서비스 아키텍처 모듈화

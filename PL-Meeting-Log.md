@@ -1,3 +1,5 @@
+> FE & BE : Kevin | AI : Alex | CL : Daniel <br /> 일시 : 매주 수, 금 13:00 (50분간 진행)
+
 ## 4월 2일 수요일
 
 stack | note | etc

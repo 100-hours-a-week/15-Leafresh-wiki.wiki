@@ -172,7 +172,7 @@ n | Note | Method | Endpoint | Role
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-5 | 인증 여부 확인 요청 : BE → AI | POST | /validate-challenge | 챌린지 생성 요청 시, <br /> 제목 유사성과 기간 중복 여부를 기반으로 생성 가능성 판단 
+5 | 인증 여부 확인 요청 <br />: BE → AI | POST | /validate-challenge | 챌린지 생성 요청 시, <br /> 제목 유사성과 기간 중복 여부를 기반으로 생성 가능성 판단 
 
 요청 예시
 <pre>

@@ -7,7 +7,7 @@
 
 ## 목차
 
-- [프로젝트 소개](#프로젝트-소개)
+- [프로젝트 소개](#프로젝트-소개) 
 - [주요 기능](#주요-기능)
 - [팀원 소개](#팀원-소개)
 - [기술 스택](#기술-스택)
@@ -16,6 +16,7 @@
 - [API 명세서](#API-명세서)
 - [하위 위키 보기](#하위-위키-보기)
 - [링크 정리](#Link)
+
 <br>
 
 ## 프로젝트 소개
@@ -76,8 +77,14 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 > [인프라 아키텍처 v1](https://drive.google.com/file/d/1SXzzXrDeQIwihlRfmJkigSHT2YcapG-9/view?usp=drive_link)
 <br>
 
-## API 명세서
+## 전체 API 명세서
 - [Google Sheet](https://docs.google.com/spreadsheets/d/1fjbgLy26XgWpwD8rlYY179Z9ogdjVgC2CzIwbFQ2C8g/edit?gid=1123836525#gid=1123836525)
+<br>
+
+## Link
+- [Meeting Log]()
+- [Link Info](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Link-Info)
+
 <br>
 
 ## 하위 위키 보기
@@ -86,9 +93,6 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 - [AI Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Wiki)
 - [Cloud Wiki](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki)
 
-<br>
 
-## Link
-- [Link Info](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Link-Info)
 
 

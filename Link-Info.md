@@ -19,4 +19,4 @@
 ### [PPT](https://docs.google.com/presentation/d/1enl9Wrnzt7NKesEdUH4kPAK1u38_6Hoib6hOVgkcWvo/edit#slide=id.p)
 
 
-### [AI 아키텍처](https://drive.google.com/file/d/1CDX-h-8j8ZQ0stK61ly692GzK2JFuQ81/view?usp=sharing)
+### [AI 아키텍처](https://drive.google.com/file/d/1IuGGX9JZ6YQnJboxj8PB_Y5E42ijW3fU/view)

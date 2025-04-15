@@ -49,9 +49,10 @@
 ###  2단계: 방화벽 규칙 설정
 
 - **작업 내용:**
-  1. 필요한 포트 (SSH, HTTP)에 대해 IAP용 인바운드 규칙 생성
-  2. 프론트엔드 접근 0.0.0.0/0 허용, 백엔드/AI는 IAP만 허용 
-  2. 외부 퍼블릭 IP 접근 차단
+  1. 포트 22(SSH): IAP용 인바운드 규칙 생성 (35.235.240/20 허용, 태그:iap-access)
+  2. 포트 80/443(HTTP/HTTPS): 프론트엔드만 0.0.0.0/0 허용 (태그:web)
+
+- **소요 시간:** 약 5분
 
 <br>
 
@@ -59,10 +60,10 @@
 
 - **작업 내용:**
 
-  1. 콘솔에서 GCE 인스턴스 생성 (frontend-instance, backend-instance, ai-instance)
-  2. 프론트엔트 인스턴스 (frontend-instance) VPC 내부 서브넷 (public-subnet) 연결, 외부 IP O
-  3. 백엔드 인스턴스 (backend-instance) VPC 내부 서브넷 (private-subnet) 연결, 외부 IP X
-  4. AI 인스턴스 (ai-instance) VPC 내부 서브넷 (private-subnet) 연결, 외부 IP X
+  1. GCE 인스턴스 3개 생성 (frontend-instance, backend-instance, ai-instance)
+  2. frontend-instance: public-subnet 연결, 외부 IP O, 태그:web, iap-access
+  3. backend-instance: private-subnet 연결, 외부 IP X, 태그: iap-access
+  4. ai-instance: private-subnet 연결, 외부 IP X, 태그: iap-access
 
 - **소요 시간:** 약 7분
 
@@ -72,9 +73,9 @@
 
 - **작업 내용:**
 
-  1. 라우터 이름 입력
-  2. 네트워크: 생성한 VPC 입력 (bigbang)
-  3. 리전: 생성한 VPC와 같은 리전 선택 (Seoul)
+  1. Cloud Router 생성(bigband-router) 
+  2. 네트워크: 생성한 VPC (bigbang) 선택
+  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(private-subnet)과 동일하게) 
 
 - **소요 시간:** 약 3분
 
@@ -84,8 +85,9 @@
 
 - **작업 내용:**
 
-  1. MySQL 인스턴스 생성 
-  2. 연결: 비공개 IP로 VPC 연결
+  1. MySQL 인스턴스 생성 (leafresh-db)
+  2. 네트워크 설정 → VPC 네트워크(private IP) 선택 → bigbang 연결
+  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(private-subnet)과 동일)
 
 - **소요 시간:** 약 5분
 
@@ -96,7 +98,8 @@
 - **작업 내용:**
 
   1. 인증 이미지 저장용 GCS 버킷 생성(leafresh-auth-img)
-  2. 접근 권한: Backend, AI GCE에 부여 (IAM 역할 추가) 
+  2. 버킷 위치: asia-northeast3 (Seoul) 선택 
+  2. 접근 권한 부여: Backend, AI GCE에 부여 (IAM 역할 추가) 
 
 - **소요 시간:** 약 4분
 
@@ -106,10 +109,13 @@
 
 - **작업 내용:**
 
-  1. NAT 게이트웨이 이름 설정
-  2. NAT 유형: 외부 통신을 위해 **공개**로 설정
-  3. Cloud Router 선택: 4단계에서 작업한 Router 선택
-  4. Cloud NAT 매핑: ai-instance와 매핑하므로 VM 인스턴스 선택
+  1. NAT 게이트웨이 생성 (leafresh-nat)
+  2. Cloud Router 선택: 4단계에서 작업한 bigband-router 선택
+  3. 리전 선택: asia-northeast3 (Seoul)
+  4. NAT IP 설정 -> "자동으로 외부 IP 주소 할당" 선택 
+  5. 서브넷 및 인스턴스 매핑:
+	•	NAT 대상 서브넷: private-subnet
+	•	NAT를 사용할 인스턴스: backend-instance, ai-instance
 
 - **소요 시간:** 약 2분
 
@@ -119,7 +125,10 @@
 
 - **작업 내용:**
 
-  1. Cloud DNS에서 A레코드 추가
+  1. Cloud DNS에서 Public Hosted Zone 생성
+  2. A 레코드 추가
+  3. 도메인 등록 기간 (Google Domains, Namecheap 등)에 
+     - Cloud DNS에서 발급받은 NS 레코드 값을 입력하여 네임서버 연결 
 
 - **소요 시간:** 약 2분
 

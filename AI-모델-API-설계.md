@@ -1,3 +1,165 @@
-## 내용
+# Leafresh 모델 API 설계 보고서 
 
-### [AI API - Link](https://docs.google.com/spreadsheets/d/14gA2-6euYVBmGb_XkqsvtFne1Jb0YFN22uyRBRz0dMQ/edit?usp=sharing)
+> [AI API - Link](https://docs.google.com/spreadsheets/d/14gA2-6euYVBmGb_XkqsvtFne1Jb0YFN22uyRBRz0dMQ/edit?usp=sharing)
+
+<br>
+
+## API 설계 목적
+
+### 1. 챌린지 이미지 인증
+Leafresh는 사용자가 챌린지에 참여하고 실천하는 과정을 인증 사진으로 남기도록 유도합니다. <br />
+하지만, 이 사진이 정말 챌린지 조건을 충족하는지 일일이 판단하기는 역부족입니다. <br />
+
+저희는 이를 'AI에게' 맡기기로 했습니다. 따라서 AI 모델은 다음과 같은 역할을 수행합니다. <br />
+- 사용자가 업로드한 이미지가 올바른 행동인지를 판단
+- 판단 결과를 Leafresh 서비스로 다시 전달 -> UI 반영 (FE)
+- 비동기 처리로 사용자 경험을 방해하지 않음 
+<br>
+
+### 2. 사용자 맞춤형 챌린지 추천 챗봇
+Leafresh의 챌린지 추천은 단순한 키워드 매칭이 아닙니다. <br />
+저희는 사용자의 생활 패턴, 관심사, 환경적 태도를 반영해 맞춤형 챌린지를 추천하는 챗봇을 만들었습니다. 
+- '플로우'
+
+<br>
+
+### 3. 무분별한 챌린지 생성 검열 모델 
+
+
+
+<br>
+<br>
+
+## 1️⃣ 이미지 인증 모델 API 설계
+
+n | Note | Method | Endpoint | Role
+-- | -- | -- | -- | --
+1 | 사진 인증 : BE → AI | POST | /verify-image | 이미지 인증 요청 전송 (이미지 포함)
+
+요청 예시
+<pre>
+{ 
+   "file": "image.jpg", 
+   "userId": 12345, 
+   "challengeId": 321, 
+   "date": "2025-04-14", 
+   "challengeName": "텀블러 사용" 
+} 
+</pre>
+
+응답 예시
+<pre>
+{ 
+   "status": 202,
+   "message": "이미지 인증 요청이 접수되었습니다.",
+   "data": null
+} 
+</pre>
+
+<br>
+
+n | Note | Method | Endpoint | Role
+-- | -- | -- | -- | --
+2 | 인증 결과 : AI → BE | POST | /verify-result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
+
+요청 예시
+<pre>
+{
+  "userId": 12345,
+  "challengeId": 321,
+  "date": "2025-04-14",
+  "result": 1
+}
+</pre>
+
+응답 예시
+<pre>
+{
+  "status": 200,
+  "message": "인증 결과 수신 완료",
+  "data": null
+}
+</pre>
+
+<br>
+<br>
+
+## 2️⃣ 챌린지 추천 챗봇 API 설계
+
+n | Note | Method | Endpoint | Role
+-- | -- | -- | -- | --
+3 | 선택된 카테고리를 기준으로 <br /> 챌린지 리스트 제공 <br /> : BE → AI | POST | /chatbot/select-category | 선택 기반 챌린지 추천
+
+요청 예시
+<pre>
+{
+  "userId" : 12345,
+  "category": "제로웨이스트",
+  "location": "도시",
+  "work_type": "사무직"
+}
+</pre>
+
+응답 예시
+<pre>
+{
+   "status": 200, 
+   "message": "제로웨이스트 챌린지로는 다음 챌린지를 추천드려요!", 
+   "data" : {
+          "텀블러 사용 챌린지" : "일회용 컵이 아닌 텀블러 사용",
+          "플라스틱 줄이기" : "친환경 소재 제품 사용",
+          "장바구니 생활화 : "일회용 비닐봉투 지양"
+   }
+}
+</pre>
+
+<br>
+
+n | Note | Method | Endpoint | Role
+-- | -- | -- | -- | --
+4 | 자유 입력창 활성화 : BE → AI | POST | /chatbot/freetext | 자연어 기반 챌린지 추천 
+
+요청 예시
+<pre>
+{
+  "userId" : 12345,
+  "category": "기타",
+  "location": "도시",
+  "work_type": "사무직",
+  "user_message": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요",
+}
+</pre>
+
+응답 예시
+<pre>
+{
+   "status": 200, 
+   "message": "사용자님의 상황에 맞는 챌린지를 추천드려요!", 
+   "data" : {
+        "도보 출퇴근 챌린지" :  "하루 30분 걷기",
+        "실내 스트레칭 챌린지" :  "오전/오후 1회씩 스트레칭",
+        "자전거 출퇴근" : "주 3회 자전거 타기"
+   }
+}
+</pre>
+
+<br>
+<br>
+
+## 3️⃣ 무분별한 챌린지 생성 검열 모델 
+
+
+<br>
+<br>
+
+## API 상세 설계 
+
+
+
+
+
+
+
+
+
+

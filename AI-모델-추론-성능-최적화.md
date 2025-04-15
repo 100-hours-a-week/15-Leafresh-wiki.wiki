@@ -36,8 +36,8 @@
 ### [성능 평가 기준]
 
 - 정확도(Quality)
-- 속도(Latency & Throughput)
- - Latency : 한 요청 응답까지 걸린 시간(초)
+* 속도(Latency & Throughput)
+- Latency : 한 요청 응답까지 걸린 시간(초)
  - Throughput : 초당 생성되는 토큰수 (token/sec)
 - 자원 효율성(Efficiency)
  - VRAM 사용량

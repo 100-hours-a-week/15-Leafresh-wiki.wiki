@@ -42,13 +42,11 @@
 
 ### 성능 평가 기준
 
-> 사람 및 LLM에 의한 사실 확인
-
-- 정확성(Factuality)
-- 일관성(Coherence)
-- 자연스러움(Fluency)
-- 관련성(Relevance)
-- 유용성(Helpfulness)
+- 정확성(Factuality) : 사람 및 LLM에 의한 사실 확인
+- 일관성(Coherence) : 앞 문장과의 연결성
+- 자연스러움(Fluency) : 어휘, 문법, 어색함 여부
+- 관련성(Relevance) : 주제 일치 여부
+- 유용성(Helpfulness) : 실질적 도움 여부
 
 
 ### 모델 간의 성능 비교

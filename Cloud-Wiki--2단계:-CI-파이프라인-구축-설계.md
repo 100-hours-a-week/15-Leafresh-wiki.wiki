@@ -35,7 +35,7 @@
 
 
 ## 스크립트 (ci_test.yaml)
-    on:
+    on:                                                       # on: develop, main 브랜치에 push나 PR이 발생했을 때 CI 진행
       push:
         branches:
           - main
@@ -45,50 +45,35 @@
           - main
           - develop
 
-    jobs:
-      build:
-        name: Build
-        runs-on: ubuntu-latest
-        steps:
-          - uses: actions/checkout@v3
-
-          - name: Set up Python
-            uses: actions/setup-python@v5
-            with:
-              python-version: '3.11'
-
-          - name: Install dependencies
-            run: |
-              python -m pip install --upgrade pip
-              pip install -r requirements.txt
-
-      test:
-        name: Test
+    jobs:                                                     # jobs: 단계별 작업들 명시
+      build-and-test:                                         ## test: 테스트 환경을 위한 Github Actions Runner의 환경 구성                                                   
+        name: Build + Test                                    
         runs-on: ubuntu-latest
         needs: build
         steps:
-          - uses: actions/checkout@v3
+          - uses: actions/checkout@v3                         ## 코드를 Runner로 복사
 
           - name: Set up Python
             uses: actions/setup-python@v5
             with:
-              python-version: '3.11'
+              python-version: '3.12'
 
-          - name: Install test dependencies
+          - name: Install test dependencies                   ## 및 dependencies 설치
             run: |
+              python -m pip install --upgrade pip
               pip install -r requirements.txt
               pip install pytest
 
-          - name: Run tests
+          - name: Run tests                                   ## 테스트 진행 후 나온 결과물을 junit xml 형태로 제공
             run: pytest --junitxml=test-results/results.xml
 
-          - name: Upload test results
+          - name: Upload test results                         ## 전 단계에서 제공된 junitxml 파일을 Github Actions의 Artifacts에서 확인
             uses: actions/upload-artifact@v4
             with:
               name: test-results
               path: test-results/
 
-      coverage:
+      coverage:                                               # coverage: 코드가 얼마만큼 실행되었나 확인하는 작업
         name: Coverage
         runs-on: ubuntu-latest
         needs: test
@@ -98,7 +83,7 @@
           - name: Set up Python
             uses: actions/setup-python@v5
             with:
-              python-version: '3.11'
+              python-version: '3.12'
 
           - name: Install coverage tools
             run: |
@@ -117,7 +102,7 @@
               name: coverage-report
               path: coverage.xml
 
-      notify:
+      notify:                                                   
         name: Notify
         runs-on: ubuntu-latest
         needs: [lint, test, coverage]

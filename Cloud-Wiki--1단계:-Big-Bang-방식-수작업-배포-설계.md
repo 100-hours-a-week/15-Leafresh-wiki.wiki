@@ -1,6 +1,7 @@
 # 수작업 배포 아키텍처 다이어그램
 
-<img width="636" alt="스크린샷 2025-04-15 오후 7 31 37" src="https://github.com/user-attachments/assets/dd75c087-7cdb-477a-a7ff-da5fb435787a" />
+<img width="645" alt="스크린샷 2025-04-15 오후 8 06 54" src="https://github.com/user-attachments/assets/2eb05e3f-78a1-4a9a-9faf-972157139c33" />
+
 
 <br>
 
@@ -24,9 +25,9 @@
 
 - **작업 내용:**
 
-  1. IAM 계정 추가 및 권한 부여
-  2. IAP 설정
-  3. IAM 계정 별 IAP 권한 부여 
+  1. IAM 계정 추가 및 권한 부여 (Compute Instance Admin, Storage Admin, CloudSQL Admin 등)
+  2. IAP (Identity-Aware Proxy) 활성화
+  3. IAM 계정별로 IAP 접근 권한 부여 
 
 - **소요 시간:** 약 10분
 
@@ -36,8 +37,10 @@
 
 - **작업 내용:**
   1. VPC 생성 (bigbang)
-  2. 서브넷 2개 생성 (public-subnet, private-subnet)
-  3. 리전: asia-northeast3 (Seoul), CIDR 대역 설정
+  2. 서브넷 2개 생성 
+  -- public-subnet (외부 IP 허용)
+  -- private-subnet (외부 IP 없음)
+  3. 리전: asia-northeast3 (Seoul)/ 서브넷 CIDR 블록 지정
 
 - **소요 시간:** 약 5분
 
@@ -46,7 +49,8 @@
 ###  2단계: 방화벽 규칙 설정
 
 - **작업 내용:**
-  1. 필요한 포트 (SSH, HTTP)에 대해 IAP 접근 허용
+  1. 필요한 포트 (SSH, HTTP)에 대해 IAP용 인바운드 규칙 생성
+  2. 프론트엔드 접근 0.0.0.0/0 허용, 백엔드/AI는 IAP만 허용 
   2. 외부 퍼블릭 IP 접근 차단
 
 <br>

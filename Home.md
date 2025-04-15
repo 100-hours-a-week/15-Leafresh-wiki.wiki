@@ -14,8 +14,8 @@
 - [개발 일정](#개발-일정)
 - [아키텍처 구조](#아키텍처-구조)
 - [API 명세서](#API-명세서)
-- [하위 위키 보기](#하위-위키-보기)
 - [링크 정리](#Link)
+- [하위 위키 보기](#하위-위키-보기)
 
 <br>
 
@@ -82,8 +82,9 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 <br>
 
 ## Link
-- [Meeting Log]()
+- [Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Meeting-Log)
 - [Link Info](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Link-Info)
+- []()
 
 <br>
 

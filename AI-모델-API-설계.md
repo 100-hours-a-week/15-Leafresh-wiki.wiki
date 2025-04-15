@@ -183,7 +183,7 @@ n | Note | Method | Endpoint | Role
    "challengeName" : "비건 식단",
    "startDate" : "2025-04-20",
    "endDate" : "2025-04-27"
-   "contents" : [
+   "table" : [
       { "ChallengeId" : 200, "ChallengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
       { "ChallengeId" : 201, "ChallengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
       // (생략) 단체 챌린지 이름, 시작 날짜, 끝 날짜 전체

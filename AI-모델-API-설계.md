@@ -177,10 +177,34 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+{
+   "userId" : 12345,
+   "challengeId" : 123,
+   "challengeName" : "비건 식단",
+   "startDate" : "2025-04-20",
+   "endDate" : "2025-04-27"
+   "contents" : [
+      { "ChallengeId" : 200, "ChallengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
+      { "ChallengeId" : 201, "ChallengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
+      // (생략) 단체 챌린지 이름, 시작 날짜, 끝 날짜 전체
+   ]
+}
 </pre>
 
 응답 예시
 <pre>
+{
+   "status": 200,
+   "message": "챌린지 생성이 가능합니다.",
+   "data": {
+      "result" : 1,
+      "userId" : 12345,
+      "challengeId" : 123,
+      "challengeName" : "비건 식단",
+      "startDate" : "2025-04-20",
+      "endDate" : "2025-04-27"
+   }
+}
 </pre>
 
 <br>

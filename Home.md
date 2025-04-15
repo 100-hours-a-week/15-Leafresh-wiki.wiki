@@ -42,7 +42,7 @@ wren.kim(김시은) | BE | 백엔드 전체 API 개발
 
 분류 | 기술
 -- | -- 
-FE | TypeScript 5, Next.js 15, Tanstack Query 5, Styled Components 6, zustand 5
+FE | TypeScript 5, Next.js 15, Tanstack Query 5, Emotion 11, zustand 5
 BE | Java 21, Spring Boot 3.4.4, JPA (Hibernate), Spring Data JPA, QueryDSL, Spring Security, MySQL 8.0.41, Redis
 AI | OpenAI API, LangChain, LangGraph, RAG, chromaDB, FastAPI etc.
 CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc. 

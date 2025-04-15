@@ -143,9 +143,10 @@
 |      2 | 방화벽 설정 완료              | Izzy Lee | ☐      |
 |      3 | GCE 인스턴스 생성 완료        | Izzy Lee | ☐      |
 |      4 | Cloud Router 생성 및 NAT 설정 | Izzy Lee | ☐      |
-|      5 | Cloud SQL 인스턴스 구성       | Izzy Lee | ☐      |
-|      6 | GCS 버킷 및 권한 구성         | Izzy Lee | ☐      |
-|      7 | Cloud DNS 연결 설정           | Izzy Lee | ☐      |
+|      5 | Cloud SQL 구성       | Izzy Lee | ☐      |
+|      6 | Cloud Storage 구성       | Izzy Lee | ☐      |
+|      7 | GCS 버킷 및 권한 구성         | Izzy Lee | ☐      |
+|      8 | Cloud DNS 연결 설정           | Izzy Lee | ☐      |
 
 <br>
 

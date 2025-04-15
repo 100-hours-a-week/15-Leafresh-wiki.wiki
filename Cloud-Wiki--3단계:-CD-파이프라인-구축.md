@@ -1,5 +1,5 @@
 ## CD 파이프라인 다이어그램
-![RLBDQkf05DxFKnnSwUBYukvSNBpt5jhkHBeKoXY76ffEqioCT5bHDpQ5GaChraWBjhXm4QlGBEmBPIRlqAc9Ki5T3j_vViwNAJEENIukBCHDRX4uDFcHgCDVWvisPH17eGm7yFyO4izJmJBnkp9OgI02UJFHitfOnX-H74yHmWQtNJWWBMBP3d6HetLDmtGmvP3BPAl4iNE0MMQpToUphj](https://github.com/user-attachments/assets/215da3d8-305f-45a9-b5e3-a951b50725ca)
+
 
 
 ## 설계 문서
@@ -11,10 +11,10 @@
 
 
 ### 사용 시 이점(도입 시 기대되는 이점)
-1. 수작업 배포 시 소요되는 ()시간보다 ~% 낮아진 ()시간으로 해결 가능할 것으로 추정됨.   
-2. 빌드 시 발생하는 문제를 CI 과정에서 확인 가능함.
-3. 퍼블릭 레포지토리에서 CI 진행 시 무료로 사용 가능함.
-4. Discord의 Webhook URL을 이용해 알림 전송 가능함.
+1. 수동으로 서버에 접속해 빌드하는 방식보다 시간이 절약됨.   
+2. 수동 배포 시 발생할 수 있는 인재를 예방함.
+3. 빠른 피드백과 개선 사이클이 단축되어 빠른 개발 및 업데이트가 가능함.
+4. 여러 개발자가 개발한 레포지토리 내용을 동시에 CD 할 수 있음.
 
 
 ### 테스트 항목

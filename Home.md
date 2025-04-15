@@ -84,7 +84,7 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 ## Link
 - [Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Meeting-Log)
 - [Link Info](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Link-Info)
-- []()
+- [Gallery](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Gallery)
 
 <br>
 

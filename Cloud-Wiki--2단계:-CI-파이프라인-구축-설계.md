@@ -53,12 +53,12 @@
         steps:
           - uses: actions/checkout@v3                         ## 코드를 Runner로 복사
 
-          - name: Set up Python
+          - name: Set up Python                               ## Python 기본 환경 구성
             uses: actions/setup-python@v5
             with:
               python-version: '3.12'
 
-          - name: Install test dependencies                   ## 및 dependencies 설치
+          - name: Install test dependencies                   ## dependencies 설치
             run: |
               python -m pip install --upgrade pip
               pip install -r requirements.txt
@@ -80,32 +80,44 @@
         steps:
           - uses: actions/checkout@v3
 
-          - name: Set up Python
-            uses: actions/setup-python@v5
-            with:
-              python-version: '3.12'
+          ~~~~ build-and-test의 python 기본 환경 구성과 dependencies와 동일함 ~~~~
 
-          - name: Install coverage tools
-            run: |
-              pip install coverage
-              pip install -r requirements.txt
-
-          - name: Run coverage
+          - name: Run coverage                                ## coverage 수행
             run: |
               coverage run -m pytest
               coverage xml
-              coverage report
+              coverage report --fail-under=95                 ## 코드 수행 중 커버리지가 95% 미만일 시 실패 처리
 
-          - name: Upload coverage report
+          - name: Upload coverage report                      ## Coverage 수행 리포트를 Github Actions artifact에서 확인
             uses: actions/upload-artifact@v4
             with:
               name: coverage-report
               path: coverage.xml
 
-      notify:                                                   
+      notify:                                                 # notify: 앞선 작업이 모두 끝나면 알람.
         name: Notify
         runs-on: ubuntu-latest
-        needs: [lint, test, coverage]
+        needs: [build-and-test, coverage]
         steps:
           - name: Notify on Success
-            run: echo "All CI jobs passed"
+            env: 
+              DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+            run: |
+              curl -H "Content-Type: application/json" \
+                   -X POST \
+                   -d {"content": "(스택)의 CI가 성공했습니다."}' \
+                   "$DISCORD_WEBHOOK_URL"
+
+      fail-notify:                                                 # notify-failure: 앞선 작업 진행 중 실패하면 알람.
+        name: Fail-Notify
+        runs-on: ubuntu-latest
+        needs: [build-and-test, coverage]
+        steps:
+          - name: Notify on Failure
+            env: 
+              DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+            run: |
+              curl -H "Content-Type: application/json" \
+                   -X POST \
+                   -d {"content": "(스택)의 CI에 실패했습니다. Artifacts를 확인하세요."}' \
+                   "$DISCORD_WEBHOOK_URL"

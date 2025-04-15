@@ -91,9 +91,9 @@
 | 프로젝트 기본 설정 및 피그마 디자인 | 2025년 04월 09일 → 2025년 04월 13일 | @pieceofizzy, (@jchanho99) |
 | **인프라** 아키텍처 v1 (빅뱅 배포) 설계 | 2025년 04월 14일 → 2025년 04월 15일 | @jchanho99, (@pieceofizzy) |
 | **GCP** VPC 설정 확인 | 2025년 04월 15일 → 2025년 04월 16일 | @jchanho99, (@pieceofizzy) |
-| **GCP** VM 생성 및 어플리케이션 배포 설정(오픈 포트, SG, etc.) | 2025년 04월 16일 → 2025년 04월 17일 | @jchanho99, (@pieceofizzy)|
-| **GCP** 생성 인스턴스와 email, discord 연동 설정 | 2025년 04월 17일 → 2025년 04월 18일 | @jchanho99, (@pieceofizzy) |
-|**GCP** 아키텍처 v1 적용 및 유지 보수 | 2025년 04월 19일 → 2025년 04월 22일 | @jchanho99, (@pieceofizzy) |
+| **GCP** VM 및 어플리케이션 배포 설정 확인 (SG, keypair, etc.) | 2025년 04월 16일 → 2025년 04월 17일 | @jchanho99, (@pieceofizzy)|
+| **GCP** VM - discord 연동 설정 | 2025년 04월 17일 → 2025년 04월 18일 | @jchanho99, (@pieceofizzy) |
+| **GCP** 아키텍처 v1 적용 및 유지 보수 | 2025년 04월 19일 → 2025년 04월 22일 | @jchanho99, (@pieceofizzy) |
 | **GCP** 아키텍처 v1 CI/CD 방식으로 어플리케이션 배포 및 테스트 | 2025년 04월 23일 → 2025년 04월 27일 | @jchanho99, (@pieceofizzy) |
 | **인프라** 아키텍처 v2 (Docker Container,Grafana + Prometheus) 설계 | 2025년 04월 28일 → 2025년 05월 01일 | @pieceofizzy, (@jchanho99) |
 | **Local** Dockerfile, Docker-compose.yaml 작성 | 2025년 05월 01일 → 2025년 05월 03일 | @pieceofizzy, (@jchanho99) |

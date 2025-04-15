@@ -14,7 +14,7 @@ stack | note | etc
 FE |    |
 BE |    |
 AI |    |
-CL |    |
+CL |  1. 경비 처리 방법 정하기<br>2. GPU 서버 사용 시 최소 10일 전에는 예약하기<br>3. 브랜치 정책 수립  |
 
 <br>
 
@@ -36,7 +36,7 @@ stack | note | etc
 FE |    |
 BE |    |
 AI |    |
-CL |    |
+CL |  1. 마일스톤 정하기: 콘솔로 진행 후 테라폼으로 진화하는 과정으로.<br>2. Stage VPC 필수<br>3. 팀원 간 분업: 테라폼 기준으로는 모듈 별로 진행한다던지 등.<br>4. Elastic BeanStalk 필요하면 적용하기  |
 
 <br>
 

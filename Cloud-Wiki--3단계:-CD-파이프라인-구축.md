@@ -20,33 +20,74 @@
 ### 테스트 항목
 - (추가 필요)
 
-## 스크립트 (ci_test.yaml)
-    on:                                                       # 트리거 조건: main 브랜치에 push하거나, PR이 발생할 때 작동한다.
+## 스크립트 (ci_test.yaml)name: GCE Deploy via GitHub Actions
+
+    on:
       push:
         branches:
           - main
-      pull_request:
+      workflow_dispatch:     # 수동 배포도 허용
 
-    jobs:                                                     # Job 설정:  build-test 명칭의 작업을 ubuntu-latest 환경에서 실행한다.
-      build-test:
+    jobs:
+      deploy:
+        name: Deploy to GCE (FE, BE, AI)
         runs-on: ubuntu-latest
 
-        steps:                                                # 단계별 작업 진행 순서:
-          - name: Checkout to Github Action runner            ## Github Action runner 실행환경으로 repo의 코드를 복사한다.
+        steps:
+          - name: Checkout Cloud Repo
             uses: actions/checkout@v3
 
-          - name: Set up Java                                 ## oracle JDK 21을 runner에 설치한다.
-            uses: actions/setup-java@v3
+          - name: Set up Google Cloud credentials
+            uses: google-github-actions/auth@v2
             with:
-              distribution: 'oracle'
-              java-version: '21'
+              credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
 
-          - name: Grant execute permission for Gradle         ## Gradle 설치
-            run: chmod +x ./gradlew
+          - name: Set up gcloud SDK
+            uses: google-github-actions/setup-gcloud@v1
+            with:
+              project_id: your-gcp-project-id
+          
+          - name: Deploy FE to GCE
+            run: |
+              gcloud compute ssh fe-instance \
+                --zone=asia-northeast3-a \
+                --command="cd /home/ubuntu/fe && \
+                           git pull && \
+                           npm install && \
+                           npm run build && \
+                           sudo systemctl restart nextjs-fe"
 
-          - name: Build with Gradle                           ## Gradle을 이용해 빌드 진행
-            run: ./gradlew build
+          - name: Deploy BE to GCE
+            run: |
+              gcloud compute ssh be-instance \
+                --zone=asia-northeast3-a \
+                --command="cd /home/ubuntu/be && git pull && pip install -r requirements.txt && sudo systemctl restart be"
 
-          - name: Run tests                                   ## CD 단계로 넘어가기 전 테스트 진행
-            run: ./gradlew test
+          - name: Deploy AI to GCE
+            run: |
+              gcloud compute ssh ai-instance \
+                --zone=asia-northeast3-a \
+                --command="cd /home/ubuntu/ai && git pull && sudo systemctl restart ai"
+
+          - name: Notify Success
+            env:
+              DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+            run: |
+              curl -H "Content-Type: application/json" \
+                   -X POST \
+                   -d '{"content": "FE / BE / AI 배포 완료"}' \
+                   "$DISCORD_WEBHOOK_URL"
+
+      notify-failure:
+        if: failure()
+        runs-on: ubuntu-latest
+        steps:
+          - name: Notify Failure
+            env:
+              DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+            run: |
+              curl -H "Content-Type: application/json" \
+                   -X POST \
+                   -d '{"content": "배포 실패. 상태를 확인하세요."}' \
+                   "$DISCORD_WEBHOOK_URL"
 

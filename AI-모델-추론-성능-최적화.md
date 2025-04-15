@@ -31,20 +31,20 @@
 
 ## 2. 사용자 맞춤형 챌린지 추천 챗봇 
 
-## 모델 성능 최적화
+> 모델 성능 최적화
 
 ### 성능 평가 기준
 
 - 정확도(Quality)
 - 속도(Latency & Throughput)
-- Latency : 한 요청 응답까지 걸린 시간(초)
- - Throughput : 초당 생성되는 토큰수 (token/sec)
+   - Latency : 한 요청 응답까지 걸린 시간(초)
+   - Throughput : 초당 생성되는 토큰수 (token/sec)
 - 자원 효율성(Efficiency)
- - VRAM 사용량
+   - VRAM 사용량
 - 유연성(Scalability & Customizability)
- - 파인튜닝 용이성
- - 서빙 편의성
- - 지원 언어 및 형식
+   - 파인튜닝 용이성
+   - 서빙 편의성
+   - 지원 언어 및 형식
 
 ### 모델 간의 성능 비교
 

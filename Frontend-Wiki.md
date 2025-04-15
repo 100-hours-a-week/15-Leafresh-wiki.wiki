@@ -111,12 +111,14 @@
 
 | 라이브러리 | 역할 / 설명 |
 |------------|------------------|
-| Typescript | 설명 작성 |
-| Next.js (v6) |  |
-| Styled-Components |  |
-| Styled-Components |  |
-| Styled-Components |  |
-| Styled-Components |  |
+| Typescript | 타입 안정성 언어 |
+| Next.js (v6) | SSR, SSG 지원 |
+| Emotion | 스타일링 |
+| Tanstack-Query | 데이터 페칭 및 캐싱 |
+| Zustand | 전역 상태 관리 |
+| SWC + Webpack (dev: TurboPack) | 트랜스파일링 + 번들링 |
+| Chakra-UI + LucideIcon | 컴포넌트 + 아이콘 라이브러리 |
+| Vitest + React Testing Library | 테스팅 |
 
 <br />
 

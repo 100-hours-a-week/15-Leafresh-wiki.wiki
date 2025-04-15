@@ -5,10 +5,7 @@
 
 ### 모델
 
-- Mistral 7B v0.3
-- Zephyr 7B
-- OpenChat 3.5
-- Falcon 1B
+
 
 ### 모델 성능 최적화
 ---

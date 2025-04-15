@@ -25,7 +25,7 @@
 ### 1단계: VPC 및 서브넷 구성
 
 - **작업 내용:**
-  1. VPC 생성
+  1. VPC 생성 (bigbang)
   2. 서브넷 2개 생성 (public-subnet, private-subnet)
   3. 리전: asia-northeast3 (Seoul), CIDR 대역 설정
 
@@ -38,18 +38,31 @@
   1. 필요한 포트 (SSH, HTTP)에 대해 IAP 접근 허용
   2. 외부 퍼블릭 IP 접근 차단
 
-###  3단계: GCE 인스턴스 생성 (Frontend, Backend, )
+
+###  3단계: GCE 인스턴스 생성 (Frontend, Backend, AI)
 
 - **작업 내용:**
 
-  1. 콘솔에서 GCE 인스턴스 생성 (frontend-instance, backend-instance)
-  2. 프론트엔트 인스턴스 (frontend-instance) VPC 내부 서브넷 (public-subnet) 연결, 외부 IP 설정
-  3. 백엔드 인스턴스 (backend-instance) VPC 내부 서브넷 (private-subnet) 연결, 외부 IP 없음 설정
+  1. 콘솔에서 GCE 인스턴스 생성 (frontend-instance, backend-instance, ai-instance)
+  2. 프론트엔트 인스턴스 (frontend-instance) VPC 내부 서브넷 (public-subnet) 연결, 외부 IP O
+  3. 백엔드 인스턴스 (backend-instance) VPC 내부 서브넷 (private-subnet) 연결, 외부 IP X
+  4. AI 인스턴스 (ai-instance) VPC 내부 서브넷 (private-subnet) 연결, 외부 IP X
 
 - **소요 시간:** 약 7분
 
 
-###  4단계: Cloud SQL 인스턴스 생성 
+###  4단계: Cloud Router 생성 
+
+- **작업 내용:**
+
+  1. 라우터 이름 입력
+  2. 네트워크: 생성한 VPC 입력 (bigbang)
+  3. 리전: 생성한 VPC와 같은 리전 선택 (Seoul)
+
+- **소요 시간:** 약 3분
+
+
+###  5단계: Cloud SQL 인스턴스 생성 
 
 - **작업 내용:**
 
@@ -59,20 +72,37 @@
 - **소요 시간:** 약 5분
 
 
-###  5단계: Cloud Storage 버킷 구성
+###  6단계: Cloud Storage 버킷 구성
 
 - **작업 내용:**
 
   1. 인증 이미지 저장용 GCS 버킷 생성(leafresh-auth-img)
   2. 권한은 Backend, AI GCE에 부여 (IAM 역할 추가) 
 
+- **소요 시간:** 약 4분
 
-###  7단계: Cloud DNS 도메인 연결
+
+###  7단계: Cloud NAT 설정
+
+- **작업 내용:**
+
+  1. NAT 게이트웨이 이름 설정
+  2. NAT 유형: 외부 통신을 위해 **공개**로 설정
+  3. Cloud Router 선택: 
+  4. Cloud NAT 매핑: ai-instance와 매핑하므로 VM 인스턴스 선택
+
+- **소요 시간:** 약 2분
+
+
+###  8단계: Cloud DNS 도메인 연결
 
 - **작업 내용:**
 
   1. Cloud DNS에서 A레코드 추가
   2. Firebase Hosting IP 주소와 연결
+
+- **소요 시간:** 약 2분
+
 
 ### ✅ 배포 체크리스트
 

@@ -1,6 +1,6 @@
 ## 내용
 
-![서비스 아키텍처 다이어그램 drawio](https://github.com/user-attachments/assets/b533d6d3-275b-40b2-b437-2abb5ab7d198)
+<img width="800" alt="Image" src="https://github.com/user-attachments/assets/d3c45622-91ab-47fe-91bc-7e67d73e8eb7" />
 
 <br>
 

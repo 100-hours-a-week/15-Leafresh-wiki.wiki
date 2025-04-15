@@ -59,13 +59,13 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
-{ 
-   "file": "image.jpg", 
-   "userId": 12345, 
-   "challengeId": 321, 
-   "date": "2025-04-14", 
-   "challengeName": "텀블러 사용" 
-} 
+{
+   "imageUri" : "URI",
+   "userId" : 12345, 
+   "challengeId" : 123,
+   "date" : "2025-04-14",
+   "challengeName" : "텀블러 사용"
+}
 </pre>
 
 응답 예시

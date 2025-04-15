@@ -98,13 +98,12 @@
 
 
 ### ✅ Firebase Hosting 체크리스트
-| 단계 | 항목 | 담당자 | 상태 | 설명 |
-|------|------|--------|------|
-| 0 | Firebase 프로젝트 생성 | Izzy Lee | [x] | - |
-| 1 | Hosting Spark 설정 | Izzy Lee | [x] | 무료 요금제 설정 완료 |
-| 2 | 프론트 개발자에게 권한 부여 | Izzy Lee | ☐ | Editor 또는 Hosting Admin |
-| 3 | 프로젝트 ID 전달 | Izzy Lee | ☐ | firebase init에 필요할 수 있음 |
-| 4 | CI/CD 구성 | Andrea Jeon...? | ☐ | MVP 1차 이후 예정 |
+
+- [x] **Firebase 프로젝트 생성** (담당: Izzy Lee) - 완료
+- [x] **Hosting Spark 설정** (담당: Izzy Lee) - 무료 요금제 설정 완료
+- [ ] **프론트 개발자에게 권한 부여** (담당: Izzy Lee) - Editor 또는 Hosting Admin
+- [ ] **프로젝트 ID 전달** (담당: Izzy Lee) - firebase init에 필요할 수 있음
+- [ ] **CI/CD 구성** (담당: Andrea Jeon...?) - MVP 1차 이후 예정
 
 # 도입 배경 및 한계 분석:
 

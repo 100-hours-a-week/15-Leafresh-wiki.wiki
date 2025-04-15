@@ -4,7 +4,8 @@
 ![서비스 아키텍처 다이어그램 drawio](https://github.com/user-attachments/assets/b533d6d3-275b-40b2-b437-2abb5ab7d198)
 
 1. 각 모듈의 책임(Domain)과 기능
- | 모듈 | 설명 | 분리 이유 |
+
+| 모듈 | 설명 | 분리 이유 |
 |------|------|-----------|
 | **Client** | 사용자 요청의 시작점 (웹/앱) | UI와 로직 분리 |
 | **Frontend** | 사용자 인터페이스 및 요청 전달 | 프론트 전용 유지보수 및 UX 대응 |
@@ -18,7 +19,8 @@
 
 
 2. 모듈 간 인터페이스 설계 (API 명세 및 데이터 포맷)
- | API 경로 | 호출 방향 | 요청 데이터 예시 | 응답 예시 |
+
+| API 경로 | 호출 방향 | 요청 데이터 예시 | 응답 예시 |
 |----------|-----------|------------------|------------|
 | `POST /verify-image` | Backend → AI Model | `{ "file": img, "userId": 123, ... }` | `202 Accepted` (비동기 처리) |
 | `POST /verify-result` | AI Model → Backend | `{ "userId": 123, "result": 1 }` | `200 OK` |

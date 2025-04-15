@@ -31,23 +31,20 @@
 
 ## 2. 사용자 맞춤형 챌린지 추천 챗봇 
 
-1. Mistral 7B v0.3
-2. Zephyr 7B
-3. OpenChat 3.5
-4. Falcon 1B
-5. OpenHermes 2.5
-
-<br> 
-
 ## 모델 성능 최적화
 
 ### [성능 평가 기준]
-- 한국어 대응이 가능해야함
-- 추후 최적화 전략 사용 시 속소 및 성능 모두 향상이 가능해야함
+
+- 정확도(Quality)
+- 속도(Latency & Throughput)
+- 자원 효율성(Efficiency)
+- 유연성(Scalability & Customizability)
+
 
 ### [모델 간의 성능 비교]
 
 - 해당 모델중 최신 & 실전 챗봇에 적합한 모델을 선정하기위해 품질 및 응답 속도 비교 진행
+- 
 
 
 ### 모델 경량화 및 속도 개선 전략

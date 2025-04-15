@@ -3,6 +3,6 @@
 ## Link
 
 - [대표자 스크럼]()
-- [PM Meeting Log]()
+- [PM Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/PM-Meeting-Log-(with-Alex))
 - [TownHall Meeting]()
-- [PL Meeting Log]()
+- [PL Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/PL-Meeting-Log)

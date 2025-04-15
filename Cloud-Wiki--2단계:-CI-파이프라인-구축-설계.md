@@ -108,7 +108,7 @@
                    -d {"content": "(스택)의 CI가 성공했습니다."}' \
                    "$DISCORD_WEBHOOK_URL"
 
-      fail-notify:                                                 # notify-failure: 앞선 작업 진행 중 실패하면 알람.
+      fail-notify:                                            # notify-failure: 앞선 작업 진행 중 실패하면 알람.
         name: Fail-Notify
         runs-on: ubuntu-latest
         needs: [build-and-test, coverage]

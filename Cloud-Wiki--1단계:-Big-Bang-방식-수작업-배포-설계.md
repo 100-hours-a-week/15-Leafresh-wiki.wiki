@@ -1,4 +1,5 @@
 # 수작업 배포 아키텍처 다이어그램
+<img width="647" alt="스크린샷 2025-04-15 오후 7 27 48" src="https://github.com/user-attachments/assets/529d45ee-6e1e-41cc-820f-4b4ecb1e9535" />
 
 
 <br>
@@ -115,7 +116,6 @@
 - **작업 내용:**
 
   1. Cloud DNS에서 A레코드 추가
-  2. Firebase Hosting IP 주소와 연결
 
 - **소요 시간:** 약 2분
 

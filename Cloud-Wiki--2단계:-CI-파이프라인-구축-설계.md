@@ -1,5 +1,7 @@
 ## CI 파이프라인 다이어그램
-![RLBDQkf05DxFKnnSwUBYukvSNBpt5jhkHBeKoXY76ffEqioCT5bHDpQ5GaChraWBjhXm4QlGBEmBPIRlqAc9Ki5T3j_vViwNAJEENIukBCHDRX4uDFcHgCDVWvisPH17eGm7yFyO4izJmJBnkp9OgI02UJFHitfOnX-H74yHmWQtNJWWBMBP3d6HetLDmtGmvP3BPAl4iNE0MMQpToUphj](https://github.com/user-attachments/assets/215da3d8-305f-45a9-b5e3-a951b50725ca)
+![Untitled Diagram](https://github.com/user-attachments/assets/fdadd571-9478-4e14-8031-94ecd660884c)
+
+
 
 
 ## 설계 문서
@@ -29,34 +31,96 @@
 ### 테스트 항목
 - (추가 필요)
 
+
+
+
 ## 스크립트 (ci_test.yaml)
-    on:                                                       # 트리거 조건: main 브랜치에 push하거나, PR이 발생할 때 작동한다.
+    on:
       push:
         branches:
           - main
+          - develop
       pull_request:
+        branches:
+          - main
+          - develop
 
-    jobs:                                                     # Job 설정:  build-test 명칭의 작업을 ubuntu-latest 환경에서 실행한다.
-      build-test:
+    jobs:
+      build:
+        name: Build
         runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v3
 
-        steps:                                                # 단계별 작업 진행 순서:
-          - name: Checkout to Github Action runner            ## Github Action runner 실행환경으로 repo의 코드를 복사한다.
-            uses: actions/checkout@v3
-
-          - name: Set up Java                                 ## oracle JDK 21을 runner에 설치한다.
-            uses: actions/setup-java@v3
+          - name: Set up Python
+            uses: actions/setup-python@v5
             with:
-              distribution: 'oracle'
-              java-version: '21'
+              python-version: '3.11'
 
-          - name: Grant execute permission for Gradle         ## Gradle 설치
-            run: chmod +x ./gradlew
+          - name: Install dependencies
+            run: |
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
 
-          - name: Build with Gradle                           ## Gradle을 이용해 빌드 진행
-            run: ./gradlew build
+      test:
+        name: Test
+        runs-on: ubuntu-latest
+        needs: build
+        steps:
+          - uses: actions/checkout@v3
 
-          - name: Run tests                                   ## CD 단계로 넘어가기 전 테스트 진행
-            run: ./gradlew test
+          - name: Set up Python
+            uses: actions/setup-python@v5
+            with:
+              python-version: '3.11'
 
+          - name: Install test dependencies
+            run: |
+              pip install -r requirements.txt
+              pip install pytest
 
+          - name: Run tests
+            run: pytest --junitxml=test-results/results.xml
+
+          - name: Upload test results
+            uses: actions/upload-artifact@v4
+            with:
+              name: test-results
+              path: test-results/
+
+      coverage:
+        name: Coverage
+        runs-on: ubuntu-latest
+        needs: test
+        steps:
+          - uses: actions/checkout@v3
+
+          - name: Set up Python
+            uses: actions/setup-python@v5
+            with:
+              python-version: '3.11'
+
+          - name: Install coverage tools
+            run: |
+              pip install coverage
+              pip install -r requirements.txt
+
+          - name: Run coverage
+            run: |
+              coverage run -m pytest
+              coverage xml
+              coverage report
+
+          - name: Upload coverage report
+            uses: actions/upload-artifact@v4
+            with:
+              name: coverage-report
+              path: coverage.xml
+
+      notify:
+        name: Notify
+        runs-on: ubuntu-latest
+        needs: [lint, test, coverage]
+        steps:
+          - name: Notify on Success
+            run: echo "All CI jobs passed"

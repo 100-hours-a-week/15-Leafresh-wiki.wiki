@@ -26,7 +26,7 @@
 
 - **작업 내용:**
   1. VPC 생성
-  2. 서브넷 생성
+  2. 서브넷 2개 생성 (public-subnet, private-subnet)
   3. 리전: asia-northeast3 (Seoul), CIDR 대역 설정
 
 - **소요 시간:** 약 5분
@@ -38,15 +38,15 @@
   1. 필요한 포트 (SSH, HTTP)에 대해 IAP 접근 허용
   2. 외부 퍼블릭 IP 접근 차단
 
-
-###  3단계: GCE 인스턴스 생성 (Backend & AI)
+###  3단계: GCE 인스턴스 생성 (Frontend, Backend, )
 
 - **작업 내용:**
 
-  1. 콘솔에서 GCE 인스턴스 2개 생성 (backend-instance, ai-instance)
-  2. VPC 내부 서브넷 연결, 외부 IP 없음 설정
+  1. 콘솔에서 GCE 인스턴스 생성 (frontend-instance, backend-instance)
+  2. 프론트엔트 인스턴스 (frontend-instance) VPC 내부 서브넷 (public-subnet) 연결, 외부 IP 설정
+  3. 백엔드 인스턴스 (backend-instance) VPC 내부 서브넷 (private-subnet) 연결, 외부 IP 없음 설정
 
-- **소요 시간:** 약 5분
+- **소요 시간:** 약 7분
 
 
 ###  4단계: Cloud SQL 인스턴스 생성 
@@ -67,15 +67,6 @@
   2. 권한은 Backend, AI GCE에 부여 (IAM 역할 추가) 
 
 
-###  6단계: Firebase Hosting 배포 설정
-
-- **작업 내용:**
-
-  1. firebase init hosting으로 초기화 
-  2. 빌드 결과물 지정(build/)
-  3. firebase deploy 실행 
-
-
 ###  7단계: Cloud DNS 도메인 연결
 
 - **작업 내용:**
@@ -93,17 +84,7 @@
 | 3 | GCE 인스턴스 생성 완료 | Izzy Lee | ☐ |
 | 4 | Cloud SQL 인스턴스 구성 | Izzy Lee | ☐ |
 | 5 | GCS 버킷 및 권한 구성 |  | ☐ |
-| 6 | Firebase 초기화 및 배포 |  | ☐ |
 | 7 | Cloud DNS 연결 설정 |  | ☐ |
-
-
-### ✅ Firebase Hosting 체크리스트
-
-- [x] **Firebase 프로젝트 생성** (담당: Izzy Lee) - 완료
-- [x] **Hosting Spark 설정** (담당: Izzy Lee) - 무료 요금제 설정 완료
-- [ ] **프론트 개발자에게 권한 부여** (담당: Izzy Lee) - Editor 또는 Hosting Admin
-- [ ] **프로젝트 ID 전달** (담당: Izzy Lee) - firebase init에 필요할 수 있음
-- [ ] **CI/CD 구성** (담당: Andrea Jeon...?) - MVP 1차 이후 예정
 
 # 도입 배경 및 한계 분석:
 
@@ -123,8 +104,7 @@
 - 방화벽, GCE(Backend), GCE(AI), Cloud SQL은 모두 VPC 내부에 구성되어 있으며 내부 통신으로 연결
 - GCE 인스턴스들은 External IP 없이 구성되어 있으며, IAP (Identity-Aware Proxy)를 통해 보안 접속이 이루어짐
 - 백엔드와 AI 서버는 각각 개별 인스턴스로 구성되어 있으며, GCS를 통해 인증 이미지 등을 공유하고, Cloud SQL 과는 내부 IP로 연결
-- Cloud Storage, Firebase Hosting, Cloud DNS는 GCP 글로벌 리소스로서 VPC 외부에서 관리되며, 
-  각각 파일 저장, 정적 웹 호스팅, 도메인 네임 서비스 기능 수행함
+- Cloud Storage, Cloud DNS는 GCP 글로벌 리소스로서 VPC 외부에서 관리되며, 각각 파일 저장, 도메인 네임 서비스 기능 수행함
 
 
 ### 한계 분석
@@ -150,7 +130,6 @@
 00:15 - 방화벽 규칙 설정
 00:20 - GCE 인스턴스 (Backend / AI) 생성
 00:25 - Cloud SQL / Cloud Storage 구성
-00:30 - Firebase Hosting 초기화 및 배포
 00:35 - Cloud DNS 설정 및 도메인 연결
 ```
 

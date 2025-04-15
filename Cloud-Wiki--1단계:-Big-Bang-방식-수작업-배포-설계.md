@@ -136,15 +136,16 @@
 
 ### ✅ 배포 체크리스트
 
-| 단계 | 항목 | 담당자 | 상태 |
-|------|------|--------|------|
-| 0 | IAM 권한 설정 완료 | Izzy Lee | ☐ |
-| 1 | VPC/서브넷 생성 완료 | Izzy Lee | ☐ |
-| 2 | 방화벽 설정 완료 | Izzy Lee | ☐ |
-| 3 | GCE 인스턴스 생성 완료 | Izzy Lee | ☐ |
-| 4 | Cloud SQL 인스턴스 구성 | Izzy Lee | ☐ |
-| 5 | GCS 버킷 및 권한 구성 |  | ☐ |
-| 7 | Cloud DNS 연결 설정 |  | ☐ |
+|   단계 | 항목                          | 담당자   | 상태   |
+|-------:|:------------------------------|:---------|:-------|
+|      0 | IAM 권한 설정 완료            | Izzy Lee | ☐      |
+|      1 | VPC/서브넷 생성 완료          | Izzy Lee | ☐      |
+|      2 | 방화벽 설정 완료              | Izzy Lee | ☐      |
+|      3 | GCE 인스턴스 생성 완료        | Izzy Lee | ☐      |
+|      4 | Cloud Router 생성 및 NAT 설정 | Izzy Lee | ☐      |
+|      5 | Cloud SQL 인스턴스 구성       | Izzy Lee | ☐      |
+|      6 | GCS 버킷 및 권한 구성         | Izzy Lee | ☐      |
+|      7 | Cloud DNS 연결 설정           | Izzy Lee | ☐      |
 
 <br>
 
@@ -168,10 +169,13 @@
 
 ### 현재 인프라 상황
 
-- 방화벽, GCE(Backend), GCE(AI), Cloud SQL은 모두 VPC 내부에 구성되어 있으며 내부 통신으로 연결
-- GCE 인스턴스들은 External IP 없이 구성되어 있으며, IAP (Identity-Aware Proxy)를 통해 보안 접속이 이루어짐
-- 백엔드와 AI 서버는 각각 개별 인스턴스로 구성되어 있으며, GCS를 통해 인증 이미지 등을 공유하고, Cloud SQL 과는 내부 IP로 연결
-- Cloud Storage, Cloud DNS는 GCP 글로벌 리소스로서 VPC 외부에서 관리되며, 각각 파일 저장, 도메인 네임 서비스 기능 수행함
+- GCE 인스턴스(Frontend, Backend, AI)와 Cloud SQL은 모두 동일한 VPC 내부에 구성되어 있으며, 내부 IP를 통해 서로 통신함
+- Frontend 인스턴스는 public-subnet에 위치하며 외부 IP를 갖고 있어, 일반 사용자들은 Cloud DNS를 통해 도메인 기반으로 접속할 수 있음 
+- Backend와 AI 인스턴스는 private-subnet에 위치하고 외부 IP없이 생성되었으며, IAP (Identity-Aware Proxy)를 통해 보안 접속이 이루어짐
+- Backend와 AI 인스턴스는 각각 개별 인스턴스로 분리되어 있으며, 인증 이미지 등 정적 자원은 Cloud Storage (GCS) 를 통해 공유하고,
+  데이터는 Cloud SQL과 VPC 내부 IP로 직접 연결하여 사용함
+- Cloud Storage(GCS) 와 Cloud DNS는 GCP의 글로벌 리소스로, VPC 외부에서 관리되며 각각 파일 저장 및 도메인 네임 서비스 기능을 수행함
+- Cloud NAT가 구성되어 있어 private-subnet 내 인스턴스들(Backend, AI)은 외부 IP 없이도 인터넷으로 아웃바운드 요청(OpenAI API 호출 등) 이 가능함
 
 <br>
 
@@ -200,13 +204,13 @@
 00:00 - IAM 권한 설정 및 IAP 구성
 00:10 - VPC 및 서브넷 구성
 00:15 - 방화벽 규칙 설정
-00:20 - GCE 인스턴스 (Backend / AI) 생성
-00:25 - Cloud SQL / Cloud Storage 구성
-00:35 - Cloud DNS 설정 및 도메인 연결
+00:20 - GCE 인스턴스 (Frontend / Backend / AI) 생성
+00:27 - Cloud Router 및 Cloud NAT 구성
+00:30 - Cloud SQL / Cloud Storage 구성
+00:37 - Cloud DNS 설정 및 도메인 연결
 ```
 
-> 총 소요 예상 시간: 약 35~40분  
-> 병렬 작업 가능 항목: 서버/DB/Storage 설정, 프론트 배포 & DNS
+> 총 소요 예상 시간: 약 40분 내외  
 
 <br>
 

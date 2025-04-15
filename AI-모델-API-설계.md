@@ -31,6 +31,7 @@ Leafresh의 챌린지 추천은 단순한 키워드 매칭이 아닙니다. <br 
 <br>
 
 ## 1️⃣ 이미지 인증 모델 API 설계
+<img width="700" alt="Image" src="https://github.com/user-attachments/assets/61439c65-e615-44f6-bd59-444512997209" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --

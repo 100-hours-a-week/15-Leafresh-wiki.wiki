@@ -76,7 +76,7 @@
 
 <br>
 
-## 🧱 CI 구성 스크립트 (`.github/workflow/be-ci.yml`)
+## 🧱 CI 구성 스크립트
 
 ### 📖 스크립트 부분 별 설명
 

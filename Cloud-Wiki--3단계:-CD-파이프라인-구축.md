@@ -1,5 +1,6 @@
 ## 🖼️ CD 파이프라인 흐름도
 
+![CD 파이프라인 흐름도](https://github.com/user-attachments/assets/cc584e8f-b052-46bf-9600-c3d3fb0abde4)
 
 * Dev, Stage, Prod VPC를 생성했다고 가정함.
 <br>
@@ -19,12 +20,13 @@
 
 ---
 
-### 🎯 선택한 배포 전략: Blue-Green 배포
+### 🎯 선택한 배포 전략: Blue-Green 배포 / Continuous **Delivery**
 
 - 현재 사용자가 연결되어 있는 서버를 Blue, 업데이트된 서버를 Green이라 명칭함.
 - Blue 사이즈만큼의 Green 서버를 생성한 후, Load Balancer만 Green으로 옮김. 
 - 빠른 롤백이 가능해, 장애 대응 상황에서 짧은 시간 내에 복구 가능함.
 - Recreate를 사용하지 않는 이유: 한 번에 모든 서버를 내렸다 올리는 시간이 오래 걸려, 서비스 운영에 타격을 미칠 것이라 판단함.
+- Stage, Prod 서버에 올릴 때, 자동으로 배포되는 것보다 한번 더 사람의 검증을 받고 올리는 것이 안전할 것이라 판단함.
 
 ---
 

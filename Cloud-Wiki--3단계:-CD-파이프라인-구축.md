@@ -62,7 +62,7 @@
 
 ### 📖 스크립트 부분 별 설명
 
-#### DEV의 트리거 조건
+#### 트리거 조건
 ```yaml
 name: BE CD - DEV
 
@@ -84,7 +84,7 @@ jobs:
 
 ---
 
-#### DEV로 CD
+#### step 별 CD
 ```yaml
 steps:
       - name: Checkout code
@@ -105,91 +105,4 @@ steps:
             pkill -f 'java -jar' || true
             nohup java -jar ./build/libs/*.jar > app.log 2>&1 &
           EOF
-```
-
----
-
-#### STAGE와 PROD(또는 빅뱅 배포용 GCE)의 트리거 조건
-```yaml
-name: BE CD - S&P
-
-on:
-  workflow_dispatch:
-    inputs:
-      environment:
-        description: '배포할 환경을 선택하세요 (stage 또는 prod)'
-        required: true
-        default: 'stage'
-        type: choice
-        options:
-          - stage
-          - prod
-      version:
-        description: '선택적 커밋 또는 태그 (미입력 시 최신 코드 사용)'
-        required: false
-```
-
----
-
-#### STAGE와 PROD(또는 빅뱅 배포용 GCE)로 CD
-```yaml
-jobs:
-  deploy:
-    name: CD to ${{ github.event.inputs.environment | upper }} GCE
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          ref: ${{ github.event.inputs.version || 'refs/heads/${{ github.event.inputs.environment }}' }}
-
-      - name: Set SSH Key
-        run: |
-          if [ "${{ github.event.inputs.environment }}" == "stage" ]; then
-            echo "${{ secrets.SSH_KEY_STAGE }}" > key.pem
-          elif [ "${{ github.event.inputs.environment }}" == "prod" ]; then
-            echo "${{ secrets.SSH_KEY_PROD }}" > key.pem
-          fi
-          chmod 600 key.pem
-
-      - name: Deploy to ${{ github.event.inputs.environment }} GCE
-        run: |
-          if [ "${{ github.event.inputs.environment }}" == "stage" ]; then
-            HOST=${{ secrets.STAGE_GCE_IP }}
-          elif [ "${{ github.event.inputs.environment }}" == "prod" ]; then
-            HOST=${{ secrets.PROD_GCE_IP }}
-          fi
-
-          scp -i key.pem -r ./backend user@$HOST:/home/user/backend
-          ssh -i key.pem user@$HOST << 'EOF'
-            cd /home/user/backend
-            chmod +x ./gradlew
-            ./gradlew build
-            pkill -f 'java -jar' || true
-            nohup java -jar ./build/libs/*.jar > app.log 2>&1 &
-          EOF
-```
-
----
-
-#### CD 성공/실패 알림
-```yaml
- notify:                                                        # job 수행 결과에 따른 Discord 알림 전송
-    name: Discord Notification
-    runs-on: ubuntu-latest
-    needs: deploy
-    if: always()
-
-    steps:
-      - name: Send Discord Notification
-        run: |
-          STATUS=${{ needs.deploy.result }}
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d '{
-                 "username": "GitHub Actions",
-                 "content": "[BE CD] '${{ github.event.inputs.environment }}' 환경 배포 결과: '"$STATUS"' - ${{ github.repository }} @ ${{ github.sha }}"
-               }' \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```

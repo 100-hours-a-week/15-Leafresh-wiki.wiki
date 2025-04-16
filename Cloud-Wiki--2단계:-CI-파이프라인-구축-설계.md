@@ -72,9 +72,6 @@
 |---------------------|--------------------------------------|-------------------------|
 | 종속성 검사 | 의존성 충돌, 누락 확인 | `dependencies` |
 | 코드 정적 분석 | 문법 및 스타일 검사 | `checkstyle` |
-| 단위/통합 테스트 | JUnit 기반 테스트 | `test` |
-| 테스트/커버리지 측정 & 기준 검증 | 커버리지 95% 이상일 시 통과 처리 | `jacocoTestReport` |
-| 테스트 결과 리포트 | JUnit XML 형식 리포트 생성 및 GitHub Artifacts로 업로드 | `actions/upload-artifact@v3' 이용 |
 | 실패 알림 | Discord Webhook으로 실패 시 알림 전송 | `curl` 이용 |
 | 성공 알림 | Discord Webhook으로 성공 시 알림 전송 | `curl` 이용 |
 

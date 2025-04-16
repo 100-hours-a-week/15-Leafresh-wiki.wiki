@@ -1,10 +1,10 @@
-## 🖼️ CI 파이프라인 다이어그램
+## 🖼️ CD 파이프라인 다이어그램
 
-![CI 파이프라인 다이어그램](https://github.com/user-attachments/assets/fdadd571-9478-4e14-8031-94ecd660884c)
-* FE, BE, AI, CL 레포지토리 모두 동일함
+
+* Dev, Stage, Prod VPC를 생성했다고 가정함.
 <br>
 
-## 📄 CI 설계 문서
+## 📄 CD 설계 문서
 
 ### 🧰 선정한 CD Tool & 사유
 
@@ -16,7 +16,7 @@
 
 ---
 
-### 🎯 우리가 생각한 CI의 필요성
+### 🎯 우리가 생각한 CD의 필요성
 
 #### 평가자 관점
 - CI 도구를 실무 수준으로 구성 및 활용할 수 있는 역량 평가 가능
@@ -47,18 +47,18 @@
 
 ---
 
-### 🚀 CI 도입 시 기대 효과
+### 🚀 CD 도입 시 기대 효과
 
 1. **배포 시간 단축**
    - 수작업 배포 대비 시간 절감 (테스트 후 실제 감축 시간 기재)
 
 2. **자동화된 연동**
-   - 각 스택에서 CI 요청 발생 시 `(스택명)-ci.yml` 자동 실행
+   - 각 스택에서 CI 요청 발생 시 `(스택명)-cd.yml` 자동 실행
 
 3. **빌드 오류 조기 탐지**
    - 테스트 및 커버리지 검사로 문제를 사전에 발견
 
-4. **무료 CI 활용**
+4. **무료 CD 활용**
    - 퍼블릭 레포지토리의 경우 GitHub Actions 무료 사용 가능
 
 5. **알림 연동**
@@ -80,46 +80,53 @@
 
 <br>
 
-## 🧱 CI 구성 스크립트 (`.github/workflow/be-ci.yml`)
+## 🧱 CD 구성 스크립트 (`.github/workflow/be-cd.yml`)
 
 ### 📖 스크립트 부분 별 설명
 
 #### 트리거 조건
 ```yaml
-name: BE CI
+name: BE CD - DEV
 
 on:
-  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
-    branches: [ "dev", "feature/**" ]
-  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
-    branches: [ "dev" ]
+  workflow_run:
+    workflows: ["CI BE"]               # ci-be.yml에서 정의한 name
+    types:
+      - completed
+    branches:
+      - dev
+
+jobs:
+  deploy-if-ci-success:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: CD to DEV GCE
+    runs-on: ubuntu-latest
 ```
 
 
 ---
 
-#### CI 진행 전 환경 구성
+#### DEV(또는 빅뱅 배포용 GCE)로 CD
 ```yaml
-jobs:
-  test:
-    name: Backend CI Pipeline
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
-
-    steps:
-      - name: Checkout code                                    # 코드 체크아웃
+steps:
+      - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Set up JDK 21                                    # JDK 21 버전 설치
-        uses: actions/setup-java@v3
-        with:
-          distribution: 'oracle'     
-          java-version: 21
+      - name: Setup SSH
+        run: |
+          echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
+          chmod 600 key.pem
 
-      - name: Grant execute permission to Gradle               # Gradle 권한 부여
-        run: chmod +x ./gradlew
+      - name: Deploy to DEV GCE
+        run: |
+          scp -i key.pem -r ./backend user@${{ secrets.DEV_GCE_IP }}:/home/user/backend
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'EOF'
+            cd /home/user/backend
+            chmod +x ./gradlew
+            ./gradlew build
+            pkill -f 'java -jar' || true
+            nohup java -jar ./build/libs/*.jar > app.log 2>&1 &
+          EOF
 ```
 
 ---

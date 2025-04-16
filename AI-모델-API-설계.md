@@ -260,10 +260,41 @@ n | Note | Method | Endpoint | Role
 
 ## 4️⃣ 사용자 참여 기반 주간 피드백 생성 모델
 
->
+> 챌린지 참여 여부만으로는 파악하기 어려운 사용자의 실천 경험으로 요약하여 <br /> 스스로의 주간 활동을 되돌아볼 수 있도록 유도합니다.
 
+<img width="800" alt="Image" src="https://github.com/user-attachments/assets/41d7de65-66bd-43a1-85f5-d6b84e54afc4" />
 
+n | Note | Method | Endpoint | Role
+-- | -- | -- | -- | --
+6 | 주간 피드백 생성 요청 <br />: BE → AI | POST | /feedback | 사용자가 마이페이지에서 요청시, <br />  사용자 주간 데이터를 기반으로 피드백 생성
 
+요청 예시
+<pre>
+{
+   "memberId" : 12345,
+   "personalChallenges" : [
+      { "challengeId" : 100, "challengeName" : "텀블러 사용", "success" : true},
+      { "challengeId" : 101, "challengeName" : "멀티탭 코드 뽑기", "success" : false}
+   ],
+   "groupChallenges" : [
+      { "challengeId" : 200, "challengeName" : "플로깅", "success" : true},
+      { "challengeId" : 201, "challengeName" : "비건 식단", "success" : false}
+   ]
+}
+// 개인 챌린지 전체와 참여하고 있는 단체 챌린지 전체에 대해서 받아야 할 것으로 예상됨
+</pre>
+
+응답 예시
+<pre>
+{
+  "status": 200,
+  "message": "주간 피드백이 성공적으로 생성되었습니다.",
+  "data": {
+    "userId": 12345,
+    "feedback": "이번 주에는 '텀블러 사용'과 '플로깅'을 실천하셨네요! 실천을 이어가는 모습이 멋져요 😊 다만, '멀티탭 코드 뽑기'와 '비건 식단'은 조금 아쉬웠어요. 다음 주엔 이 부분도 함께 도전해보면 어떨까요? 환경을 위한 꾸준한 실천, 정말 응원합니다 🌱"
+  }
+}
+</pre>
 
 <br>
 <br>

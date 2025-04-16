@@ -213,6 +213,9 @@ n | Note | Method | Endpoint | Role
 <br>
 
 ## 3️⃣ 무분별한 챌린지 생성 검열 모델 API 설계
+
+> 유사한 챌린지가 반복적으로 생성되어 서비스 품질이 저하되는 문제를 줄이고, 중복 없이 의미 있는 챌린지만 등록되도록 유도할 수 있습니다.
+
 <img width="700" alt="Image" src="https://github.com/user-attachments/assets/1d3bfbf9-7973-4224-96d7-a2181e1f20a3" />
 
 n | Note | Method | Endpoint | Role
@@ -256,6 +259,9 @@ n | Note | Method | Endpoint | Role
 <br>
 
 ## 4️⃣ 사용자 참여 기반 주간 피드백 생성 모델
+
+>
+
 
 
 

@@ -40,7 +40,7 @@
 - **접근 제어**: 인바운드/아웃바운드 트래픽을 포트 및 IP 기준으로 제한해 보안을 강화할 수 있음.  
 - **서비스 안정성 확보**: 필요한 포트만 허용해 불필요한 트래픽을 차단하고 운영 환경을 보호함.
 
-# 빅뱅 도입 배경
+# 빅뱅 배포 도입 배경
    Leafresh MVP 1차는 전체 인프라 구성과 서비스 배포가 동시에 이루어져야 하며,  
    MVP 단계 특성상 단일 시점(Big Bang) 배포가 가장 적합하다고 판단해 적용하였습니다.
 
@@ -181,18 +181,6 @@
      - Cloud DNS에서 발급받은 NS 레코드 값을 입력하여 네임서버 연결 
 
 - **소요 시간:** 약 2분
-
-### 현재 인프라 상황
-
-- GCE 인스턴스(Frontend, Backend, AI)와 Cloud SQL은 모두 동일한 VPC 내부에 구성되어 있으며, 내부 IP를 통해 서로 통신함
-- Frontend 인스턴스는 public-subnet에 위치하며 외부 IP를 갖고 있어, 일반 사용자들은 Cloud DNS를 통해 도메인 기반으로 접속할 수 있음 
-- Backend와 AI 인스턴스는 private-subnet에 위치하고 외부 IP없이 생성되었으며, IAP (Identity-Aware Proxy)를 통해 보안 접속이 이루어짐
-- Backend와 AI 인스턴스는 각각 개별 인스턴스로 분리되어 있으며, 인증 이미지 등 정적 자원은 Cloud Storage (GCS) 를 통해 공유하고,
-  데이터는 Cloud SQL과 VPC 내부 IP로 직접 연결하여 사용함
-- Cloud Storage(GCS) 와 Cloud DNS는 GCP의 글로벌 리소스로, VPC 외부에서 관리되며 각각 파일 저장 및 도메인 네임 서비스 기능을 수행함
-- Cloud NAT가 구성되어 있어 private-subnet 내 인스턴스들(Backend, AI)은 외부 IP 없이도 인터넷으로 아웃바운드 요청(OpenAI API 호출 등) 이 가능함
-
-<br>
 
 <br>
 

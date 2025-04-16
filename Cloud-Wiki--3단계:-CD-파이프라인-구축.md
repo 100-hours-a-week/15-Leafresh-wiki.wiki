@@ -155,19 +155,12 @@ jobs:
             build/reports/tests/test/
             build/reports/jacoco/test/html/
 
-      - name: Notify (if failed)                                # 실패 알림
-        if: failure()
-        run: |
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 실패 - ${{ github.repository }} @ ${{ github.sha }}"}' \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
 
-      - name: Notify (if successed)                             # 성공 알림
-        if: success()
-        run: |
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
+ if: always()                                                   # job 수행 결과에 따른 Discord 알림 전송
+  run: |
+    STATUS=${{ job.status }}
+    curl -H "Content-Type: application/json" \
+         -X POST \
+         -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+         ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```

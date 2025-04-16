@@ -1,156 +1,173 @@
-# ⚙️ CI 파이프라인 설계 문서
+## 🖼️ CI 파이프라인 다이어그램
 
 ![CI 파이프라인 다이어그램](https://github.com/user-attachments/assets/fdadd571-9478-4e14-8031-94ecd660884c)
 
+<br>
+
+## 📄 CI 설계 문서
+
+### 🧰 선정한 CI Tool & 사유
+
+> **GitHub Actions**  
+> 퍼블릭 리포지토리 기준 무료 사용 가능.   
+> GitHub 기반 프로젝트와의 연동이 매우 우수함.   
+> 또한 별도의 프로그램 설치 없이 GitHub PR 또는 Push 시 자동으로 실행 가능함.   
+> Marketplace에서 제공하는 플러그인이 많아 확장성이 높음.
+
 ---
 
-## 🧨 기존 빅뱅 배포의 문제점
+### 🎯 CI의 필요성
+
+#### 🧪 평가자 관점
+- CI 도구를 실무 수준으로 구성 및 활용할 수 있는 역량 평가 가능
+- 코드 변경 시 `build`, `lint`, `test` 등 단계별 통과 여부 자동 확인
+- 배포 과정이 신속하고 자동화되어 있는지 확인 가능
+
+#### ⚙️ 실무적 관점
+- 코드가 에러를 발생하는지 빠르게 탐지 가능
+- 서비스 규모가 커질수록 코드 검증의 자동화 필요성 증가
+- 통합이 신속하게 이루어져 업데이트 주기 단축
+- PR 또는 Push 발생 시 자동 실행 → 버그 조기 탐지
+
+---
+
+### ❗ 기존 빅뱅 배포의 문제점
 
 1. **리포지토리 분리**
-   - 현재 개발 스택별로 리포지토리가 따로 존재.
-   - 추후 통합 테스트 시 연결 오류 발생 가능성 존재.
+   - 스택별 리포지토리로 인해 통합 테스트 시 연결 오류 발생 가능성
 
 2. **수동 업로드**
-   - 개발자가 직접 배포 작업을 해야 하므로 시간 소모가 큼.
-   - 실수 가능성 증가.
+   - 개발자가 직접 서버에 업로드 → 시간 소모 + 실수 가능성 증가
 
 3. **느린 오류 감지**
-   - 오류 발견 시점이 실제 배포 이후인 경우가 많음.
-   - 서비스에 직접 영향 → 긴급 롤백 등 대응 어려움.
+   - 대부분의 오류가 배포 이후 발견되어 긴급 대응이 어려움
 
-4. **롤백 리스크**
-   - 오류 발생 시 롤백 작업이 복잡하고 위험 부담이 큼.
-
-5. **느린 피드백 반영**
-   - 기능 개선 사이클이 느려짐.
+4. **느린 피드백 반영**
+   - 기능 개선 및 배포 주기가 느림
 
 ---
 
-## 🚀 CI/CD 도입 시 기대 효과
+### 🚀 CI/CD 도입 시 기대 효과
 
 1. **배포 시간 단축**
-   - 수작업 배포 대비 자동화된 배포는 시간 단축 효과 기대 (~% 추정 필요).
+   - 수작업 배포 대비 시간 절감 (예: ~50% 이상)
 
 2. **자동화된 연동**
-   - 각 repo에서 CD 요청 발생 시, central 레포의 `(스택명)-deploy.yml` 파일을 호출하여 자동 배포 수행.
+   - 각 스택에서 CD 요청 발생 시 `cd_(스택명).yml` 자동 실행
 
 3. **빌드 오류 조기 탐지**
-   - CI 단계에서 테스트 및 커버리지 검사를 통해 문제 사전 발견 가능.
+   - 테스트 및 커버리지 검사로 문제를 사전에 발견
 
-4. **무료 CI 사용**
-   - 퍼블릭 레포지토리 기준으로 GitHub Actions 무료 사용 가능.
+4. **무료 CI 활용**
+   - 퍼블릭 레포지토리의 경우 GitHub Actions 무료 사용 가능
 
 5. **알림 연동**
-   - Discord Webhook을 이용하여 성공/실패 여부를 실시간 알림 전송.
+   - Discord Webhook으로 성공/실패 알림 실시간 전송
 
 ---
 
-## ✅ 테스트 항목
+### 🧾 테스트 항목 정리
 
 | 항목                | 설명                                                                 |
 |---------------------|----------------------------------------------------------------------|
-| 코드 정적 분석       | `flake8`, `pylint` 등을 활용한 문법 및 코드 스타일 검사              |
-| 단위 테스트         | 함수, 클래스 단위의 테스트 수행 (예: `pytest`)                       |
-| 통합 테스트         | 여러 컴포넌트가 통합되어 작동하는지 확인                             |
-| 테스트 커버리지     | 코드 커버리지 95% 이상 유지 (`coverage.py`)                         |
-| 종속성 검사         | `requirements.txt` 기반 의존성 확인 및 충돌 검사                      |
-| 테스트 결과 리포트 | JUnit XML 형식 리포트 생성 및 GitHub Artifacts 업로드 확인           |
-| 실패 알림          | 실패 시 Discord Webhook을 통한 실시간 알림                            |
-| 성공 알림          | 성공 시 Discord Webhook을 통한 알림 전송                              |
+| 종속성 검사         | `dependencies`를 이용한 의존성 충돌, 누락 확인                                 |
+| 코드 정적 분석       | `checkstyle`을 이용한 문법 및 스타일 검사                   |
+| 단위/통합 테스트         | JUnit 기반 테스트                            |
+| 테스트/커버리지 측정 & 기준 검증    | 커버리지 95% 이상일 시 통과 처리                             |
+| 테스트 결과 리포트 | JUnit XML 형식 리포트 생성 및 GitHub Artifacts로 업로드              |
+| 실패 알림          | Discord Webhook으로 실패 시 알림 전송                               |
+| 성공 알림          | Discord Webhook으로 성공 시 알림 전송                               |
 
----
+<br>
 
-## 🛠️ CI 구성 스크립트 (`ci_test.yaml`)
+## 🧱 CI 구성 스크립트 (`be-ci.yaml` 기준)
 
 ```yaml
+name: BE CI
+
 on:
   push:
-    branches: [main, develop]
+    branches: [ "dev", "feature/**" ]
   pull_request:
-    branches: [main, develop]
+    branches: [ "dev" ]
 
 jobs:
-  build-and-test:
-    name: Build + Test
+  test:
+    name: Backend CI Pipeline
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
     steps:
-      - uses: actions/checkout@v3
+      # ✅ 코드 체크아웃
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      # ✅ JDK 설정
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
         with:
-          python-version: '3.12'
+          distribution: 'temurin'
+          java-version: 17
 
-      - name: Install test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
+      # ✅ Gradle 권한 부여
+      - name: Grant execute permission to Gradle
+        run: chmod +x ./gradlew
 
-      - name: Run tests
-        run: pytest --junitxml=test-results/results.xml
-
-      - name: Upload test results
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: test-results/
-
-  coverage:
-    name: Coverage
-    runs-on: ubuntu-latest
-    needs: build-and-test
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
+      # ✅ 종속성 검사
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install coverage
+        run: ./gradlew dependencies
 
-      - name: Run coverage
-        run: |
-          coverage run -m pytest
-          coverage xml
-          coverage report --fail-under=95
+      # ✅ 코드 정적 분석
+      - name: Run Checkstyle
+        run: ./gradlew checkstyleMain
 
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+      # ✅ 테스트/커버리지 측정 & 기준 검증
+      - name: Run tests with coverage and enforce threshold
+        run: |
+          ./gradlew test jacocoTestReport
+
+          # 커버리지 XML에서 값 추출
+          MISSED=$(grep -oPm1 "(?<=missed=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
+          COVERED=$(grep -oPm1 "(?<=covered=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
+          TOTAL=$((MISSED + COVERED))
+          RATE=$(echo "scale=2; 100 * $COVERED / $TOTAL" | bc)
+
+          echo "Test coverage: $RATE%"
+
+          # 기준치 검증 (95%)
+          if (( $(echo "$RATE < 95" | bc -l) )); then
+            echo "Coverage $RATE% is below the required 95% threshold"
+            exit 1
+          fi
+
+      # ✅ 테스트 결과 리포트
+      - name: Upload test reports
+        uses: actions/upload-artifact@v3
         with:
-          name: coverage-report
-          path: coverage.xml
+          name: be-test-report
+          path: |
+            build/reports/tests/test/
+            build/reports/jacoco/test/html/
 
-  notify:
-    name: Notify
-    runs-on: ubuntu-latest
-    needs: [build-and-test, coverage]
-    steps:
-      - name: Notify on Success
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      # ✅ 실패 알림
+      - name: Discord Notify - Fail
+        if: failure()
         run: |
           curl -H "Content-Type: application/json" \
                -X POST \
-               -d '{"content": "(스택)의 CI가 성공했습니다."}' \
-               "$DISCORD_WEBHOOK_URL"
+               -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 실패 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
 
-  fail-notify:
-    name: Fail-Notify
-    runs-on: ubuntu-latest
-    needs: [build-and-test, coverage]
-    if: failure()
-    steps:
-      - name: Notify on Failure
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      # ✅ 성공 알림
+      - name: Discord Notify - Success
+        if: success()
         run: |
           curl -H "Content-Type: application/json" \
                -X POST \
-               -d '{"content": "(스택)의 CI에 실패했습니다. Artifacts를 확인하세요."}' \
-               "$DISCORD_WEBHOOK_URL"
+               -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+
+

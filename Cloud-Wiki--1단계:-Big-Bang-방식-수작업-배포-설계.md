@@ -53,7 +53,8 @@
 
 # 빅뱅 배포 아키텍처 다이어그램
 
-<img width="773" alt="스크린샷 2025-04-16 오후 5 51 06" src="https://github.com/user-attachments/assets/00d8efd8-187d-4613-86db-adab74d5baaf" />
+<img width="695" alt="스크린샷 2025-04-16 오후 10 24 03" src="https://github.com/user-attachments/assets/0827b7f0-a5d0-44e2-a12e-c96342243351" />
+
 
 <br>
 
@@ -86,7 +87,7 @@
 ### 1단계: VPC 및 서브넷 구성
 
 - **작업 내용:**
-  1. VPC 생성 (bigbang)
+  1. VPC 생성 (`leafresh-bigbang`)
   2. 서브넷 2개 생성 
   -- public-subnet (외부 IP 허용)
   -- private-subnet (외부 IP 없음)
@@ -99,8 +100,8 @@
 ###  2단계: 방화벽 규칙 설정
 
 - **작업 내용:**
-  1. 포트 22(SSH): IAP용 인바운드 규칙 생성 (35.235.240/20 허용, 태그:iap-access)
-  2. 포트 80/443(HTTP/HTTPS): 프론트엔드만 0.0.0.0/0 허용 (태그:web)
+  1. 포트 22(SSH): IAP용 인바운드 규칙 생성 (35.235.240/20 허용, 태그:`iap-access`)
+  2. 포트 80/443(HTTP/HTTPS): 프론트엔드만 0.0.0.0/0 허용 (태그:`web`)
 
 - **소요 시간:** 약 5분
 
@@ -110,10 +111,10 @@
 
 - **작업 내용:**
 
-  1. GCE 인스턴스 3개 생성 (frontend-instance, backend-instance, ai-instance)
-  2. frontend-instance: public-subnet 연결, 외부 IP O, 태그:web, iap-access
-  3. backend-instance: private-subnet 연결, 외부 IP X, 태그: iap-access
-  4. ai-instance: private-subnet 연결, 외부 IP X, 태그: iap-access
+  1. GCE 인스턴스 3개 생성 (`frontend-instance`, `backend-instance`, `ai-instance`)
+  2. `frontend-instance`: `public-subnet` 연결, 외부 IP O, 태그:`web`, `iap-access`
+  3. `backend-instance`: `private-subnet` 연결, 외부 IP X, 태그: `iap-access`
+  4. `ai-instance`: `private-subnet` 연결, 외부 IP X, 태그: `iap-access`
 
 - **소요 시간:** 약 7분
 
@@ -123,9 +124,9 @@
 
 - **작업 내용:**
 
-  1. Cloud Router 생성(bigband-router) 
-  2. 네트워크: 생성한 VPC (bigbang) 선택
-  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(private-subnet)과 동일하게) 
+  1. Cloud Router 생성(`bigband-router`) 
+  2. 네트워크: 생성한 VPC (`leafresh-bigbang`) 선택
+  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(`private-subnet`)과 동일하게) 
 
 - **소요 시간:** 약 3분
 
@@ -135,9 +136,9 @@
 
 - **작업 내용:**
 
-  1. MySQL 인스턴스 생성 (leafresh-db)
-  2. 네트워크 설정 → VPC 네트워크(private IP) 선택 → bigbang 연결
-  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(private-subnet)과 동일)
+  1. MySQL 인스턴스 생성 (`leafresh-db`)
+  2. 네트워크 설정 → VPC 네트워크(private IP) 선택 → `leafresh-bigbang` 연결
+  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(`private-subnet`)과 동일)
 
 - **소요 시간:** 약 5분
 
@@ -147,7 +148,7 @@
 
 - **작업 내용:**
 
-  1. 인증 이미지 저장용 GCS 버킷 생성(leafresh-auth-img)
+  1. 인증 이미지 저장용 GCS 버킷 생성(`leafresh-auth-img`)
   2. 버킷 위치: asia-northeast3 (Seoul) 선택 
   2. 접근 권한 부여: Backend, AI GCE에 부여 (IAM 역할 추가) 
 
@@ -159,13 +160,13 @@
 
 - **작업 내용:**
 
-  1. NAT 게이트웨이 생성 (leafresh-nat)
-  2. Cloud Router 선택: 4단계에서 작업한 bigband-router 선택
+  1. NAT 게이트웨이 생성 (`leafresh-nat`)
+  2. Cloud Router 선택: 4단계에서 작업한 `bigband-router` 선택
   3. 리전 선택: asia-northeast3 (Seoul)
   4. NAT IP 설정 -> "자동으로 외부 IP 주소 할당" 선택 
   5. 서브넷 및 인스턴스 매핑:
-	•	NAT 대상 서브넷: private-subnet
-	•	NAT를 사용할 인스턴스: backend-instance, ai-instance
+	•	NAT 대상 서브넷: `private-subnet`
+	•	NAT를 사용할 인스턴스: `ai-instance`
 
 - **소요 시간:** 약 2분
 
@@ -188,15 +189,15 @@
 
 |   단계 | 항목                          | 담당자   | 상태   |
 |-------:|:------------------------------|:---------|:-------|
-|      0 | IAM 권한 설정 완료            | Izzy Lee | ☐      |
-|      1 | VPC/서브넷 생성 완료          | Izzy Lee | ☐      |
-|      2 | 방화벽 설정 완료              | Izzy Lee | ☐      |
-|      3 | GCE 인스턴스 생성 완료        | Izzy Lee | ☐      |
-|      4 | Cloud Router 생성 및 NAT 설정 | Izzy Lee | ☐      |
-|      5 | Cloud SQL 구성       | Izzy Lee | ☐      |
-|      6 | Cloud Storage 구성       | Izzy Lee | ☐      |
-|      7 | GCS 버킷 및 권한 구성         | Izzy Lee | ☐      |
-|      8 | Cloud DNS 연결 설정           | Izzy Lee | ☐      |
+|      0 | IAM 권한 설정 완료            | Andrea, Izzy | ☐      |
+|      1 | VPC/서브넷 생성 완료          | Andrea, Izzy | ☐      |
+|      2 | 방화벽 설정 완료              | Andrea, Izzy | ☐      |
+|      3 | GCE 인스턴스 생성 완료        | Andrea, Izzy | ☐      |
+|      4 | Cloud Router 생성 및 NAT 설정 | Andrea, Izzy | ☐      |
+|      5 | Cloud SQL 구성       | Andrea, Izzy | ☐      |
+|      6 | Cloud Storage 구성       | Andrea, Izzy | ☐      |
+|      7 | GCS 버킷 및 권한 구성         | Andrea, Izzy | ☐      |
+|      8 | Cloud DNS 연결 설정           | Andrea, Izzy | ☐      |
 
 <br>
 
@@ -213,35 +214,3 @@
 | 테스트 안정성 낮음 | 통합 QA 환경 부족 | 기능별 수동 테스트로 품질 저하 위험 |
 | 자동화 미적용 | CI/CD 및 IaC 도입 미완 | 반복 작업 자동화 불가, 관리 효율 낮음 |
 | 보안 및 정책 표준화 부족 | 수동 IAM/방화벽 설정 | 권한 관리 및 모니터링 체계 미흡 |
-
-<br>
-
-# 추가 자료 
-
-### 배포 절차 플로우차트 (시간 순 요약)
-
-```text
-00:00 - IAM 권한 설정 및 IAP 구성
-00:10 - VPC 및 서브넷 구성
-00:15 - 방화벽 규칙 설정
-00:20 - GCE 인스턴스 (Frontend / Backend / AI) 생성
-00:27 - Cloud Router 및 Cloud NAT 구성
-00:30 - Cloud SQL / Cloud Storage 구성
-00:37 - Cloud DNS 설정 및 도메인 연결
-```
-
-> 총 소요 예상 시간: 약 40분 내외  
-
-<br>
-
-### 수작업 배포 vs 자동화 배포 비교표
-
-| 항목 | 수작업 배포 (현재) | 자동화 배포 (향후) |
-|------|---------------------|---------------------|
-| 배포 시간 | 30~45분 | 5~10분 |
-| 다운타임 | 발생 가능 | 최소화 (무중단 배포 가능) |
-| 반복성 | 낮음 | 높음 (코드 기반 반복 가능) |
-| 협업 효율 | 낮음 | 높음 (버전 관리 및 리뷰 공유) |
-| 재현성 | 구성마다 수동 반복 | 동일한 환경 반복 가능 |
-| 복구 | 수동 조치 필요 | 자동 롤백 또는 버전 선택 가능 |
-| 보안 표준화 | IAM/방화벽 수동 구성 | 정책 기반 일괄 적용 가능 |

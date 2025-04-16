@@ -72,7 +72,9 @@
 | `DISCORD_WEBHOOK_URL` | secrets | Discord를 이용한 CI 성공/실패 여부 알람 |
 | `github.sha` | 환경 변수 | sha 값, 어떤 커밋에 대해 실행했는 지 확인 |
 | `job.status` | 환경 변수 | job 성공 여부, Discord 전송 시 성공/실패를 가르기 위해 사용 |
-
+| `MISSED`, `COVERED`, `TOTAL`, `RATE` | 환경 변수 | BE CI에서 coverage를 계산하기 위한 환경 변수 |
+| `TOTAL` | 환경 변수 | FE, AI CI에서 coverage를 계산하기 위한 환경 변수 |
+| `COVERAGE_FILE` | 환경 변수 | AI CI에서 coverage report의 존재 여부를 확인하기 위한 환경 변수 |
 
 <br>
 
@@ -242,7 +244,7 @@ jobs:
           STATUS=${{ job.status }}
           curl -H "Content-Type: application/json" \
                -X POST \
-               -d '{"username": "GitHub Actions", "content": "[FE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+               -d '{"username": "GitHub Actions", "content": "[FE CI] 테스트 성공 @ ${{ github.sha }}"}' \
                ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
@@ -328,6 +330,6 @@ jobs:
           STATUS=${{ job.status }}
           curl -H "Content-Type: application/json" \
                -X POST \
-               -d '{"username": "GitHub Actions", "content": "[AI CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+               -d '{"username": "GitHub Actions", "content": "[AI CI] 테스트 성공 @ ${{ github.sha }}"}' \
                ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```

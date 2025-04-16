@@ -84,13 +84,13 @@
 
 ### 📖 스크립트 부분 별 설명
 
-#### 트리거 조건
+#### DEV(또는 빅뱅 배포용 GCE)의 트리거 조건
 ```yaml
 name: BE CD - DEV
 
 on:
   workflow_run:
-    workflows: ["CI BE"]               # ci-be.yml에서 정의한 name
+    workflows: ["BE CI"]               # ci-be.yml에서 정의한 name
     types:
       - completed
     branches:
@@ -131,38 +131,72 @@ steps:
 
 ---
 
-#### 테스트 별 진행
+#### STAGE와 PROD의 트리거 조건
 ```yaml
-      - name: Checking dependencies                            # 종속성 검사
-        run: ./gradlew dependencies
+name: BE CD - Manual Deploy (STAGE / PROD)
 
-      - name: Running Checkstyle                               # 코드 정적 분석  
-        run: ./gradlew checkstyleMain
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: '배포할 환경을 선택하세요 (stage 또는 prod)'
+        required: true
+        default: 'stage'
+        type: choice
+        options:
+          - stage
+          - prod
+      version:
+        description: '선택적 커밋 또는 태그 (미입력 시 최신 코드 사용)'
+        required: false
+```
 
-      - name: Running tests with coverage w. threshold         # 테스트/커버리지 측정 & 기준 검증
+---
+
+#### STAGE와 PROD로 CD
+```yaml
+jobs:
+  deploy:
+    name: CD to ${{ github.event.inputs.environment | upper }} GCE
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.inputs.version || 'refs/heads/${{ github.event.inputs.environment }}' }}
+
+      - name: Set SSH Key
         run: |
-          ./gradlew test jacocoTestReport
+          if [ "${{ github.event.inputs.environment }}" == "stage" ]; then
+            echo "${{ secrets.SSH_KEY_STAGE }}" > key.pem
+          elif [ "${{ github.event.inputs.environment }}" == "prod" ]; then
+            echo "${{ secrets.SSH_KEY_PROD }}" > key.pem
+          fi
+          chmod 600 key.pem
 
-          MISSED=$(grep -oPm1 "(?<=missed=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
-          COVERED=$(grep -oPm1 "(?<=covered=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
-          TOTAL=$((MISSED + COVERED))
-          RATE=$(echo "scale=2; 100 * $COVERED / $TOTAL" | bc)
-          echo "Test coverage: $RATE%"
-
-          if (( $(echo "$RATE < 95" | bc -l) )); then
-            echo "Coverage $RATE% is below the required 95% threshold"
-            exit 1
+      - name: Deploy to ${{ github.event.inputs.environment }} GCE
+        run: |
+          if [ "${{ github.event.inputs.environment }}" == "stage" ]; then
+            HOST=${{ secrets.STAGE_GCE_IP }}
+          elif [ "${{ github.event.inputs.environment }}" == "prod" ]; then
+            HOST=${{ secrets.PROD_GCE_IP }}
           fi
 
-      - name: Uploading test reports                            # 테스트 결과 리포트
-        uses: actions/upload-artifact@v3
-        with:
-          name: be-test-report
-          path: |
-            build/reports/tests/test/
-            build/reports/jacoco/test/html/
+          scp -i key.pem -r ./backend user@$HOST:/home/user/backend
+          ssh -i key.pem user@$HOST << 'EOF'
+            cd /home/user/backend
+            chmod +x ./gradlew
+            ./gradlew build
+            pkill -f 'java -jar' || true
+            nohup java -jar ./build/libs/*.jar > app.log 2>&1 &
+          EOF
+```
 
+---
 
+#### CD 성공/실패 알림
+```yaml
  if: always()                                                   # job 수행 결과에 따른 Discord 알림 전송
   run: |
     STATUS=${{ job.status }}

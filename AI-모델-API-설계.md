@@ -51,6 +51,9 @@ LLM 모델이 챌린지 이름과 내용을 파악하고, 중복 여부를 판�
 <br>
 
 ## 1️⃣ 이미지 인증 모델 API 설계
+
+> 관리자가 모든 인증 이미지를 일일이 검토해야하는 부담을 줄이고, <br /> 챌린지와 무관한 이미지를 업로드하는 부정행위를 자동으로 걸러낼 수 있습니다.
+
 <img width="700" alt="Image" src="https://github.com/user-attachments/assets/61439c65-e615-44f6-bd59-444512997209" />
 
 n | Note | Method | Endpoint | Role
@@ -106,6 +109,9 @@ n | Note | Method | Endpoint | Role
 <br>
 
 ## 2️⃣ 챌린지 추천 챗봇 API 설계
+
+> 사용자가 관심사에 맞는 챌린지를 직접 탐색해야하는 번거로움을 줄이고, <br /> 개인화된 추천을 통해 참여 동기를 높일 수 있습니다.
+
 <img width="650" alt="Image" src="https://github.com/user-attachments/assets/571ad42a-3463-4da5-acd1-2b56e91e8c39" />
 
 n | Note | Method | Endpoint | Role
@@ -235,7 +241,6 @@ n | Note | Method | Endpoint | Role
 <br>
 <br>
  
-
 
 
 

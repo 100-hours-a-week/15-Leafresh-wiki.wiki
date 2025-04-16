@@ -1,6 +1,8 @@
 # 수작업 배포 아키텍처 다이어그램
 
-<img width="645" alt="스크린샷 2025-04-15 오후 8 06 54" src="https://github.com/user-attachments/assets/2eb05e3f-78a1-4a9a-9faf-972157139c33" />
+<img width="645" alt="스크린샷 2025-04-15 오후 8 06 54" src="https://github.com/user-attachments/assets/306dc876-7109-4cde-8110-8eeb427e02ff" />
+
+
 
 
 <br>

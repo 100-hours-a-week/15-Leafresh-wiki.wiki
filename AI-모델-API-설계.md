@@ -89,7 +89,7 @@ n | Note | Method | Endpoint | Role
   "userId": 12345,
   "challengeId": 321,
   "date": "2025-04-14",
-  "result": 1
+  "result": 1             // 1 : 성공, 0 : 실패
 }
 </pre>
 

@@ -52,7 +52,7 @@
 |pm2 | 환경변수 | FE 서버(Node.js) 구동을 위한 프로세스 매니저 (npm run start 유지용)|
 |venv | 환경변수 | AI 앱(FastAPI)에서 Python 가상 환경 구성 및 패키지 설치에 사용|
 |PORT=8000 | 환경변수 | AI 앱이 바인딩할 포트 (FastAPI의 기본 실행 포트)|
-|`GREN_DIR`, `BLUE_DIR`, `LIVE_LINK` | 환경변수 | GREEN, BLUE, 현재 운영 버전의 심볼릭 링크 경로, 현재 운영 버전의 실제 링크 경로 |
+|`GREN_DIR`, `BLUE_DIR`, `LIVE_LINK` | 환경변수 | GREEN 서버 디렉토리 경로, BLUE 서버 디렉토리 경로, <br>현재 운영 버전의 심볼릭 링크 경로, 현재 운영 버전의 실제 링크 경로 |
 
 <br>
 

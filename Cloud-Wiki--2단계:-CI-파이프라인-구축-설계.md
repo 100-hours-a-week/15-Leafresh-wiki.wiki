@@ -80,7 +80,7 @@
 
 <br>
 
-## 🧱 CI 구성 스크립트 (`be-ci.yaml` 기준)
+## 🧱 CI 구성 스크립트 (`.github/workflow/be-ci.yml`)
 
 ### 📖 스크립트 부분 별 설명
 

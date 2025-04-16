@@ -84,7 +84,7 @@
 
 ### 📖 스크립트 부분 별 설명
 
-#### DEV(또는 빅뱅 배포용 GCE)의 트리거 조건
+#### DEV의 트리거 조건
 ```yaml
 name: BE CD - DEV
 
@@ -106,7 +106,7 @@ jobs:
 
 ---
 
-#### DEV(또는 빅뱅 배포용 GCE)로 CD
+#### DEV로 CD
 ```yaml
 steps:
       - name: Checkout code
@@ -131,7 +131,7 @@ steps:
 
 ---
 
-#### STAGE와 PROD의 트리거 조건
+#### STAGE와 PROD(또는 빅뱅 배포용 GCE)의 트리거 조건
 ```yaml
 name: BE CD - S&P
 
@@ -153,7 +153,7 @@ on:
 
 ---
 
-#### STAGE와 PROD로 CD
+#### STAGE와 PROD(또는 빅뱅 배포용 GCE)로 CD
 ```yaml
 jobs:
   deploy:

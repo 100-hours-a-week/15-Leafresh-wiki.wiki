@@ -1,6 +1,7 @@
 # Leafresh 모델 API 설계 보고서 
 
-> [AI API - Google SpreadSheets Link](https://docs.google.com/spreadsheets/d/14gA2-6euYVBmGb_XkqsvtFne1Jb0YFN22uyRBRz0dMQ/edit?usp=sharing)
+> 모델의 역할과 API 설계 목적에 대해 현재 위키에서 확인해보실 수 있습니다. <br /> 간단한 시퀀스 다이어그램과 요청/응답 예시에 대해서 작성해두었으며, 자세한 API 설명 및 예외 처리는 아래 구글 스프레드시트를 통해서 확인 가능합니다.
+> <br /> [AI API - Google SpreadSheets Link](https://docs.google.com/spreadsheets/d/14gA2-6euYVBmGb_XkqsvtFne1Jb0YFN22uyRBRz0dMQ/edit?usp=sharing)
 
 <br>
 
@@ -48,6 +49,20 @@ LLM 모델이 챌린지 이름과 내용을 파악하고, 중복 여부를 판�
 [3️⃣ 무분별한 챌린지 생성 검열 모델 API 설계](#3️⃣-무분별한-챌린지-생성-검열-모델-API-설계)
 
 <br>
+
+### 4. 사용자 참여 기반 주간 피드백 생성 모델
+Leafresh는 단순한 인증과 리워드 시스템을 넘어서 <br />
+사용자의 실천이 어떤 방향으로 나아가고 있는지를 스스로 점검할 수 있도록 주간 피드백 기능을 설계했습니다. <br />
+AI는 사용자의 챌린지 참여 이력을 바탕으로 간단한 주간 활동 요약을 제공합니다. <br />
+
+이 기능은 사용자의 실천 지속률을 높이고, 챌린지 참여 경험을 '마무리'하는 역할을 수행합니다. 동작은 다음과 같습니다.
+- 사용자가 마이페이지에서 주간 피드백 요청
+- BE로부터 받은 사용자 일주일 데이터를 기반으로 AI가 참여 여부 분석
+- 일주일간 챌린지 실천에 대한 피드백 생성 -> 결과 전송
+
+[4️⃣ 사용자 참여 기반 주간 피드백 생성 모델](#4️⃣-사용자-참여-기반-주간-피드백-생성-모델)
+
+<br>
 <br>
 
 ## 1️⃣ 이미지 인증 모델 API 설계
@@ -63,21 +78,21 @@ n | Note | Method | Endpoint | Role
 요청 예시
 <pre>
 {
-   "imageUri" : "URI",
-   "userId" : 12345, 
+   "imageUrl" : "string(URL)",
+   "memberId" : 12345, 
    "challengeId" : 123,
    "date" : "2025-04-14",
-   "challengeName" : "텀블러 사용"
+   "challengeName" : "string"
 }
 </pre>
 
 응답 예시
 <pre>
-{ 
-   "status": 202,
-   "message": "이미지 인증 요청이 접수되었습니다.",
-   "data": null
-} 
+{
+   "status" : 202,
+   "message" : "이미지 인증 요청이 정상적으로 접수되었습니다. 결과는 추후 콜백으로 전송됩니다.",
+   "data" : null
+}
 </pre>
 
 <br>
@@ -89,10 +104,10 @@ n | Note | Method | Endpoint | Role
 요청 예시
 <pre>
 {
-  "userId": 12345,
+  "memberId": 12345,
   "challengeId": 321,
   "date": "2025-04-14",
-  "result": 1             // 1 : 성공, 0 : 실패
+  "result": True             // True : 성공, False : 실패
 }
 </pre>
 
@@ -121,7 +136,7 @@ n | Note | Method | Endpoint | Role
 요청 예시
 <pre>
 {
-  "userId" : 12345,
+  "memberId" : 12345,
   "category": "제로웨이스트",
   "location": "도시",
   "work_type": "사무직"
@@ -162,8 +177,7 @@ n | Note | Method | Endpoint | Role
 요청 예시
 <pre>
 {
-  "userId" : 12345,
-  "category": "기타",
+  "memberId" : 12345,
   "location": "도시",
   "work_type": "사무직",
   "user_message": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요",
@@ -208,14 +222,14 @@ n | Note | Method | Endpoint | Role
 요청 예시
 <pre>
 {
-   "userId" : 12345,
+   "memberId" : 12345,
    "challengeId" : 123,
    "challengeName" : "비건 식단",
    "startDate" : "2025-04-20",
    "endDate" : "2025-04-27"
    "table" : [
-      { "ChallengeId" : 200, "ChallengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
-      { "ChallengeId" : 201, "ChallengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
+      { "challengeId" : 200, "challengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
+      { "challengeId" : 201, "challengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
       // (생략) 단체 챌린지 이름, 시작 날짜, 끝 날짜 전체 
       // 과거 챌린지에 대한 내용은 받지 않음 -> 현재 & 미래에 대해서만
    ]
@@ -228,8 +242,8 @@ n | Note | Method | Endpoint | Role
    "status": 200,
    "message": "챌린지 생성이 가능합니다.",
    "data": {
-      "result" : 1,                   // 1 : 생성 가능 , 0 : 생성 불가능
-      "userId" : 12345,
+      "result" : True,                   // True : 생성 가능 , False : 생성 불가능
+      "memberId" : 12345,
       "challengeId" : 123,
       "challengeName" : "비건 식단",
       "startDate" : "2025-04-20",
@@ -240,9 +254,13 @@ n | Note | Method | Endpoint | Role
 
 <br>
 <br>
- 
+
+## 4️⃣ 사용자 참여 기반 주간 피드백 생성 모델
 
 
+
+<br>
+<br>
 
 
 

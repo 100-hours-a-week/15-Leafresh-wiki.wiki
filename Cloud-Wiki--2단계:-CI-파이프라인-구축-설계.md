@@ -132,30 +132,7 @@ jobs:
       - name: Running Checkstyle                               # 코드 정적 분석  
         run: ./gradlew checkstyleMain
 
-      - name: Running tests with coverage w. threshold         # 테스트/커버리지 측정 & 기준 검증
-        run: |
-          ./gradlew test jacocoTestReport
-
-          MISSED=$(grep -oPm1 "(?<=missed=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
-          COVERED=$(grep -oPm1 "(?<=covered=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
-          TOTAL=$((MISSED + COVERED))
-          RATE=$(echo "scale=2; 100 * $COVERED / $TOTAL" | bc)
-          echo "Test coverage: $RATE%"
-
-          if (( $(echo "$RATE < 95" | bc -l) )); then
-            echo "Coverage $RATE% is below the required 95% threshold"
-            exit 1
-          fi
-
-      - name: Uploading test reports                            # 테스트 결과 리포트
-        uses: actions/upload-artifact@v3
-        with:
-          name: be-test-report
-          path: |
-            build/reports/tests/test/
-            build/reports/jacoco/test/html/
-
-      - name: Notify (if failed)                                # 실패 알림
+      - name: Notify (if failed)                               # 실패 알림
         if: failure()
         run: |
           curl -H "Content-Type: application/json" \
@@ -163,7 +140,7 @@ jobs:
                -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 실패 - ${{ github.repository }} @ ${{ github.sha }}"}' \
                ${{ secrets.DISCORD_WEBHOOK_URL }}
 
-      - name: Notify (if successed)                             # 성공 알림
+      - name: Notify (if successed)                            # 성공 알림
         if: success()
         run: |
           curl -H "Content-Type: application/json" \

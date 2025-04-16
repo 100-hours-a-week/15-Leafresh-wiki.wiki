@@ -1,7 +1,7 @@
 ## 🖼️ CI 파이프라인 다이어그램
 
 ![CI 파이프라인 다이어그램](https://github.com/user-attachments/assets/fdadd571-9478-4e14-8031-94ecd660884c)
-
+* FE, BE, AI, CL 레포지토리 모두 동일함
 <br>
 
 ## 📄 CI 설계 문서
@@ -18,12 +18,12 @@
 
 ### 🎯 CI의 필요성
 
-#### 🧪 평가자 관점
+#### 평가자 관점
 - CI 도구를 실무 수준으로 구성 및 활용할 수 있는 역량 평가 가능
 - 코드 변경 시 `build`, `lint`, `test` 등 단계별 통과 여부 자동 확인
 - 배포 과정이 신속하고 자동화되어 있는지 확인 가능
 
-#### ⚙️ 실무적 관점
+#### 실무적 관점
 - 코드가 에러를 발생하는지 빠르게 탐지 가능
 - 서비스 규모가 커질수록 코드 검증의 자동화 필요성 증가
 - 통합이 신속하게 이루어져 업데이트 주기 단축
@@ -82,15 +82,24 @@
 
 ## 🧱 CI 구성 스크립트 (`be-ci.yaml` 기준)
 
+### 📖 스크립트 부분 별 설명
+
+#### 트리거 조건
 ```yaml
 name: BE CI
 
 on:
-  push:
+  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
     branches: [ "dev", "feature/**" ]
-  pull_request:
+  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
     branches: [ "dev" ]
+```
 
+
+---
+
+#### CI 진행 전 환경 구성
+```yaml
 jobs:
   test:
     name: Backend CI Pipeline
@@ -100,50 +109,45 @@ jobs:
         working-directory: ./backend
 
     steps:
-      # ✅ 코드 체크아웃
-      - name: Checkout code
+      - name: Checkout code                                    # 코드 체크아웃
         uses: actions/checkout@v3
 
-      # ✅ JDK 설정
-      - name: Set up JDK 17
+      - name: Set up JDK 21                                    # JDK 21 버전 설치
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: 17
+          distribution: 'oracle'     
+          java-version: 21
 
-      # ✅ Gradle 권한 부여
-      - name: Grant execute permission to Gradle
+      - name: Grant execute permission to Gradle               # Gradle 권한 부여
         run: chmod +x ./gradlew
+```
 
-      # ✅ 종속성 검사
-      - name: Install dependencies
+---
+
+#### 테스트 별 진행
+```yaml
+      - name: Checking dependencies                            # 종속성 검사
         run: ./gradlew dependencies
 
-      # ✅ 코드 정적 분석
-      - name: Run Checkstyle
+      - name: Running Checkstyle                               # 코드 정적 분석  
         run: ./gradlew checkstyleMain
 
-      # ✅ 테스트/커버리지 측정 & 기준 검증
-      - name: Run tests with coverage and enforce threshold
+      - name: Running tests with coverage w. threshold         # 테스트/커버리지 측정 & 기준 검증
         run: |
           ./gradlew test jacocoTestReport
 
-          # 커버리지 XML에서 값 추출
           MISSED=$(grep -oPm1 "(?<=missed=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
           COVERED=$(grep -oPm1 "(?<=covered=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
           TOTAL=$((MISSED + COVERED))
           RATE=$(echo "scale=2; 100 * $COVERED / $TOTAL" | bc)
-
           echo "Test coverage: $RATE%"
 
-          # 기준치 검증 (95%)
           if (( $(echo "$RATE < 95" | bc -l) )); then
             echo "Coverage $RATE% is below the required 95% threshold"
             exit 1
           fi
 
-      # ✅ 테스트 결과 리포트
-      - name: Upload test reports
+      - name: Uploading test reports                            # 테스트 결과 리포트
         uses: actions/upload-artifact@v3
         with:
           name: be-test-report
@@ -151,8 +155,7 @@ jobs:
             build/reports/tests/test/
             build/reports/jacoco/test/html/
 
-      # ✅ 실패 알림
-      - name: Discord Notify - Fail
+      - name: Notify (if failed)                                # 실패 알림
         if: failure()
         run: |
           curl -H "Content-Type: application/json" \
@@ -160,8 +163,7 @@ jobs:
                -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 실패 - ${{ github.repository }} @ ${{ github.sha }}"}' \
                ${{ secrets.DISCORD_WEBHOOK_URL }}
 
-      # ✅ 성공 알림
-      - name: Discord Notify - Success
+      - name: Notify (if successed)                             # 성공 알림
         if: success()
         run: |
           curl -H "Content-Type: application/json" \

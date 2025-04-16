@@ -133,7 +133,7 @@ steps:
 
 #### STAGE와 PROD의 트리거 조건
 ```yaml
-name: BE CD - Manual Deploy (STAGE / PROD)
+name: BE CD - S&P
 
 on:
   workflow_dispatch:
@@ -197,11 +197,21 @@ jobs:
 
 #### CD 성공/실패 알림
 ```yaml
- if: always()                                                   # job 수행 결과에 따른 Discord 알림 전송
-  run: |
-    STATUS=${{ job.status }}
-    curl -H "Content-Type: application/json" \
-         -X POST \
-         -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
-         ${{ secrets.DISCORD_WEBHOOK_URL }}
+ notify:                                                        # job 수행 결과에 따른 Discord 알림 전송
+    name: Discord Notification
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: always()
+
+    steps:
+      - name: Send Discord Notification
+        run: |
+          STATUS=${{ needs.deploy.result }}
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d '{
+                 "username": "GitHub Actions",
+                 "content": "[BE CD] '${{ github.event.inputs.environment }}' 환경 배포 결과: '"$STATUS"' - ${{ github.repository }} @ ${{ github.sha }}"
+               }' \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```

@@ -19,31 +19,27 @@
 
 ---
 
-### 🎯 선택한 배포 전략
+### 🎯 선택한 배포 전략: Blue-Green 배포
 
-#### 평가자 관점
-- CI 도구를 실무 수준으로 구성 및 활용할 수 있는 역량 평가 가능
-- 코드 변경 시 `build`, `lint`, `test` 등 단계별 통과 여부 자동 확인
-- 배포 과정이 신속하고 자동화되어 있는지 확인 가능
+- 현재 사용자가 연결되어 있는 서버를 Blue, 업데이트된 서버를 Green이라 명칭함.
+- Blue 사이즈만큼의 Green 서버를 생성한 후, Load Balancer만 Green으로 옮김. 
+- 빠른 롤백이 가능해, 장애 대응 상황에서 짧은 시간 내에 복구 가능함.
+- Recreate를 사용하지 않는 이유: 한 번에 모든 서버를 내렸다 올리는 시간이 오래 걸려, 서비스 운영에 타격을 미칠 것이라 판단함.
 
 ---
 
-### 🚀 CD 도입 시 기대 효과
+### 🚀 CD 도입 시 이로운 점
 
-1. **배포 시간 단축**
-   - 수작업 배포 대비 시간 절감 (테스트 후 실제 감축 시간 기재)
-
-2. **자동화된 연동**
-   - 각 스택에서 CI 요청 발생 시 `(스택명)-cd.yml` 자동 실행
-
-3. **빌드 오류 조기 탐지**
-   - 테스트 및 커버리지 검사로 문제를 사전에 발견
-
-4. **무료 CD 활용**
-   - 퍼블릭 레포지토리의 경우 GitHub Actions 무료 사용 가능
-
-5. **알림 연동**
-   - Discord Webhook으로 성공/실패 알림 실시간 전송
+1. **빠른 배포**
+    - 브랜치에 코드를 병합하면 배포가 자동으로 이루어짐.
+1. **무중단 배포 가능**
+    - 서비스 중단 없이 24/7 계속 서비스를 수행할 수 있음.
+1. **빠른 피드백 적용**
+    - 자동으로 테스트와 배포가 이루어지며, 에러 및 성능 이슈를 바로 수정 가능함.
+1. **협업 효율 향상**
+    - 개발자들이 같은 파이프라인을 사용해 개발 속도가 높아짐.
+1. **릴리즈 횟수 부담 감소**
+    - 수동 릴리즈 시 버그 픽스에 소요되는 시간 절약 가능.
 
 ---
 
@@ -84,10 +80,9 @@ jobs:
     runs-on: ubuntu-latest
 ```
 
-
 ---
 
-#### step 별 CD
+#### 코드 배포
 ```yaml
     steps:
       - name: Checkout code
@@ -98,16 +93,47 @@ jobs:
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to DEV GCE
+      - name: Deploy to DEV GCE (Blue-Green)
         run: |
-          scp -i key.pem -r ./backend user@${{ secrets.DEV_GCE_IP }}:/home/user/backend
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'EOF'
-            cd /home/user/backend
+          GREEN_DIR="/home/user/backend-green"
+          BLUE_DIR="/home/user/backend-blue"
+          LIVE_LINK="/home/user/backend"
+
+          # 배포용 디렉토리 선택: green 또는 blue
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+            CURRENT_LINK=$(readlink -f $LIVE_LINK)
+            if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
+              NEXT_DIR="$GREEN_DIR"
+            else
+              NEXT_DIR="$BLUE_DIR"
+            fi
+            rm -rf \$NEXT_DIR
+            mkdir -p \$NEXT_DIR
+          ENDSSH
+
+          # 코드 업로드
+          scp -i key.pem -r ./backend user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
+
+          # 빌드 및 프로세스 준비
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+            cd \$NEXT_DIR
             chmod +x ./gradlew
             ./gradlew build
-            pkill -f 'java -jar' || true
-            nohup java -jar ./build/libs/*.jar > app.log 2>&1 &
-          EOF
+
+            # 헬스체크 (로컬 포트 변경 시 수정)
+            nohup java -jar ./build/libs/*.jar --server.port=8081 > \$NEXT_DIR/app.log 2>&1 &
+            sleep 10
+            if curl -sf http://localhost:8081/health; then
+              echo "BE Health check success."
+              pkill -f 'java -jar' || true
+              ln -sfn \$NEXT_DIR $LIVE_LINK
+              nohup java -jar \$NEXT_DIR/build/libs/*.jar > \$NEXT_DIR/app.log 2>&1 &
+            else
+              echo "BE Health check failed."
+              pkill -f 'java -jar' | grep 8081 || true
+              exit 1
+            fi
+          ENDSSH
 ```
 </details>
 
@@ -136,7 +162,7 @@ jobs:
 
 ---
 
-#### step 별 CD
+#### 코드 배포
 ```yaml
     steps:
       - name: Checkout code
@@ -147,16 +173,45 @@ jobs:
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to DEV GCE
+      - name: Deploy to DEV GCE (Blue-Green)
         run: |
-          scp -i key.pem -r ./frontend user@${{ secrets.DEV_GCE_IP }}:/home/user/frontend
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'EOF'
-            cd /home/user/frontend
+          GREEN_DIR="/home/user/frontend-green"
+          BLUE_DIR="/home/user/frontend-blue"
+          LIVE_LINK="/home/user/frontend"
+
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+            CURRENT_LINK=$(readlink -f $LIVE_LINK)
+            if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
+              NEXT_DIR="$GREEN_DIR"
+            else
+              NEXT_DIR="$BLUE_DIR"
+            fi
+            rm -rf \$NEXT_DIR
+            mkdir -p \$NEXT_DIR
+          ENDSSH
+
+          scp -i key.pem -r ./frontend user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
+
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+            cd \$NEXT_DIR
             npm ci
             npm run build
-            pm2 delete frontend || true
-            pm2 start npm --name frontend -- start
-          EOF
+
+            # PM2 테스트 실행 (임시 포트 3001)
+            PORT=3001 pm2 start npm --name frontend-preview -- start
+            sleep 10
+            if curl -sf http://localhost:3001; then
+              echo "FE Health check success."
+              pm2 delete frontend || true
+              ln -sfn \$NEXT_DIR $LIVE_LINK
+              PORT=3000 pm2 start npm --name frontend -- start
+              pm2 delete frontend-preview
+            else
+              echo "FE Health check failed."
+              pm2 delete frontend-preview
+              exit 1
+            fi
+          ENDSSH
 ```
 </details>
 
@@ -185,7 +240,7 @@ jobs:
 
 ---
 
-#### step 별 CD
+#### 코드 배포
 ```yaml
     steps:
       - name: Checkout code
@@ -196,17 +251,45 @@ jobs:
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to DEV GCE
+      - name: Deploy to DEV GCE (Blue-Green)
         run: |
-          scp -i key.pem -r ./ai user@${{ secrets.DEV_GCE_IP }}:/home/user/ai
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'EOF'
-            cd /home/user/ai
+          GREEN_DIR="/home/user/ai-green"
+          BLUE_DIR="/home/user/ai-blue"
+          LIVE_LINK="/home/user/ai"
+
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+            CURRENT_LINK=$(readlink -f $LIVE_LINK)
+            if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
+              NEXT_DIR="$GREEN_DIR"
+            else
+              NEXT_DIR="$BLUE_DIR"
+            fi
+            rm -rf \$NEXT_DIR
+            mkdir -p \$NEXT_DIR
+          ENDSSH
+
+          scp -i key.pem -r ./ai user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
+
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+            cd \$NEXT_DIR
             python3 -m venv venv
             source venv/bin/activate
             pip install --upgrade pip
             pip install -r requirements.txt
-            pkill -f 'uvicorn main:app' || true
-            nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
-          EOF
+
+            # 임시 포트로 실행
+            nohup venv/bin/uvicorn main:app --host 0.0.0.0 --port 8001 > \$NEXT_DIR/app.log 2>&1 &
+            sleep 10
+            if curl -sf http://localhost:8001/health; then
+              echo "AI Health check success."
+              pkill -f 'uvicorn main:app' || true
+              ln -sfn \$NEXT_DIR $LIVE_LINK
+              nohup \$LIVE_LINK/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 > \$LIVE_LINK/app.log 2>&1 &
+            else
+              echo "AI Health check failed."
+              pkill -f 'uvicorn main:app' | grep 8001 || true
+              exit 1
+            fi
+          ENDSSH
 ```
 </details>

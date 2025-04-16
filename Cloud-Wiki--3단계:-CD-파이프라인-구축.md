@@ -44,23 +44,23 @@
 
 ---
 
-### 🧾 테스트 항목 정리
+### 🔒 환경 변수 & Secrets
 
-| 항목 | 설명 | 실행 코드 |
-|---------------------|--------------------------------------|-------------------------|
-| 종속성 검사 | 의존성 충돌, 누락 확인 | `dependencies` |
-| 코드 정적 분석 | 문법 및 스타일 검사 | `checkstyle` |
-| 단위/통합 테스트 | JUnit 기반 테스트 | `test` |
-| 테스트/커버리지 측정 & 기준 검증 | 커버리지 95% 이상일 시 통과 처리 | `jacocoTestReport` |
-| 테스트 결과 리포트 | JUnit XML 형식 리포트 생성 및 GitHub Artifacts로 업로드 | `actions/upload-artifact@v3' 이용 |
-| 실패 알림 | Discord Webhook으로 실패 시 알림 전송 | `curl` 이용 |
-| 성공 알림 | Discord Webhook으로 성공 시 알림 전송 | `curl` 이용 |
+| 이름 | 종류 | 사용 이유 |
+| -- | -- | -- |
+|SSH_KEY_DEV | secrets | GCE 서버에 접속하기 위한 개인 키|
+|DEV_GCE_IP | secrets | GCE 인스턴스의 접속 IP 주소|
+|pm2 | 환경변수 | FE 서버(Node.js) 구동을 위한 프로세스 매니저 (npm run start 유지용)|
+|venv | 환경변수 | AI 앱(FastAPI)에서 Python 가상 환경 구성 및 패키지 설치에 사용|
+|PORT=8000 | 환경변수 | AI 앱이 바인딩할 포트 (FastAPI의 기본 실행 포트)|
 
 <br>
 
-## 🧱 CD 구성 스크립트 (`.github/workflow/be-cd.yml`)
-
+## 🧱 CD 구성 스크립트
 ### 📖 스크립트 부분 별 설명
+
+<details>
+<summary> Backend용 CD YML </summary>
 
 #### 트리거 조건
 ```yaml
@@ -86,7 +86,7 @@ jobs:
 
 #### step 별 CD
 ```yaml
-steps:
+    steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
@@ -106,3 +106,104 @@ steps:
             nohup java -jar ./build/libs/*.jar > app.log 2>&1 &
           EOF
 ```
+</details>
+
+<details>
+<summary> Frontend용 CD YML </summary>
+
+#### 트리거 조건
+```yaml
+name: FE CD - DEV
+
+on:
+  workflow_run:
+    workflows: ["FE CI"]
+    types:
+      - completed
+    branches:
+      - dev
+
+jobs:
+  deploy-if-ci-success:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: CD to DEV GCE
+    runs-on: ubuntu-latest
+```
+
+
+---
+
+#### step 별 CD
+```yaml
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup SSH
+        run: |
+          echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
+          chmod 600 key.pem
+
+      - name: Deploy to DEV GCE
+        run: |
+          scp -i key.pem -r ./frontend user@${{ secrets.DEV_GCE_IP }}:/home/user/frontend
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'EOF'
+            cd /home/user/frontend
+            npm ci
+            npm run build
+            pm2 delete frontend || true
+            pm2 start npm --name frontend -- start
+          EOF
+```
+</details>
+
+
+<details>
+<summary> AI용 CD YML </summary>
+
+#### 트리거 조건
+```yaml
+name: AI CD - DEV
+
+on:
+  workflow_run:
+    workflows: ["AI CI"]
+    types:
+      - completed
+    branches:
+      - dev
+
+jobs:
+  deploy-if-ci-success:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: CD to DEV GCE
+    runs-on: ubuntu-latest
+```
+
+---
+
+#### step 별 CD
+```yaml
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup SSH
+        run: |
+          echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
+          chmod 600 key.pem
+
+      - name: Deploy to DEV GCE
+        run: |
+          scp -i key.pem -r ./ai user@${{ secrets.DEV_GCE_IP }}:/home/user/ai
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'EOF'
+            cd /home/user/ai
+            python3 -m venv venv
+            source venv/bin/activate
+            pip install --upgrade pip
+            pip install -r requirements.txt
+            pkill -f 'uvicorn main:app' || true
+            nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+          EOF
+```
+</details>

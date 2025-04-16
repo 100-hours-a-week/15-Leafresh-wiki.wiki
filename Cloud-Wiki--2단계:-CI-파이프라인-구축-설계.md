@@ -66,17 +66,13 @@
 
 ---
 
-### 🧾 테스트 항목 정리
+### 🔒 환경 변수 & Secrets
+| 이름 | 종류 | 사용 이유 |
+|---------------------|--------------------------------------|-------------------------|
+| `DISCORD_WEBHOOK_URL` | secrets | Discord를 이용한 CI 성공/실패 여부 알람 |
+| `github.sha` | 환경 변수 | sha 값, 어떤 커밋에 대해 실행했는 지 확인 |
+| `job.status` | 환경 변수 | job 성공 여부, Discord 전송 시 성공/실패를 가르기 위해 사용 |
 
-
-| 항목 | 설명 | 실행 코드 | 비고<br>(추후 Dev, Stage, Prod 환경 분리 시) |
-|---------------------|--------------------------------------|-------------------------|--------|
-| 종속성 검사 | 의존성 충돌, 누락 확인 | `dependencies` | Dev, Stage 업로드 시<br>적용 |
-| 코드 정적 분석 | 문법 및 스타일 검사 | `checkstyle` | Dev 업로드 시 적용 |
-| 단위/통합 테스트 | JUnit 기반 테스트 | `test` | Stage 업로드 시 적용 |
-| 테스트/커버리지 측정 & 기준 검증 | 커버리지 95% 이상일 시 통과 처리 | `jacocoTestReport` | Stage 업로드 시 적용 |
-| 테스트 결과 리포트 | JUnit XML 형식 리포트 생성 및 GitHub Artifacts로 업로드 | `actions/upload-artifact@v3' 이용 | 모든 단계에서 적용 |
-| Discord 알림 | Discord Webhook으로 성공/실패 알림 전송 | `curl` 이용 | 모든 단계에서 적용 |
 
 <br>
 
@@ -161,7 +157,7 @@ jobs:
     STATUS=${{ job.status }}
     curl -H "Content-Type: application/json" \
          -X POST \
-         -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+         -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 @ ${{ github.sha }}"}' \
          ${{ secrets.DISCORD_WEBHOOK_URL }}
 
 

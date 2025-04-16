@@ -80,6 +80,9 @@
 
 ### 📖 스크립트 부분 별 설명
 
+<details>
+  <summary> Backend용 CI YML </summary>
+
 #### 트리거 조건
 ```yaml
 name: BE CI
@@ -159,6 +162,172 @@ jobs:
          -X POST \
          -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 @ ${{ github.sha }}"}' \
          ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+</details>
 
 
+<details>
+<summary> Frontend용 CI YML </summary>
 
+#### 트리거 조건
+```yaml
+name: FE CI
+
+on:
+  push:
+    branches: [ "dev", "feature/**" ]
+  pull_request:
+    branches: [ "dev" ]
+```
+
+---
+
+#### CI 진행 전 환경 구성
+```yaml
+jobs:
+  test:
+    name: Frontend CI Pipeline
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+```
+
+---
+
+#### 테스트 별 진행
+```yaml
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests with coverage
+        run: |
+          npm run test -- --coverage --watchAll=false
+
+          COVERAGE_FILE=coverage/lcov-report/index.html
+          if [ ! -f "$COVERAGE_FILE" ]; then
+            echo "Coverage report not found!"
+            exit 1
+          fi
+
+          TOTAL=$(grep -A 1 "All files" coverage/lcov-report/index.html | grep -Eo '[0-9]+(?=%)' | head -n 1)
+          echo "Test coverage: $TOTAL%"
+
+          if [ "$TOTAL" -lt 95 ]; then
+            echo "Coverage $TOTAL% is below the required 95% threshold"
+            exit 1
+          fi
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v3
+        with:
+          name: fe-test-report
+          path: coverage/
+
+      - if: always()
+        name: Discord Notification
+        run: |
+          STATUS=${{ job.status }}
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d '{"username": "GitHub Actions", "content": "[FE CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+</details>
+
+<details>
+<summary> AI용 CI YML </summary>
+
+#### 트리거 조건
+```yaml
+name: AI CI
+
+on:
+  push:
+    branches: [ "dev", "feature/**" ]
+  pull_request:
+    branches: [ "dev" ]
+```
+
+---
+
+#### CI 진행 전 환경 구성
+```yaml
+jobs:
+  test:
+    name: AI CI Pipeline
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+```
+
+---
+
+#### 테스트 별 진행
+```yaml
+      - name: Run lint (flake8)
+        run: |
+          pip install flake8
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+      - name: Run tests with coverage
+        run: |
+          pytest --cov=./ --cov-report=html
+
+          COVERAGE_FILE=htmlcov/index.html
+          if [ ! -f "$COVERAGE_FILE" ]; then
+            echo "Coverage report not found!"
+            exit 1
+          fi
+
+          TOTAL=$(grep -oP '>\d+%' htmlcov/index.html | grep -oP '\d+' | head -n 1)
+          echo "Test coverage: $TOTAL%"
+
+          if [ "$TOTAL" -lt 95 ]; then
+            echo "Coverage $TOTAL% is below the required 95% threshold"
+            exit 1
+          fi
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v3
+        with:
+          name: ai-test-report
+          path: htmlcov/
+
+      - if: always()
+        name: Discord Notification
+        run: |
+          STATUS=${{ job.status }}
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d '{"username": "GitHub Actions", "content": "[AI CI] 테스트 성공 - ${{ github.repository }} @ ${{ github.sha }}"}' \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```

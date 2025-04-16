@@ -186,7 +186,8 @@ n | Note | Method | Endpoint | Role
    "table" : [
       { "ChallengeId" : 200, "ChallengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
       { "ChallengeId" : 201, "ChallengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
-      // (생략) 단체 챌린지 이름, 시작 날짜, 끝 날짜 전체
+      // (생략) 단체 챌린지 이름, 시작 날짜, 끝 날짜 전체 
+      // 과거 챌린지에 대한 내용은 받지 않음 -> 현재 & 미래에 대해서만
    ]
 }
 </pre>
@@ -197,7 +198,7 @@ n | Note | Method | Endpoint | Role
    "status": 200,
    "message": "챌린지 생성이 가능합니다.",
    "data": {
-      "result" : 1,
+      "result" : 1,                   // 1 : 생성 가능 , 0 : 생성 불가능
       "userId" : 12345,
       "challengeId" : 123,
       "challengeName" : "비건 식단",

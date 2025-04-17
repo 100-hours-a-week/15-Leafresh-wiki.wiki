@@ -173,7 +173,7 @@ ERD 설계
 - verification_start_time, verification_end_time은 추후 요일별 인증 시간 커스터마이징이 필요할 경우 별도 테이블로 분리 가능
 
 ## group_challenge_categories
-<img width="561" alt="image" src="https://github.com/user-attachments/assets/8830883e-ac8c-4c3e-b6fc-979d7c5ae843" />
+<img width="743" alt="image" src="https://github.com/user-attachments/assets/be4ef460-ad5c-495d-894d-ce7f077ca18d" />
 
 **단체 챌린지를 분류하고 시각적으로 표시하기 위한 카테고리 정보를 저장하는 테이블**
 
@@ -187,7 +187,7 @@ ERD 설계
 - 식별자 → 이름 → 시각 정보 → UI 우선순위 → 사용 여부 순서로 배치하여 유지보수 시 가독성 확보
 
 2. 활성 여부 관리
-- is_active 컬럼을 활용하여 운영 중단된 카테고리를 삭제 없이 비노출 처리할 수 있도록 구성함
+- activated 컬럼을 활용하여 운영 중단된 카테고리를 삭제 없이 비노출 처리할 수 있도록 구성함
 - 관리자 페이지에서 ON/OFF 제어로 운영 효율성을 높이기 위한 설계
 
 3. UI 노출 정렬 지원

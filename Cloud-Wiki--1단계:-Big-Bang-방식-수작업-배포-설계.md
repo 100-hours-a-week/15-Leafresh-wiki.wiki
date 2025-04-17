@@ -101,7 +101,7 @@
 
 ## 1단계. VPC 및 서브넷 구성
 
-**위치**: VPC 네트워크 > VPC 네트워크 생성
+** 위치**: VPC 네트워크 > VPC 네트워크 생성
 
 1. VPC 이름: `leafresh-vpc`
 2. 서브넷 구성 방식: **사용자 지정**
@@ -114,21 +114,21 @@
 
 ## 2단계. 방화벽 규칙 설정
 
-**위치**: `VPC 네트워크 > 방화벽 규칙`
+** 위치**: `VPC 네트워크 > 방화벽 규칙`
 
-  1. **포트 22 (SSH)**  
+  1. ** 포트 22 (SSH)**  
      - IAP용 인바운드 규칙 생성  
      - 허용 IP 범위: `35.235.240.0/20`  
      - 대상 태그: `allow-iap-ssh`  
      - 설명: IAP를 통해 접속할 인스턴스용 SSH 규칙  
 
-  2. **포트 8080 / 443 (HTTP / HTTPS)**  
+  2. ** 포트 8080 / 443 (HTTP / HTTPS)**  
      - 프론트엔드 인스턴스용 외부 트래픽 허용  
      - 허용 IP 범위: `0.0.0.0/0`  
      - 대상 태그: `allow-http-https`  
      - 설명: 외부 유저 접근 허용 (HTTP, HTTPS)
 
-  3. **내부 통신 허용 (All traffic)**  
+  3. ** 내부 통신 허용 (All traffic)**  
      - 내부 인스턴스 간 통신 허용 
      - 허용 IP 범위: `10.0.0.0/16`  
      - 대상 태그: 모든 인스턴스 `allow-internal`  
@@ -174,22 +174,22 @@
 - 머신타입: `e2-medium` 
 - 부팅 디스크: 10GB SSD 
 
-1. **인스턴스 이름: `leafresh-frontend`**  
+1. ** 인스턴스 이름: `leafresh-frontend`**  
    - 서브넷: `leafresh-public-subnet`  
    - 외부 IP: **있음**  
    - 설명: 사용자에게 웹페이지를 제공하는 **Next.js 기반 프론트엔드 서버**
 
-2. **인스턴스 이름: `leafresh-backend`**  
+2. ** 인스턴스 이름: `leafresh-backend`**  
    - 서브넷: `leafresh-private-subnet` 
    - 외부 IP: **없음**  
    - 설명: 비즈니스 로직과 데이터 처리를 담당하는 **Spring Boot 백엔드 서버**
 
-3. **인스턴스 이름: `leafresh-AI`**  
+3. ** 인스턴스 이름: `leafresh-AI`**  
    - 서브넷: `leafresh-private-subnet``  
    - 외부 IP: **없음**  
    - 설명: 이미지 분석 등의 AI 기능을 수행하는 **FastAPI 기반 AI 서버**
 
-**GCE 인스턴스 환경 세팅 가이드**
+** GCE 인스턴스 환경 세팅 가이드**
 
 각 인스턴스에 `gcloud compute ssh`로 접속한 후, 아래 명령어를 따라 개발 환경을 구성합니다.  
 (IAP 권한이 이미 부여되어 있으므로 `--tunnel-through-iap` 생략 가능)

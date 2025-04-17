@@ -32,7 +32,7 @@ ERD 설계
 - 30일 이내 탈퇴 회원 복구 및 로그 기록이 필요한 상황 대응
 
 ## tree_levels
-<img width="804" alt="image" src="https://github.com/user-attachments/assets/a600ef08-8343-4fb8-81d3-4636a2f76321" />
+<img width="729" alt="image" src="https://github.com/user-attachments/assets/6832c0e9-767f-41af-9503-a372c61be595" />
 
 **사용자의 활동량에 따라 시각적 성장을 표현하는 트리 시스템의 레벨 정보를 저장하는 테이블**
 

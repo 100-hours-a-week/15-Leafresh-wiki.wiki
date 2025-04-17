@@ -69,7 +69,7 @@ AI는 사용자의 챌린지 참여 이력을 바탕으로 간단한 주간 활�
 
 > 관리자가 모든 인증 이미지를 일일이 검토해야하는 부담을 줄이고, <br /> 챌린지와 무관한 이미지를 업로드하는 부정행위를 자동으로 걸러낼 수 있습니다.
 
-<img width="700" alt="Image" src="https://github.com/user-attachments/assets/61439c65-e615-44f6-bd59-444512997209" />
+<img width="700" alt="Image" src="https://github.com/user-attachments/assets/acaad388-93fb-4546-92c5-4ab6347ff6e2" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --

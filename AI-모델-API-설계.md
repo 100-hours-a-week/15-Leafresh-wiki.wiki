@@ -73,7 +73,7 @@ AI는 사용자의 챌린지 참여 이력을 바탕으로 간단한 주간 활�
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-1 | 사진 인증 : BE → AI | POST | /verify-image | 이미지 인증 요청 전송 (이미지 포함)
+1 | 사진 인증 : BE → AI | POST | /ai/verify-image | 이미지 인증 요청 전송 (이미지 포함)
 
 요청 예시
 <pre>
@@ -99,7 +99,7 @@ n | Note | Method | Endpoint | Role
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-2 | 인증 결과 : AI → BE | POST | /verify-result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
+2 | 인증 결과 : AI → BE | POST | /ai/verify-result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
 
 요청 예시
 <pre>
@@ -131,7 +131,7 @@ n | Note | Method | Endpoint | Role
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-3 | 선택된 카테고리를 기준으로 <br /> 챌린지 리스트 제공 <br /> : BE → AI | POST | /chatbot/select-category | 선택 기반 챌린지 추천
+3 | 선택된 카테고리를 기준으로 <br /> 챌린지 리스트 제공 <br /> : BE → AI | POST | /ai/chatbot/select-category | 선택 기반 챌린지 추천
 
 요청 예시
 <pre>
@@ -172,7 +172,7 @@ n | Note | Method | Endpoint | Role
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-4 | 자유 입력창 활성화 : BE → AI | POST | /chatbot/freetext | 자연어 기반 챌린지 추천 
+4 | 자유 입력창 활성화 : BE → AI | POST | /ai/chatbot/freetext | 자연어 기반 챌린지 추천 
 
 요청 예시
 <pre>
@@ -220,7 +220,7 @@ n | Note | Method | Endpoint | Role
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-5 | 인증 여부 확인 요청 <br />: BE → AI | POST | /validate-challenge | 챌린지 생성 요청 시, <br /> 제목 유사성과 기간 중복 여부를 기반으로 생성 가능성 판단 
+5 | 인증 여부 확인 요청 <br />: BE → AI | POST | /ai/validate-challenge | 챌린지 생성 요청 시, <br /> 제목 유사성과 기간 중복 여부를 기반으로 생성 가능성 판단 
 
 요청 예시
 <pre>
@@ -266,7 +266,7 @@ n | Note | Method | Endpoint | Role
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-6 | 주간 피드백 생성 요청 <br />: BE → AI | POST | /feedback | 사용자가 마이페이지에서 요청시, <br />  사용자 주간 데이터를 기반으로 피드백 생성
+6 | 주간 피드백 생성 요청 <br />: BE → AI | POST | /ai/feedback | 사용자가 마이페이지에서 요청시, <br />  사용자 주간 데이터를 기반으로 피드백 생성
 
 요청 예시
 <pre>

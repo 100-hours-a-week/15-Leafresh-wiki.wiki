@@ -127,7 +127,7 @@ n | Note | Method | Endpoint | Role
 
 > 사용자가 관심사에 맞는 챌린지를 직접 탐색해야하는 번거로움을 줄이고, <br /> 개인화된 추천을 통해 참여 동기를 높일 수 있습니다.
 
-<img width="650" alt="Image" src="https://github.com/user-attachments/assets/571ad42a-3463-4da5-acd1-2b56e91e8c39" />
+<img width="650" alt="Image" src="https://github.com/user-attachments/assets/5d32d903-7505-457d-8d22-bdc6b31c6acb" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
@@ -216,7 +216,7 @@ n | Note | Method | Endpoint | Role
 
 > 유사한 챌린지가 반복적으로 생성되어 서비스 품질이 저하되는 문제를 줄이고, <br /> 중복 없이 의미 있는 챌린지만 등록되도록 유도할 수 있습니다.
 
-<img width="700" alt="Image" src="https://github.com/user-attachments/assets/1d3bfbf9-7973-4224-96d7-a2181e1f20a3" />
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/8bb45254-fd30-4e9a-865d-25bbc9ca8342" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
@@ -262,7 +262,7 @@ n | Note | Method | Endpoint | Role
 
 > 챌린지 참여 여부만으로는 파악하기 어려운 사용자의 실천 경험을 요약하여 <br /> 스스로의 주간 활동을 되돌아볼 수 있도록 유도합니다.
 
-<img width="800" alt="Image" src="https://github.com/user-attachments/assets/41d7de65-66bd-43a1-85f5-d6b84e54afc4" />
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/6074f8f8-2148-4bee-b9ad-4fadff497599" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --

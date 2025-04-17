@@ -3,8 +3,8 @@ ERD 설계
 [Leafresh ERD 설계 바로가기](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
 
 # 회원 도메인
-## Member
-<img width="629" alt="image" src="https://github.com/user-attachments/assets/8b1c2851-05b1-4071-a2f8-c8502439787a" />
+## members
+<img width="695" alt="image" src="https://github.com/user-attachments/assets/55032f18-6915-44cf-80f0-00c70f9580f8" />
 
 구성원의 계정 정보, 권한, 나뭇잎 포인트, 가입일 등 서비스 전반에 사용되는 핵심 사용자 데이터를 관리하는 테이블
 
@@ -31,8 +31,8 @@ ERD 설계
 - 실사용자 탈퇴 이력을 유지하면서도 시스템적으로 제외되도록 하기 위해 deleted_at을 도입
 - 30일 이내 탈퇴 회원 복구 및 로그 기록이 필요한 상황 대응
 
-## TreeLevels
-<img width="729" alt="image" src="https://github.com/user-attachments/assets/32998980-f9d3-4fec-b4bd-dd8f4c6118c3" />
+## tree_levels
+<img width="804" alt="image" src="https://github.com/user-attachments/assets/a600ef08-8343-4fb8-81d3-4636a2f76321" />
 
 사용자의 활동량에 따라 시각적 성장을 표현하는 트리 시스템의 레벨 정보를 저장하는 테이블
 
@@ -51,8 +51,8 @@ ERD 설계
 3. 확장성
 - 추후 레벨이 5단계에서 10단계 이상으로 확장되거나, 포인트 정책이 변경되어도 min_leaf_point 기반 비교 로직으로 유연하게 대응 가능
 
-## Badges
-<img width="496" alt="image" src="https://github.com/user-attachments/assets/34fe2db9-ba41-4c1b-8f47-82169f4d2b7f" />
+## badges
+<img width="542" alt="image" src="https://github.com/user-attachments/assets/4d1b41ea-7868-486a-ac48-049e1dc2eb35" />
 
 사용자의 챌린지 및 활동 업적을 시각적으로 표현하는 뱃지 목록을 저장하는 테이블
 
@@ -67,8 +67,8 @@ ERD 설계
 2. 표현 확장
 - 이름과 설명, 이미지 URL을 포함해 프론트에서 바로 활용 가능한 구조로 설계
 
-## MemberBadges
-<img width="564" alt="image" src="https://github.com/user-attachments/assets/4b18a092-0762-4389-ac69-4d34f113cf14" />
+## member_badges
+<img width="617" alt="image" src="https://github.com/user-attachments/assets/58dce45a-e0fd-46bd-8f17-567e38eb04bb" />
 
 사용자가 획득한 뱃지 기록을 저장하는 테이블
 
@@ -88,8 +88,8 @@ ERD 설계
 
 ---
 # 개인 챌린지 도메인
-## PersonalChallenges
-<img width="577" alt="스크린샷 2025-04-17 오전 9 07 18" src="https://github.com/user-attachments/assets/a1649086-148a-42f5-9421-81ac089b99a4" />
+## personal_challenges
+<img width="550" alt="image" src="https://github.com/user-attachments/assets/d374f06c-d422-4d85-9dc3-4f3488fa259e" />
 
 요일별로 제공되는 개인 인증 챌린지의 메타 정보를 저장하는 테이블
 
@@ -111,8 +111,8 @@ ERD 설계
 4. 확장성
 - 향후 요일별 외에 기간별, 테마별 챌린지 등으로 확장 시 category, start_date, end_date 등의 필드를 쉽게 추가 가능하도록 구조 단순화 유지
 
-## PersonalChallengeVerifications
-<img width="970" alt="스크린샷 2025-04-17 오전 9 07 59" src="https://github.com/user-attachments/assets/57848626-89d9-4099-a779-a3231693757a" />
+## personal_challenge_verifications
+<img width="925" alt="image" src="https://github.com/user-attachments/assets/e15925e2-a14b-4894-94d8-e22b7938c1ac" />
 
 회원이 참여한 개인 챌린지에 대해 제출한 인증 데이터를 저장하는 테이블
 
@@ -139,8 +139,8 @@ ERD 설계
 
 ---
 # 단체 챌린지 도메인
-## GroupChallenges
-<img width="741" alt="스크린샷 2025-04-17 오전 10 47 51" src="https://github.com/user-attachments/assets/a7e451ab-bd7e-4890-b445-7d775d0e6878" />
+## group_challenges
+<img width="703" alt="image" src="https://github.com/user-attachments/assets/df3ecf24-25b6-4cf8-9be9-6fb5f72a1402" />
 
 단체 챌린지 메타 데이터 관리 테이블. 생성자 정보, 기간, 인증 조건, 참여 인원 제한 등 운영에 필요한 모든 정보 포함
 
@@ -172,8 +172,8 @@ ERD 설계
 - 챌린지 참여 인원 제한 초과 시 대기열 처리, 신청 승인제 등 확장 시 status 필드를 도입하거나 별도 참여 상태 테이블 추가 가능
 - verification_start_time, verification_end_time은 추후 요일별 인증 시간 커스터마이징이 필요할 경우 별도 테이블로 분리 가능
 
-## GroupChallengeCategories
-<img width="591" alt="스크린샷 2025-04-17 오전 10 48 02" src="https://github.com/user-attachments/assets/cd727d35-dfca-411f-a2fd-49806110ade3" />
+## group_challenge_categories
+<img width="561" alt="image" src="https://github.com/user-attachments/assets/8830883e-ac8c-4c3e-b6fc-979d7c5ae843" />
 
 단체 챌린지를 분류하고 시각적으로 표시하기 위한 카테고리 정보를 저장하는 테이블
 
@@ -206,8 +206,8 @@ ERD 설계
 - 카테고리별 참여율, 트렌드 분석 등의 통계를 연결할 경우, GroupChallengeCategoryStats 등의 서브 테이블 확장 가능
 - 다국어 지원 필요 시 category_translations 테이블 분리 및 locale 기반 매핑 가능
 
-## GroupChallengeExampleImages
-<img width="695" alt="스크린샷 2025-04-17 오전 10 48 10" src="https://github.com/user-attachments/assets/7f33dc1e-cf4d-4cb4-942f-775d3475c0c9" />
+## group_challenge_example_images
+<img width="660" alt="image" src="https://github.com/user-attachments/assets/a0ad4fae-7ba9-4da7-8b20-531ffb59b0a1" />
 
 단체 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블
 
@@ -238,8 +238,8 @@ ERD 설계
 - 이미지별 사용자 반응 데이터(‘이해되었어요’, ‘헷갈려요’ 등) 수집을 위한 통계 테이블 연동 가능성
 - 챌린지 유형별 대표 예시로 활용하기 위해 is_default 같은 추가 필드 도입 가능성
 
-## GroupChallengeVerifications
-<img width="958" alt="스크린샷 2025-04-17 오전 10 48 29" src="https://github.com/user-attachments/assets/45915a84-5197-4cd9-99aa-49f91792e302" />
+## group_challenge_verifications
+<img width="918" alt="image" src="https://github.com/user-attachments/assets/116ab422-f7ed-49db-913c-7b0a4fac7dfa" />
 
 단체 챌린지 참여자가 제출한 인증 데이터를 저장하고, AI에 의해 검토되는 과정을 관리하기 위한 테이블
 
@@ -273,8 +273,8 @@ ERD 설계
 - Soft Delete 처리 도입 시 deleted_at 추가로 인증 이력 유지 가능성 확보
 - 인증에 댓글 또는 리뷰 기능이 추가될 경우 인증별 피드백 테이블과의 연계 가능성 존재
 
-## GroupChallengeStats
-<img width="683" alt="스크린샷 2025-04-17 오전 10 48 38" src="https://github.com/user-attachments/assets/f414aef8-a9d7-456d-b72b-06974f62eac8" />
+## group_challenge_stats
+<img width="651" alt="image" src="https://github.com/user-attachments/assets/d9e0dbdd-dcdf-4ee1-9458-a04d6094cb99" />
 
 단체 챌린지 참여자의 인증 결과를 집계하여 챌린지 진행 현황 및 리워드 조건 판단에 활용하기 위한 통계 데이터 저장용 테이블
 
@@ -308,8 +308,8 @@ ERD 설계
 
 ---
 # 상점 도메인
-## Products
-<img width="674" alt="스크린샷 2025-04-17 오후 1 19 55" src="https://github.com/user-attachments/assets/8bc4b7d9-76d0-4072-a43f-74a1d590b187" />
+## products
+<img width="532" alt="image" src="https://github.com/user-attachments/assets/8da37a8b-3c5a-4f01-a091-a98b2cd1ee4e" />
 
 사용자가 나뭇잎 재화로 교환할 수 있는 리워드 상품 정보를 저장하는 테이블
 
@@ -339,8 +339,8 @@ ERD 설계
 - 카테고리 분류 추가를 위한 테이블 연계 확장 가능성 확보
 → product_category_id FK 컬럼을 추가하여 상품 카테고리 기능 도입 가능
 
-## TimeDealPolicies
-<img width="774" alt="스크린샷 2025-04-17 오전 11 38 42" src="https://github.com/user-attachments/assets/bdf6cf3f-08cb-432e-8c8e-e7e153719aff" />
+## timedeal_policies
+<img width="604" alt="image" src="https://github.com/user-attachments/assets/7b80a3d2-a96c-4f07-89db-5cec216abf63" />
 
 타임딜 기간 및 할인 정책을 관리하기 위한 테이블
 
@@ -380,8 +380,8 @@ ERD 설계
 - 운영 기능 확장
   - 운영자에 의한 정책 활성/비활성 토글 필드(enabled) 또는 노출 우선순위 필드(priority) 등 확장 가능성 고려됨
 
-## ProductPurchases
-<img width="612" alt="스크린샷 2025-04-17 오후 1 49 53" src="https://github.com/user-attachments/assets/b34bfd1f-39cc-42e6-9be2-a7886c856186" />
+## product_purchases
+<img width="586" alt="image" src="https://github.com/user-attachments/assets/dbf1d2af-2b0a-4876-a07a-70b7415ba292" />
 
 사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블
 
@@ -420,8 +420,8 @@ ERD 설계
 
 ---
 # 커뮤니티 도메인
-## Posts
-<img width="756" alt="스크린샷 2025-04-17 오후 2 02 55" src="https://github.com/user-attachments/assets/b05f4935-2fd4-4a1d-b6b9-27616a7ca353" />
+## posts
+<img width="575" alt="image" src="https://github.com/user-attachments/assets/f9807e42-d78c-4c0f-8bf9-e66d98899658" />
 
 커뮤니티 내에서 작성되는 게시글의 콘텐츠를 저장하는 테이블
 
@@ -453,8 +453,8 @@ ERD 설계
 - 추후 게시글별 카테고리, 태그 구분 등 계층화가 필요할 경우에도 구조적으로 대응 가능한 형태로 구성함
 - Soft Delete 기반으로 운영 중이므로 관리자 기능(삭제 관리, 복구, 통계 제외 처리 등) 추가 시 설계 변경 없이 적용 가능함
 
-## PostImages
-<img width="649" alt="스크린샷 2025-04-17 오후 2 14 17" src="https://github.com/user-attachments/assets/86a2ae18-71e8-4f6f-a4ad-cb3a473881af" />
+## post_images
+<img width="552" alt="image" src="https://github.com/user-attachments/assets/d1b17097-8629-4cc7-a46f-d2c1b8803432" />
 
 게시글에 첨부된 이미지를 저장하고, 이미지 순서를 관리하기 위한 테이블
 
@@ -487,8 +487,8 @@ ERD 설계
 - order_index는 게시글 수정 시 이미지 재정렬 기능과 연동되므로 사용자 경험 향상을 위한 UI/UX 개선과도 유기적으로 연결됨
 - 이미지 태그, AI 기반 콘텐츠 필터링 등의 기능 확장을 고려하여 관련 필드를 점진적으로 도입 가능함
 
-## Hashtags
-<img width="641" alt="스크린샷 2025-04-17 오후 2 21 17" src="https://github.com/user-attachments/assets/a0188b24-6c16-49f9-ac31-75416e925b96" />
+## hashtags
+<img width="532" alt="image" src="https://github.com/user-attachments/assets/3bc86122-4724-4573-8150-5a885ae592e2" />
 
 게시글에 연결된 해시태그 정보를 저장하며, 게시글과 해시태그 간의 N:M 관계를 위해 중간 테이블과 함께 사용되는 태그 마스터 테이블. 하나의 해시태그가 여러 게시글에 연결될 수 있음.
 
@@ -521,9 +521,8 @@ ERD 설계
 - 해시태그를 주제별로 분류하기 위한 카테고리 테이블 연계 설계도 고려 가능함
 - 해시태그 검색 및 자동 완성 기능을 구현할 경우, 인덱스 설정을 통한 성능 최적화가 가능함
 
-## PostHashtags
-<img width="713" alt="스크린샷 2025-04-17 오후 2 31 42" src="https://github.com/user-attachments/assets/2d987d2f-0a6d-4178-985e-f1487aa488ce" />
-
+## post_hashtags
+<img width="596" alt="image" src="https://github.com/user-attachments/assets/98064b78-3e72-40b6-bc07-47541933a383" />
 게시글과 해시태그 간 다대다 관계를 저장하는 조인 테이블로, 사용자가 작성한 해시태그 순서까지 함께 관리함
 
 ### 테이블 설명
@@ -555,8 +554,8 @@ ERD 설계
 - 게시글별 해시태그 노출 통계, 추천 기반 인기 해시태그 집계 등을 위한 통계 컬럼 또는 별도 테이블 확장 가능성 확보됨
 - 해시태그 클릭 기반 탐색 기능 도입 시에도 효율적인 조회 구조로 활용 가능함
 
-## Likes
-<img width="697" alt="스크린샷 2025-04-17 오후 2 47 35" src="https://github.com/user-attachments/assets/e48cdc7f-0a58-42cb-b8bf-32779529ff6b" />
+## likes
+<img width="529" alt="image" src="https://github.com/user-attachments/assets/6ac0c5a2-0c42-4a09-84c4-2a2fb2218654" />
 
 게시글에 대한 사용자의 좋아요 정보를 저장하는 테이블. 게시글의 인기도나 추천 기능 등에 활용되는 핵심 데이터로 구성됨
 
@@ -588,7 +587,7 @@ ERD 설계
 - 인기 게시글 랭킹, 사용자별 좋아요 이력 조회 등의 기능 구현 시 핵심 테이블로 활용 가능함
 
 ## comments
-<img width="587" alt="스크린샷 2025-04-17 오후 3 38 17" src="https://github.com/user-attachments/assets/1f3635ef-2f6b-4666-995d-042384966994" />
+<img width="583" alt="image" src="https://github.com/user-attachments/assets/560b114d-93cf-42b8-882a-c886768d5d14" />
 
 게시글에 작성된 댓글 및 대댓글 정보를 저장하는 테이블. parent_comment_id 필드를 통해 계층형 구조를 표현
 

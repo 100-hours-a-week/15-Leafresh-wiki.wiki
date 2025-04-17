@@ -98,122 +98,206 @@
 
 <br>
 
-## 단계별 인프라 구성 절차 (GCP 콘솔)
+---
 
-### 0단계: IAM 계정 추가 및 권한 부여, IAP 설정
+## 1단계. VPC 및 서브넷 구성
 
-- **작업 내용:**
+**위치**: VPC 네트워크 > VPC 네트워크 생성
 
-  1. IAM 계정 추가 및 권한 부여 (Compute Instance Admin, Storage Admin, CloudSQL Admin 등)
-  2. IAP (Identity-Aware Proxy) 활성화
-  3. IAM 계정별로 IAP 접근 권한 부여 
+1. VPC 이름: `leafresh-vpc`
+2. 서브넷 구성 방식: **사용자 지정**
+3. 서브넷 추가:
+   - 이름: `leafresh-public-subnet`  (IP 범위: `10.0.1.0/24`)
+   - 이름: `leafresh-private-subnet`  (IP 범위: `10.0.2.0/24`)
+   - 리전은 반드시 `asia-northeast3`로 설정 
 
-- **소요 시간:** 약 10분
+---
+
+## 2단계. 방화벽 규칙 설정
+
+**위치**: `VPC 네트워크 > 방화벽 규칙`
+
+  1. **포트 22 (SSH)**  
+     - IAP용 인바운드 규칙 생성  
+     - 허용 IP 범위: `35.235.240.0/20`  
+     - 대상 태그: `allow-iap-ssh`  
+     - 설명: IAP를 통해 접속할 인스턴스용 SSH 규칙  
+
+  2. **포트 8080 / 443 (HTTP / HTTPS)**  
+     - 프론트엔드 인스턴스용 외부 트래픽 허용  
+     - 허용 IP 범위: `0.0.0.0/0`  
+     - 대상 태그: `allow-http-https`  
+     - 설명: 외부 유저 접근 허용 (HTTP, HTTPS)
+
+  3. **내부 통신 허용 (All traffic)**  
+     - 내부 인스턴스 간 통신 허용 
+     - 허용 IP 범위: `10.0.0.0/16`  
+     - 대상 태그: 모든 인스턴스 `allow-internal`  
+     - 설명: 백엔드, AI, DB 간 통신 등 VPC 내부 흐름 보장
+
+---
+
+## 3단계. Cloud Router & NAT 구성
+
+** Cloud Router 생성**: `VPC 네트워크 > Cloud Router > 만들기`
+
+- 이름: `leafresh-router`
+- VPC: `leafresh-vpc`
+- 리전: `asia-northeast3`
+
+** Cloud NAT 생성**: `VPC 네트워크 > NAT > 만들기`
+
+- 이름: `leafresh-nat`
+- 연결: `leafresh-router`
+- 서브넷: `leafresh-private-subnet`
+- 사용: *외부 API (Vertex 등) 호출을 위한 출구 설정*
+
+---
+
+## 4단계. IAM & IAP 설정
+
+** IAP 권한 부여**: `IAM & Admin > IAM`
+
+- 역할 부여:
+  - `IAP-secured Tunnel User`
+  - `Compute Viewer`
+
+** IAP 설정 켜기**: `IAP > 리소스 > GCE 인스턴스`
+
+---
+
+## 5단계. GCE 인스턴스 생성
+
+** 위치**: `Compute Engine > VM 인스턴스`
+
+공통 권장 사양:
+- OS: Ubuntu 22.04 LTS
+- 머신타입: `e2-medium` 
+- 부팅 디스크: 10GB SSD 
+
+1. **인스턴스 이름: `leafresh-frontend`**  
+   - 서브넷: `leafresh-public-subnet`  
+   - 외부 IP: **있음**  
+   - 설명: 사용자에게 웹페이지를 제공하는 **Next.js 기반 프론트엔드 서버**
+
+2. **인스턴스 이름: `leafresh-backend`**  
+   - 서브넷: `leafresh-private-subnet` 
+   - 외부 IP: **없음**  
+   - 설명: 비즈니스 로직과 데이터 처리를 담당하는 **Spring Boot 백엔드 서버**
+
+3. **인스턴스 이름: `leafresh-AI`**  
+   - 서브넷: `leafresh-private-subnet``  
+   - 외부 IP: **없음**  
+   - 설명: 이미지 분석 등의 AI 기능을 수행하는 **FastAPI 기반 AI 서버**
+
+**GCE 인스턴스 환경 세팅 가이드**
+
+각 인스턴스에 `gcloud compute ssh`로 접속한 후, 아래 명령어를 따라 개발 환경을 구성합니다.  
+(IAP 권한이 이미 부여되어 있으므로 `--tunnel-through-iap` 생략 가능)
+
+### leafresh-frontend (Next.js 15 + Node.js 22)
+
+```bash
+# 패키지 업데이트
+sudo apt update && sudo apt upgrade -y
+
+# Node.js 22 설치 (NodeSource 공식 설치 스크립트)
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# 버전 확인
+node -v
+npm -v
+
+### leafresh-backend (Java 21)
+
+# 패키지 업데이트
+sudo apt update && sudo apt upgrade -y
+
+# Java 21 (OpenJDK) 설치
+sudo apt install -y openjdk-21-jdk
+
+# JAVA_HOME 설정 (선택)
+echo "export JAVA_HOME=$(dirname $(dirname $(readlink -f $(which javac))))" >> ~/.bashrc
+echo "export PATH=$JAVA_HOME/bin:$PATH" >> ~/.bashrc
+source ~/.bashrc
+
+# 버전 확인
+java -version
+javac -version
+
+### leafresh-AI (FAST API + Python 3.12)
+
+# 패키지 업데이트
+sudo apt -y pdate && sudo apt upgrade -y
+
+# Python 3.12 설치를 위한 의존성 설치
+sudo apt install -y software-properties-common build-essential libssl-dev zlib1g-dev \
+libbz2-dev libreadline-dev libsqlite3-dev curl libncursesw5-dev xz-utils tk-dev \
+libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
+
+# pyenv 설치
+curl https://pyenv.run | bash
+
+# pyenv 환경 설정
+echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
+echo 'export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
+echo 'eval "$(pyenv init --path)"' >> ~/.bashrc
+echo 'eval "$(pyenv init -)"' >> ~/.bashrc
+source ~/.bashrc
+
+# Python 3.12 설치 및 설정
+pyenv install 3.12.0
+pyenv global 3.12.0
+
+# pip 업그레이드 및 FastAPI 설치
+pip install --upgrade pip
+pip install fastapi uvicorn
+
+# 버전 확인
+python --version
+pip --version
+---
+
+## 6단계. Cloud SQL 구성 (MySQL)
+
+** 위치**: `SQL > 인스턴스 만들기`
+
+1. 엔진: MySQL 8
+2. 이름: `leafresh-db`
+3. 네트워크: `leafresh-vpc`에 private IP 설정
+4. 사용: DB 사용자/비밀번호 생성, 백엔드에서 접속 가능하도록 IAM 설정 or DB 계정 연결*
+
+---
+
+## 7단계. Cloud Storage 설정
+
+** 위치**: `Storage > 버킷 만들기`
+
+- 이름: `leafresh-images`
+- 리전: `asia-northeast3`
+
+** 권한 설정**:
+- AI 서버 서비스 계정에 `Storage Object Viewer` 역할 부여
+
+---
+
+## 8단계. Cloud DNS 구성
+
+** 위치**: `Network Services > Cloud DNS`
+
+1. 존 이름: `leafresh-dns`
+2. 레코드 생성:
+   - 타입: `A`
+   - IP: 프론트 GCE 외부 IP
+   - 이름: `www.leafresh.io` 또는 보유 도메인
+
+---
 
 <br>
 
-### 1단계: VPC 및 서브넷 구성
 
-- **작업 내용:**
-  1. VPC 생성 (`leafresh-bigbang`)
-  2. 서브넷 2개 생성 
-  -- public-subnet (외부 IP 허용)
-  -- private-subnet (외부 IP 없음)
-  3. 리전: asia-northeast3 (Seoul)/ 서브넷 CIDR 블록 지정
-
-- **소요 시간:** 약 5분
-
-<br>
-
-###  2단계: 방화벽 규칙 설정
-
-- **작업 내용:**
-  1. 포트 22(SSH): IAP용 인바운드 규칙 생성 (35.235.240/20 허용, 태그:`iap-access`)
-  2. 포트 80/443(HTTP/HTTPS): 프론트엔드만 0.0.0.0/0 허용 (태그:`web`)
-
-- **소요 시간:** 약 5분
-
-<br>
-
-###  3단계: GCE 인스턴스 생성 (Frontend, Backend, AI)
-
-- **작업 내용:**
-
-  1. GCE 인스턴스 3개 생성 (`frontend-instance`, `backend-instance`, `ai-instance`)
-  2. `frontend-instance`: `public-subnet` 연결, 외부 IP O, 태그:`web`, `iap-access`
-  3. `backend-instance`: `private-subnet` 연결, 외부 IP X, 태그: `iap-access`
-  4. `ai-instance`: `private-subnet` 연결, 외부 IP X, 태그: `iap-access`
-
-- **소요 시간:** 약 7분
-
-<br>
-
-###  4단계: Cloud Router 생성 
-
-- **작업 내용:**
-
-  1. Cloud Router 생성(`bigband-router`) 
-  2. 네트워크: 생성한 VPC (`leafresh-bigbang`) 선택
-  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(`private-subnet`)과 동일하게) 
-
-- **소요 시간:** 약 3분
-
-<br>
-
-###  5단계: Cloud SQL 인스턴스 생성 
-
-- **작업 내용:**
-
-  1. MySQL 인스턴스 생성 (`leafresh-db`)
-  2. 네트워크 설정 → VPC 네트워크(private IP) 선택 → `leafresh-bigbang` 연결
-  3. 리전: asia-northeast3 (Seoul) 선택 (서브넷(`private-subnet`)과 동일)
-
-- **소요 시간:** 약 5분
-
-<br>
-
-###  6단계: Cloud Storage 버킷 구성
-
-- **작업 내용:**
-
-  1. 인증 이미지 저장용 GCS 버킷 생성(`leafresh-auth-img`)
-  2. 버킷 위치: asia-northeast3 (Seoul) 선택 
-  2. 접근 권한 부여: Backend, AI GCE에 부여 (IAM 역할 추가) 
-
-- **소요 시간:** 약 4분
-
-<br>
-
-###  7단계: Cloud NAT 설정
-
-- **작업 내용:**
-
-  1. NAT 게이트웨이 생성 (`leafresh-nat`)
-  2. Cloud Router 선택: 4단계에서 작업한 `bigband-router` 선택
-  3. 리전 선택: asia-northeast3 (Seoul)
-  4. NAT IP 설정 -> "자동으로 외부 IP 주소 할당" 선택 
-  5. 서브넷 및 인스턴스 매핑:
-	•	NAT 대상 서브넷: `private-subnet`
-	•	NAT를 사용할 인스턴스: `ai-instance`
-
-- **소요 시간:** 약 2분
-
-<br>
-
-###  8단계: Cloud DNS 도메인 연결
-
-- **작업 내용:**
-
-  1. Cloud DNS에서 Public Hosted Zone 생성
-  2. A 레코드 추가
-  3. 도메인 등록 기간 (Google Domains, Namecheap 등)에 
-     - Cloud DNS에서 발급받은 NS 레코드 값을 입력하여 네임서버 연결 
-
-- **소요 시간:** 약 2분
-
-<br>
-
-### ✅ 배포 체크리스트
+### 배포 체크리스트
 
 |   단계 | 항목                          | 담당자   | 상태   |
 |-------:|:------------------------------|:---------|:-------|

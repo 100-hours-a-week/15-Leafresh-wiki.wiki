@@ -80,6 +80,18 @@
 
 ## 🧱 CI 구성 스크립트
 
+### ✔️ CI 시 진행되는 작업들
+| 작업 이름 | 설명 | 사용 이유 | 다중 환경 구축 시 적용 방안 |
+|---|---|---|---|
+|`Checkout`|코드를 레포지토리에서 복사|Github Actions Runner 환경에서 실행하기 위해|---|  
+|`Setup`|실행 환경을 구성|각 스택 별 기본 프로그램을 설치하기 위해|---|
+|`Dependencies`|코드 실행에 필요한 dependencies 설치|복사한 코드를 실행하기 위해|---|
+|`Lint`|코드 정적 분석||---|
+|`Test`||---|---|
+|`Report`|---|---|---|
+
+---
+
 ### 📖 스크립트 부분 별 설명
 
 <details>
@@ -110,10 +122,10 @@ jobs:
         working-directory: ./backend
 
     steps:
-      - name: Checkout code                                    # 코드 체크아웃
+      - name: Checkout                                         # 코드 체크아웃
         uses: actions/checkout@v3
 
-      - name: Set up JDK 21                                    # JDK 21 버전 설치
+      - name: Setup (JDK 21)                                   # JDK 21 버전 설치
         uses: actions/setup-java@v3
         with:
           distribution: 'oracle'     
@@ -127,13 +139,13 @@ jobs:
 
 #### BE 테스트 별 진행
 ```yaml
-      - name: Checking dependencies                            # 종속성 검사
+      - name: Dependencies: Check                              # 종속성 검사
         run: ./gradlew dependencies
 
-      - name: Running Checkstyle                               # 코드 정적 분석  
+      - name: Lint: Running Checkstyle                         # 코드 정적 분석  
         run: ./gradlew checkstyleMain
 
-      - name: Running tests with coverage w. threshold         # 테스트/커버리지 측정 & 기준 검증
+      - name: Test / Coverage: Running w. threshold            # 테스트/커버리지 측정 & 기준 검증
         run: |
           ./gradlew test jacocoTestReport
 
@@ -176,9 +188,9 @@ jobs:
 name: FE CI
 
 on:
-  push:
+  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
     branches: [ "dev", "feature/**" ]
-  pull_request:
+  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
     branches: [ "dev" ]
 ```
 
@@ -195,15 +207,15 @@ jobs:
         working-directory: ./frontend
 
     steps:
-      - name: Checkout code
+      - name: Checkout                                         # 코드 체크아웃
         uses: actions/checkout@v3
 
-      - name: Set up Node.js
+      - name: Setup (Node.js)                                  # Node.js 22 버전 설치
         uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Install dependencies
+      - name: Dependencies: Check                              # 종속성 검사
         run: npm ci
 ```
 
@@ -211,10 +223,10 @@ jobs:
 
 #### FE 테스트 별 진행
 ```yaml
-      - name: Run lint
+      - name: Lint: Running Checkstyle                         # 코드 정적 분석  
         run: npm run lint
 
-      - name: Run tests with coverage
+      - name: Test / Coverage: Running Code Purity             # 테스트/커버리지 측정 & 기준 검증
         run: |
           npm run test -- --coverage --watchAll=false
 
@@ -232,13 +244,13 @@ jobs:
             exit 1
           fi
 
-      - name: Upload test reports
+      - name: Uploading test reports                            # 테스트 결과 리포트
         uses: actions/upload-artifact@v3
         with:
           name: fe-test-report
           path: coverage/
 
-      - if: always()
+      - if: always()                                            # job 수행 결과에 따른 Discord 알림 전송
         name: Discord Notification
         run: |
           STATUS=${{ job.status }}
@@ -257,9 +269,9 @@ jobs:
 name: AI CI
 
 on:
-  push:
+  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
     branches: [ "dev", "feature/**" ]
-  pull_request:
+  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
     branches: [ "dev" ]
 ```
 
@@ -276,15 +288,15 @@ jobs:
         working-directory: ./ai
 
     steps:
-      - name: Checkout code
+      - name: Checkout                                         # 코드 체크아웃
         uses: actions/checkout@v3
 
-      - name: Set up Python
+      - name: Setup (python3)                                  # Python 3.12 버전 설치
         uses: actions/setup-python@v4
         with:
-          python-version: "3.10"
+          python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Dependencies: Check                              # 종속성 검사
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -295,12 +307,12 @@ jobs:
 
 #### AI 테스트 별 진행
 ```yaml
-      - name: Run lint (flake8)
+      - name: Lint: Running Checkstyle                         # 코드 정적 분석  
         run: |
           pip install flake8
           flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 
-      - name: Run tests with coverage
+      - name: Test / Coverage: Running Code Purity             # 테스트/커버리지 측정 & 기준 검증
         run: |
           pytest --cov=./ --cov-report=html
 
@@ -318,13 +330,13 @@ jobs:
             exit 1
           fi
 
-      - name: Upload test reports
+      - name: Uploading test reports                            # 테스트 결과 리포트
         uses: actions/upload-artifact@v3
         with:
           name: ai-test-report
           path: htmlcov/
 
-      - if: always()
+      - if: always()                                            # job 수행 결과에 따른 Discord 알림 전송
         name: Discord Notification
         run: |
           STATUS=${{ job.status }}

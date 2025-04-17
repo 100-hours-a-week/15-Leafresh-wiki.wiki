@@ -80,7 +80,8 @@
 # 빅뱅 배포 아키텍처 다이어그램
 
 <br>
-<img width="695" alt="스크린샷 2025-04-16 오후 10 24 03" src="https://github.com/user-attachments/assets/0827b7f0-a5d0-44e2-a12e-c96342243351" />
+<img width="671" alt="스크린샷 2025-04-17 오후 5 43 13" src="https://github.com/user-attachments/assets/5af57076-12d6-40d9-ad4c-b3103a872a6a" />
+
 
 
 <br>

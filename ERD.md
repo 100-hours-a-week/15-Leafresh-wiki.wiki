@@ -4,7 +4,7 @@ ERD 설계
 
 # 회원 도메인
 ## members
-<img width="695" alt="image" src="https://github.com/user-attachments/assets/55032f18-6915-44cf-80f0-00c70f9580f8" />
+<img width="851" alt="image" src="https://github.com/user-attachments/assets/e4e143bc-cfe8-4055-87f5-19088234d3b2" />
 
 **구성원의 계정 정보, 권한, 나뭇잎 포인트, 가입일 등 서비스 전반에 사용되는 핵심 사용자 데이터를 관리하는 테이블**
 
@@ -30,6 +30,29 @@ ERD 설계
 4. Soft Delete
 - 실사용자 탈퇴 이력을 유지하면서도 시스템적으로 제외되도록 하기 위해 deleted_at을 도입
 - 30일 이내 탈퇴 회원 복구 및 로그 기록이 필요한 상황 대응
+
+5. 소셜/일반 로그인 구분을 위한 login_type
+- SOCIAL, LOCAL 값을 명시하여 인증 방식 구분
+- 프론트에서 로직 분기 처리 및 백오피스 사용자 분류에도 유리함
+
+6. 소셜 제공자 식별용 provider_id
+- 카카오/구글/네이버 등의 플랫폼 구분을 위한 provider_type 추가
+- 각 플랫폼에서 발급된 고유 식별자를 provider_id에 저장하여 중복 방지 및 인증 처리에 활용
+- provider_type + provider_id 조합으로 식별자 충돌 방지 가능
+
+7. 일반 로그인 확장 가능성 고려
+- password 컬럼은 현재는 NULL이지만, 향후 일반 로그인 도입 시 사용
+- login_type = 'LOCAL'일 경우만 사용되도록 설계
+
+8. 데이터 일관성 및 보안 고려
+- 이메일은 소셜 로그인 시점에서 보장되므로 NOT NULL + UNIQUE 적용
+- 소셜 플랫폼 계정 탈퇴 시에도 로그인을 막을 수 있도록 activated, deleted_at 이중 체크 가능
+
+### 향후 확장성
+- 소셜 로그인 외에도 이메일 인증 기반 로그인 또는 통합 IDP 연동 가능
+- provider_type에 ENUM 또는 코드 테이블 적용 시 유지보수 효율성 향상 가능
+- 일반 로그인 사용자를 위한 email_verified_at, reset_token 등 컬럼 추가도 용이
+- 향후 유료 서비스 도입 시, subscription_status, payment_method_id 등의 컬럼 확장 가능
 
 ## tree_levels
 <img width="729" alt="image" src="https://github.com/user-attachments/assets/6832c0e9-767f-41af-9503-a372c61be595" />

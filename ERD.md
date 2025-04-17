@@ -6,7 +6,7 @@ ERD 설계
 ## members
 <img width="695" alt="image" src="https://github.com/user-attachments/assets/55032f18-6915-44cf-80f0-00c70f9580f8" />
 
-구성원의 계정 정보, 권한, 나뭇잎 포인트, 가입일 등 서비스 전반에 사용되는 핵심 사용자 데이터를 관리하는 테이블
+**구성원의 계정 정보, 권한, 나뭇잎 포인트, 가입일 등 서비스 전반에 사용되는 핵심 사용자 데이터를 관리하는 테이블**
 
 ### 테이블 설명
 - 회원가입 시 생성되는 기본 회원 데이터 저장
@@ -34,7 +34,7 @@ ERD 설계
 ## tree_levels
 <img width="804" alt="image" src="https://github.com/user-attachments/assets/a600ef08-8343-4fb8-81d3-4636a2f76321" />
 
-사용자의 활동량에 따라 시각적 성장을 표현하는 트리 시스템의 레벨 정보를 저장하는 테이블
+**사용자의 활동량에 따라 시각적 성장을 표현하는 트리 시스템의 레벨 정보를 저장하는 테이블**
 
 ### 테이블 설명
 - 누적 나뭇잎 포인트(total_leaf_points)를 기준으로 사용자의 레벨을 구분
@@ -54,7 +54,7 @@ ERD 설계
 ## badges
 <img width="542" alt="image" src="https://github.com/user-attachments/assets/4d1b41ea-7868-486a-ac48-049e1dc2eb35" />
 
-사용자의 챌린지 및 활동 업적을 시각적으로 표현하는 뱃지 목록을 저장하는 테이블
+**사용자의 챌린지 및 활동 업적을 시각적으로 표현하는 뱃지 목록을 저장하는 테이블**
 
 ### 테이블 설명
 - 뱃지의 메타 정보를 저장하며, 사용자별 보유 여부는 별도 테이블(MemberBadges)에서 관리
@@ -70,7 +70,7 @@ ERD 설계
 ## member_badges
 <img width="617" alt="image" src="https://github.com/user-attachments/assets/58dce45a-e0fd-46bd-8f17-567e38eb04bb" />
 
-사용자가 획득한 뱃지 기록을 저장하는 테이블
+**사용자가 획득한 뱃지 기록을 저장하는 테이블**
 
 ### 테이블 설명
 - 유저가 어떤 뱃지를 언제 획득했는지를 저장하는 기록성 테이블
@@ -91,7 +91,7 @@ ERD 설계
 ## personal_challenges
 <img width="550" alt="image" src="https://github.com/user-attachments/assets/d374f06c-d422-4d85-9dc3-4f3488fa259e" />
 
-요일별로 제공되는 개인 인증 챌린지의 메타 정보를 저장하는 테이블
+**요일별로 제공되는 개인 인증 챌린지의 메타 정보를 저장하는 테이블**
 
 ### 테이블 설명
 - 사용자가 참여할 수 있는 개인 챌린지 정보를 미리 정의해두고, 요일별 3개의 챌린지를 자동 제공
@@ -114,7 +114,7 @@ ERD 설계
 ## personal_challenge_verifications
 <img width="925" alt="image" src="https://github.com/user-attachments/assets/e15925e2-a14b-4894-94d8-e22b7938c1ac" />
 
-회원이 참여한 개인 챌린지에 대해 제출한 인증 데이터를 저장하는 테이블
+**회원이 참여한 개인 챌린지에 대해 제출한 인증 데이터를 저장하는 테이블**
 
 ### 테이블 설명
 - 개인 챌린지에 대한 실제 참여 데이터를 저장
@@ -142,7 +142,7 @@ ERD 설계
 ## group_challenges
 <img width="703" alt="image" src="https://github.com/user-attachments/assets/df3ecf24-25b6-4cf8-9be9-6fb5f72a1402" />
 
-단체 챌린지 메타 데이터 관리 테이블. 생성자 정보, 기간, 인증 조건, 참여 인원 제한 등 운영에 필요한 모든 정보 포함
+**단체 챌린지 메타 데이터 관리 테이블. 생성자 정보, 기간, 인증 조건, 참여 인원 제한 등 운영에 필요한 모든 정보 포함**
 
 ### 테이블 설명
 - 단체 챌린지 생성 시 생성자의 ID, 제목, 설명, 보상, 인증 가능 시간, 시작/종료일 등 저장
@@ -175,7 +175,7 @@ ERD 설계
 ## group_challenge_categories
 <img width="561" alt="image" src="https://github.com/user-attachments/assets/8830883e-ac8c-4c3e-b6fc-979d7c5ae843" />
 
-단체 챌린지를 분류하고 시각적으로 표시하기 위한 카테고리 정보를 저장하는 테이블
+**단체 챌린지를 분류하고 시각적으로 표시하기 위한 카테고리 정보를 저장하는 테이블**
 
 ### 테이블 설명
 - 단체 챌린지 생성 시 선택되는 카테고리 정보를 관리하기 위한 테이블
@@ -209,7 +209,7 @@ ERD 설계
 ## group_challenge_example_images
 <img width="660" alt="image" src="https://github.com/user-attachments/assets/a0ad4fae-7ba9-4da7-8b20-531ffb59b0a1" />
 
-단체 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블
+**단체 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블**
 
 ### 테이블 설명
 - 단체 챌린지에 포함된 인증 예시 이미지들을 저장하여, 사용자에게 성공/실패 사례를 사전에 안내하기 위한 용도로 사용됨
@@ -241,7 +241,7 @@ ERD 설계
 ## group_challenge_verifications
 <img width="918" alt="image" src="https://github.com/user-attachments/assets/116ab422-f7ed-49db-913c-7b0a4fac7dfa" />
 
-단체 챌린지 참여자가 제출한 인증 데이터를 저장하고, AI에 의해 검토되는 과정을 관리하기 위한 테이블
+**단체 챌린지 참여자가 제출한 인증 데이터를 저장하고, AI에 의해 검토되는 과정을 관리하기 위한 테이블**
 
 ### 테이블 설명
 - 단체 챌린지에 참여한 사용자가 인증을 시도할 때 남기는 텍스트, 이미지, 제출 시각, 상태 등을 저장하는 테이블
@@ -276,7 +276,7 @@ ERD 설계
 ## group_challenge_stats
 <img width="651" alt="image" src="https://github.com/user-attachments/assets/d9e0dbdd-dcdf-4ee1-9458-a04d6094cb99" />
 
-단체 챌린지 참여자의 인증 결과를 집계하여 챌린지 진행 현황 및 리워드 조건 판단에 활용하기 위한 통계 데이터 저장용 테이블
+**단체 챌린지 참여자의 인증 결과를 집계하여 챌린지 진행 현황 및 리워드 조건 판단에 활용하기 위한 통계 데이터 저장용 테이블**
 
 ### 테이블 설명
 - 특정 사용자가 특정 단체 챌린지에 대해 도전 가능한 인증 횟수, 성공 횟수, 실패 횟수를 누적 관리하기 위한 테이블
@@ -311,7 +311,7 @@ ERD 설계
 ## products
 <img width="532" alt="image" src="https://github.com/user-attachments/assets/8da37a8b-3c5a-4f01-a091-a98b2cd1ee4e" />
 
-사용자가 나뭇잎 재화로 교환할 수 있는 리워드 상품 정보를 저장하는 테이블
+**사용자가 나뭇잎 재화로 교환할 수 있는 리워드 상품 정보를 저장하는 테이블**
 
 ### 테이블 설명
 - 나뭇잎 상점에 등록된 상품의 이름, 설명, 이미지, 가격 재고 등 사용자에게 제공되는 핵심 정보를 관리하기 위한 테이블
@@ -342,7 +342,7 @@ ERD 설계
 ## timedeal_policies
 <img width="604" alt="image" src="https://github.com/user-attachments/assets/7b80a3d2-a96c-4f07-89db-5cec216abf63" />
 
-타임딜 기간 및 할인 정책을 관리하기 위한 테이블
+**타임딜 기간 및 할인 정책을 관리하기 위한 테이블**
 
 ### 테이블 설명
 - 특정 상품에 대해 타임딜 이벤트를 설정하고, 시작·종료 시간과 할인 가격 정보를 저장하기 위한 테이블
@@ -383,7 +383,7 @@ ERD 설계
 ## product_purchases
 <img width="586" alt="image" src="https://github.com/user-attachments/assets/dbf1d2af-2b0a-4876-a07a-70b7415ba292" />
 
-사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블
+**사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블**
 
 ### 테이블 설명
 - 사용자가 구매한 상품의 내역 데이터를 저장하는 테이블
@@ -423,7 +423,7 @@ ERD 설계
 ## posts
 <img width="575" alt="image" src="https://github.com/user-attachments/assets/f9807e42-d78c-4c0f-8bf9-e66d98899658" />
 
-커뮤니티 내에서 작성되는 게시글의 콘텐츠를 저장하는 테이블
+**커뮤니티 내에서 작성되는 게시글의 콘텐츠를 저장하는 테이블**
 
 ### 테이블 설명
 - 커뮤니티에서 사용자가 작성한 게시글 정보를 저장하는 테이블
@@ -456,7 +456,7 @@ ERD 설계
 ## post_images
 <img width="552" alt="image" src="https://github.com/user-attachments/assets/d1b17097-8629-4cc7-a46f-d2c1b8803432" />
 
-게시글에 첨부된 이미지를 저장하고, 이미지 순서를 관리하기 위한 테이블
+**게시글에 첨부된 이미지를 저장하고, 이미지 순서를 관리하기 위한 테이블**
 
 ### 테이블 설명
 - 게시글(Post)에 업로드된 이미지 정보를 저장
@@ -490,7 +490,7 @@ ERD 설계
 ## hashtags
 <img width="532" alt="image" src="https://github.com/user-attachments/assets/3bc86122-4724-4573-8150-5a885ae592e2" />
 
-게시글에 연결된 해시태그 정보를 저장하며, 게시글과 해시태그 간의 N:M 관계를 위해 중간 테이블과 함께 사용되는 태그 마스터 테이블. 하나의 해시태그가 여러 게시글에 연결될 수 있음.
+**게시글에 연결된 해시태그 정보를 저장하며, 게시글과 해시태그 간의 N:M 관계를 위해 중간 테이블과 함께 사용되는 태그 마스터 테이블. 하나의 해시태그가 여러 게시글에 연결될 수 있음**
 
 ### 테이블 설명
 - 게시글에 등록된 해시태그 내용을 저장
@@ -523,7 +523,8 @@ ERD 설계
 
 ## post_hashtags
 <img width="596" alt="image" src="https://github.com/user-attachments/assets/98064b78-3e72-40b6-bc07-47541933a383" />
-게시글과 해시태그 간 다대다 관계를 저장하는 조인 테이블로, 사용자가 작성한 해시태그 순서까지 함께 관리함
+
+**게시글과 해시태그 간 다대다 관계를 저장하는 조인 테이블로, 사용자가 작성한 해시태그 순서까지 함께 관리함**
 
 ### 테이블 설명
 - 하나의 게시글은 여러 해시태그를 가질 수 있으며, 하나의 해시태그는 여러 게시글에 연결될 수 있음
@@ -557,7 +558,7 @@ ERD 설계
 ## likes
 <img width="529" alt="image" src="https://github.com/user-attachments/assets/6ac0c5a2-0c42-4a09-84c4-2a2fb2218654" />
 
-게시글에 대한 사용자의 좋아요 정보를 저장하는 테이블. 게시글의 인기도나 추천 기능 등에 활용되는 핵심 데이터로 구성됨
+**게시글에 대한 사용자의 좋아요 정보를 저장하는 테이블. 게시글의 인기도나 추천 기능 등에 활용되는 핵심 데이터로 구성됨**
 
 ### 테이블 설명
 - 사용자가 게시글에 좋아요를 누를 때 생성되는 기록을 저장함
@@ -589,7 +590,7 @@ ERD 설계
 ## comments
 <img width="583" alt="image" src="https://github.com/user-attachments/assets/560b114d-93cf-42b8-882a-c886768d5d14" />
 
-게시글에 작성된 댓글 및 대댓글 정보를 저장하는 테이블. parent_comment_id 필드를 통해 계층형 구조를 표현
+**게시글에 작성된 댓글 및 대댓글 정보를 저장하는 테이블. parent_comment_id 필드를 통해 계층형 구조를 표현**
 
 ### 테이블 설명
 - 게시글에 대한 댓글 및 대댓글을 저장하는 역할을 담당함

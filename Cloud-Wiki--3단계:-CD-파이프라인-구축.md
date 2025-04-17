@@ -88,18 +88,18 @@ jobs:
 #### 코드 배포
 ```yaml
     steps:
-      - name: Download Build Artifact from CI
+      - name: Download Build Artifact from CI                                # artifacts에서 빌드 파일 다운로드
         uses: actions/download-artifact@v3
         with:
           name: be-build
           path: backend-build
 
-      - name: Setup SSH
+      - name: Setup SSH                                                      # GCE와 SSH 연결 준비
         run: |
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to GCE (Blue-Green)
+      - name: Deploy to GCE (Blue-Green)                                     # Blue-Green 배포 방식 적용
         run: |
           GREEN_DIR="/home/user/backend-green"
           BLUE_DIR="/home/user/backend-blue"
@@ -116,11 +116,10 @@ jobs:
             mkdir -p \$NEXT_DIR
           ENDSSH
 
-          # 배포할 jar 업로드
-          scp -i key.pem backend-build/*.jar user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR/app.jar
+          scp -i key.pem backend-build/*.jar user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR/app.jar           # 배포할 jar 업로드
 
-          # 실행 및 헬스체크
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
+          
+          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'                                      # 실행 및 헬스체크
             nohup java -jar \$NEXT_DIR/app.jar --server.port=8081 > \$NEXT_DIR/app.log 2>&1 &
             sleep 10
             if curl -sf http://localhost:8081/health; then
@@ -165,18 +164,18 @@ jobs:
 #### 코드 배포
 ```yaml
     steps:
-      - name: Download Build Artifact from CI
+      - name: Download Build Artifact from CI                                   # artifacts에 업로드 된 빌드 파일 다운로드
         uses: actions/download-artifact@v3
         with:
           name: fe-build
           path: frontend-build
 
-      - name: Setup SSH
+      - name: Setup SSH                                                         # GCE와 SSH 연결 준비
         run: |
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to DEV GCE (Blue-Green)
+      - name: Deploy to GCE (Blue-Green)                                    # Blue-Green 배포 방식 적용
         run: |
           GREEN_DIR="/home/user/frontend-green"
           BLUE_DIR="/home/user/frontend-blue"
@@ -196,8 +195,8 @@ jobs:
           scp -i key.pem -r frontend-build/* user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
 
           ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            # PM2로 임시 포트에 실행
-            PORT=3001 pm2 start serve --name frontend-preview -- -s \$NEXT_DIR -l 3001
+
+            PORT=3001 pm2 start serve --name frontend-preview -- -s \$NEXT_DIR -l 3001             # PM2로 임시 포트에 실행
             sleep 10
             if curl -sf http://localhost:3001; then
               echo "FE Health check success."
@@ -242,18 +241,18 @@ jobs:
 #### 코드 배포
 ```yaml
     steps:
-      - name: Download Build Artifact from CI
+      - name: Download Build Artifact from CI                                            # artifacts에 업로드 된 빌드 파일 다운로드
         uses: actions/download-artifact@v3
         with:
           name: ai-build
           path: ai-build
 
-      - name: Setup SSH
+      - name: Setup SSH                                                                  # GCE와 SSH 연결 준비
         run: |
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to DEV GCE (Blue-Green)
+      - name: Deploy to GCE (Blue-Green)                                             # Blue-Green 배포 방식 적용
         run: |
           GREEN_DIR="/home/user/ai-green"
           BLUE_DIR="/home/user/ai-blue"

@@ -109,7 +109,7 @@
 
 ## 기술 스택 
 
-## [문서 링크](https://github.com/user-attachments/files/19788862/default.pdf)
+### [문서 링크](https://github.com/user-attachments/files/19788862/default.pdf)
 
 | 종류 | 분류 | 상세 기술명 | 버전 |
 | --- | --- | --- | --- |

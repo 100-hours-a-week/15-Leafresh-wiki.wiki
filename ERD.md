@@ -381,7 +381,7 @@ ERD 설계
   - 운영자에 의한 정책 활성/비활성 토글 필드(enabled) 또는 노출 우선순위 필드(priority) 등 확장 가능성 고려됨
 
 ## ProductPurchases
-<img width="612" alt="image" src="https://github.com/user-attachments/assets/1aa80e99-ee2f-48d3-b31e-988ee0b99e88" />
+<img width="612" alt="스크린샷 2025-04-17 오후 1 49 53" src="https://github.com/user-attachments/assets/b34bfd1f-39cc-42e6-9be2-a7886c856186" />
 
 사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블
 

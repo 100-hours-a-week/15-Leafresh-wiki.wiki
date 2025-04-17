@@ -12,7 +12,7 @@
 ---
 
 ### 📅 미팅 로그
-- 🗂️ [PM/PL](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Meeting-Log)  
+- 🗂️ [PM/PL/타운홀](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Meeting-Log)  
 
 ---
 

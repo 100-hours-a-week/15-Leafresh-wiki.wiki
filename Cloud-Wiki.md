@@ -28,7 +28,7 @@
 
 <br>
 
----
+<br>
 
 <a name="01-아키텍처-개요"></a>
 ## 📐 01. 아키텍처 개요
@@ -52,7 +52,8 @@
 3. 백엔드는 RDS 및 외부 API 호출
 4. 결과는 캐시 or 직접 응답
 
----
+
+<br>
 
 <a name="02-환경-구성"></a>
 ## 🧪 02. 환경 구성
@@ -71,7 +72,7 @@
 - EKS 클러스터: `eks-dev`, `eks-stg`, `eks-prod`
 - DB 인스턴스: 스테이징은 RDS 테스트 클래스 사용
 
----
+<br>
 
 <a name="03-배포-전략-및-cicd"></a>
 ## 🚀 03. 배포 전략 및 CI/CD
@@ -104,7 +105,8 @@
 - **Staging**: 롤링 배포
 - **Production**: 블루그린 or 카나리
 
----
+
+<br>
 
 <a name="04-docker-및-컨테이너-관리"></a>
 ## 📦 04. Docker 및 컨테이너 관리
@@ -124,7 +126,7 @@
 - EKS + Helm + ArgoCD 연동
 - 리소스 제한: CPU/Memory 설정 명확히
 
----
+<br>
 
 <a name="05-iac-및-terraform"></a>
 ## 🏗️ 05. IaC 및 Terraform
@@ -152,7 +154,8 @@ terraform/
 - 원격 backend: S3 + DynamoDB
 - 환경별 workspace 사용
 
----
+
+<br>
 
 <a name="06-모니터링-및-관측성"></a>
 ## 🩺 06. 모니터링 및 관측성
@@ -170,7 +173,7 @@ terraform/
 - Slack 연동
 - AlertManager 룰 정의
 
----
+<br>
 
 <a name="07-보안-설계"></a>
 ## 🔒 07. 보안 설계
@@ -190,7 +193,8 @@ terraform/
 - 보안 그룹 제한
 - DB 접근은 Bastion Host 통해서만
 
----
+
+<br>
 
 <a name="08-재해-복구-및-백업"></a>
 ## 💥 08. 재해 복구 및 백업
@@ -211,7 +215,8 @@ terraform/
 - DB 장애 → 스냅샷 복원 후 재연결
 - 리전 장애 → DR 리전에 템플릿 기반 재구성
 
----
+
+<br>
 
 <a name="09-운영-가이드"></a>
 ## 🛠️ 09. 운영 가이드
@@ -232,7 +237,8 @@ terraform/
 - `kubectl logs` + `describe`로 1차 확인
 - 필요 시 롤백
 
----
+
+<br>
 
 <a name="10-사용-도구-및-버전"></a>
 ## 🧰 10. 사용 도구 및 버전
@@ -247,7 +253,8 @@ terraform/
 | Grafana      | 9.x       | 시각화 대시보드               |
 | Trivy        | 최신      | 컨테이너 이미지 보안 스캔    |
 
----
+
+<br>
 
 <a name="참고-링크"></a>
 ## 📎 참고 링크

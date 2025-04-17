@@ -8,18 +8,6 @@
 > - [**2단계: CI 파이프라인 다이어그램**](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki--2%EB%8B%A8%EA%B3%84:-CI-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95-%EC%84%A4%EA%B3%84)
 > - [**3단계: CD 파이프라인 다이어그램**](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki--2%EB%8B%A8%EA%B3%84:-CI-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95-%EC%84%A4%EA%B3%84)
 
-### 목차
-> - [**01. 아키텍처 개요**](#📐-01.-아키텍처-개요)
-> - [**02. 환경 구성**](#환경-구성)
-> - [**03. 배포 전략 및 CI/CD**](#배포-전략-및-CI/CD)
-> - [04. Docker 및 컨테이너 관리]()
-05. IaC 및 Terraform
-06. 모니터링 및 관측성
-07. 보안 설계
-08. 재해 복구 및 백업
-09. 운영 가이드
-10. 사용 도구 및 버전
-📎 참고 링크
 <br>
 
 ---

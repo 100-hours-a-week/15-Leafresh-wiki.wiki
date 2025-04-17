@@ -207,8 +207,10 @@ sudo apt install -y nodejs
 # 버전 확인
 node -v
 npm -v
+```
 
 ### leafresh-backend (Java 21)
+```bash
 
 # 패키지 업데이트
 sudo apt update && sudo apt upgrade -y
@@ -224,9 +226,10 @@ source ~/.bashrc
 # 버전 확인
 java -version
 javac -version
+```
 
 ### leafresh-AI (FAST API + Python 3.12)
-
+```bash
 # 패키지 업데이트
 sudo apt -y pdate && sudo apt upgrade -y
 
@@ -256,6 +259,7 @@ pip install fastapi uvicorn
 # 버전 확인
 python --version
 pip --version
+```
 ---
 
 ## 6단계. Cloud SQL 구성 (MySQL)

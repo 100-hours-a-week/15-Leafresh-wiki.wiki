@@ -22,3 +22,4 @@
 - 🏃‍♂️ [스프린트 플래닝](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-Planning)  
 - 📋 [스프린트 백로그](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-Backlog)  
 - 🖼️ [우리들의 갤러리](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Gallery)
+- 🔗 [각종 링크들](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Link-Info)

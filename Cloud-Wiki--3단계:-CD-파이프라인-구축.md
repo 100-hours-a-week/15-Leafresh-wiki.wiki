@@ -88,21 +88,23 @@ jobs:
 #### 코드 배포
 ```yaml
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Download Build Artifact from CI
+        uses: actions/download-artifact@v3
+        with:
+          name: be-build
+          path: backend-build
 
       - name: Setup SSH
         run: |
           echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
           chmod 600 key.pem
 
-      - name: Deploy to DEV GCE (Blue-Green)
+      - name: Deploy to GCE (Blue-Green)
         run: |
           GREEN_DIR="/home/user/backend-green"
           BLUE_DIR="/home/user/backend-blue"
           LIVE_LINK="/home/user/backend"
 
-          # 배포용 디렉토리 선택: green 또는 blue
           ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
             CURRENT_LINK=$(readlink -f $LIVE_LINK)
             if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
@@ -114,23 +116,18 @@ jobs:
             mkdir -p \$NEXT_DIR
           ENDSSH
 
-          # 코드 업로드
-          scp -i key.pem -r ./backend user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
+          # 배포할 jar 업로드
+          scp -i key.pem backend-build/*.jar user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR/app.jar
 
-          # 빌드 및 프로세스 준비
+          # 실행 및 헬스체크
           ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            cd \$NEXT_DIR
-            chmod +x ./gradlew
-            ./gradlew build
-
-            # 헬스체크 (로컬 포트 변경 시 수정)
-            nohup java -jar ./build/libs/*.jar --server.port=8081 > \$NEXT_DIR/app.log 2>&1 &
+            nohup java -jar \$NEXT_DIR/app.jar --server.port=8081 > \$NEXT_DIR/app.log 2>&1 &
             sleep 10
             if curl -sf http://localhost:8081/health; then
               echo "BE Health check success."
               pkill -f 'java -jar' || true
               ln -sfn \$NEXT_DIR $LIVE_LINK
-              nohup java -jar \$NEXT_DIR/build/libs/*.jar > \$NEXT_DIR/app.log 2>&1 &
+              nohup java -jar \$NEXT_DIR/app.jar > \$NEXT_DIR/app.log 2>&1 &
             else
               echo "BE Health check failed."
               pkill -f 'java -jar' | grep 8081 || true
@@ -168,8 +165,11 @@ jobs:
 #### 코드 배포
 ```yaml
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Download Build Artifact from CI
+        uses: actions/download-artifact@v3
+        with:
+          name: fe-build
+          path: frontend-build
 
       - name: Setup SSH
         run: |
@@ -193,21 +193,17 @@ jobs:
             mkdir -p \$NEXT_DIR
           ENDSSH
 
-          scp -i key.pem -r ./frontend user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
+          scp -i key.pem -r frontend-build/* user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
 
           ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            cd \$NEXT_DIR
-            npm ci
-            npm run build
-
-            # PM2 테스트 실행 (임시 포트 3001)
-            PORT=3001 pm2 start npm --name frontend-preview -- start
+            # PM2로 임시 포트에 실행
+            PORT=3001 pm2 start serve --name frontend-preview -- -s \$NEXT_DIR -l 3001
             sleep 10
             if curl -sf http://localhost:3001; then
               echo "FE Health check success."
               pm2 delete frontend || true
               ln -sfn \$NEXT_DIR $LIVE_LINK
-              PORT=3000 pm2 start npm --name frontend -- start
+              PORT=3000 pm2 start serve --name frontend -- -s \$LIVE_LINK -l 3000
               pm2 delete frontend-preview
             else
               echo "FE Health check failed."
@@ -246,8 +242,11 @@ jobs:
 #### 코드 배포
 ```yaml
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Download Build Artifact from CI
+        uses: actions/download-artifact@v3
+        with:
+          name: ai-build
+          path: ai-build
 
       - name: Setup SSH
         run: |
@@ -271,17 +270,10 @@ jobs:
             mkdir -p \$NEXT_DIR
           ENDSSH
 
-          scp -i key.pem -r ./ai user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
+          scp -i key.pem -r ai-build/* user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
 
           ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            cd \$NEXT_DIR
-            python3 -m venv venv
-            source venv/bin/activate
-            pip install --upgrade pip
-            pip install -r requirements.txt
-
-            # 임시 포트로 실행
-            nohup venv/bin/uvicorn main:app --host 0.0.0.0 --port 8001 > \$NEXT_DIR/app.log 2>&1 &
+            nohup \$NEXT_DIR/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8001 > \$NEXT_DIR/app.log 2>&1 &
             sleep 10
             if curl -sf http://localhost:8001/health; then
               echo "AI Health check success."

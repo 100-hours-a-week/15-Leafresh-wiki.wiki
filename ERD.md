@@ -140,7 +140,7 @@ ERD 설계
 ---
 # 단체 챌린지 도메인
 ## group_challenges
-<img width="703" alt="image" src="https://github.com/user-attachments/assets/df3ecf24-25b6-4cf8-9be9-6fb5f72a1402" />
+<img width="928" alt="image" src="https://github.com/user-attachments/assets/682e4c9b-c90d-4c6a-849e-af0604291212" />
 
 **단체 챌린지 메타 데이터 관리 테이블. 생성자 정보, 기간, 인증 조건, 참여 인원 제한 등 운영에 필요한 모든 정보 포함**
 

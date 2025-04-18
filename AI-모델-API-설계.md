@@ -91,7 +91,7 @@ application/json
 설명 (전체 필수)
 - imageUrl : `String`
 - memberId : `Integer`
-- challengeId : `String`
+- challengeId : `Integer`
 - date : `Date`
 - challengeName : `String`
 

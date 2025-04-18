@@ -210,8 +210,8 @@ jobs:
 
 #### BE PROD - PR: Integration Test + Build
 ```yaml
-  integration-build:
-    name: Integration Test & Build (main only PR)
+  integration-test:
+    name: Integration Test (main only PR)
     if: github.base_ref == 'main' && github.event_name == 'pull_request'
     needs: common-checks
     runs-on: ubuntu-latest
@@ -221,9 +221,60 @@ jobs:
     steps:
       - name: Run integration tests
         run: ./gradlew integrationTest
+```
 
-      - name: Build application
+#### BE: Build
+```yaml
+  build-dev:
+    name: Build (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: [common-checks, lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Build
         run: ./gradlew build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: be-build-dev
+          path: build/libs/
+
+  build-stage:
+    name: Build (stage only)
+    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
+    needs: [common-checks, test-coverage]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Build
+        run: ./gradlew build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: be-build-stage
+          path: build/libs/
+
+  build-prod:
+    name: Build (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: [common-checks, integration-test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Build
+        run: ./gradlew build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: be-build-prod
+          path: build/libs/
 ```
 </details>
 
@@ -305,7 +356,7 @@ jobs:
           path: coverage/
 ```
 
-#### FE PROD - PR: Integration Test + Build
+#### FE PROD - PR: Integration Test
 ```yaml
   integration-test:
     name: Integration Test (main only PR)
@@ -318,8 +369,45 @@ jobs:
     steps:
       - name: Integration Test Placeholder
         run: echo "Run integration tests here..."
+```
 
-  build:
+#### FE: Build
+```yaml
+  build-dev:
+    name: Build (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: [common-checks, lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Build
+        run: npm run build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: fe-build-dev
+          path: .next/
+
+  build-stage:
+    name: Build (stage only)
+    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
+    needs: [common-checks, test-coverage]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Build
+        run: npm run build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: fe-build-stage
+          path: .next/
+
+  build-prod:
     name: Build (main only PR)
     if: github.base_ref == 'main' && github.event_name == 'pull_request'
     needs: [common-checks, integration-test]
@@ -328,13 +416,12 @@ jobs:
       run:
         working-directory: ./frontend
     steps:
-      - name: Build Next.js App
+      - name: Build
         run: npm run build
-
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v3
         with:
-          name: fe-build
+          name: fe-build-prod
           path: .next/
 ```
 </details>
@@ -448,6 +535,60 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: ai-build
+          path: ./app/__pycache__/
+```
+
+#### AI: Build
+```yaml
+  build-dev:
+    name: Build (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: [common-checks, lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Compile Python
+        run: python -m compileall ./app
+      - name: Upload
+        uses: actions/upload-artifact@v3
+        with:
+          name: ai-build-dev
+          path: ./app/__pycache__/
+
+  build-stage:
+    name: Build (stage only)
+    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
+    needs: [common-checks, test-coverage]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Compile Python
+        run: python -m compileall ./app
+      - name: Upload
+        uses: actions/upload-artifact@v3
+        with:
+          name: ai-build-stage
+          path: ./app/__pycache__/
+
+  build-prod:
+    name: Build (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: [common-checks, integration-test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Compile Python
+        run: python -m compileall ./app
+      - name: Upload
+        uses: actions/upload-artifact@v3
+        with:
+          name: ai-build-prod
           path: ./app/__pycache__/
 ```
 </details>

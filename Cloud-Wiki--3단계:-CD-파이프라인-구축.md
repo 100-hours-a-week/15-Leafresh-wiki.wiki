@@ -50,11 +50,11 @@
 | 이름 | 종류 | 사용 이유 |
 | -- | -- | -- |
 |`GCE_SSH_KEY` | secrets | GCE 서버에 접속하기 위한 개인 키|
+|`GCE_USER` | secrets | SSH 접속 사용자 이름|
 |`DISCORD_WEBHOOK_URL` |secrets| Discord Webhook 주소|
-|`GCE_HOST_DEV` | 환경 변수 | DEV 인스턴스 IP 주소|
-|`GCE_HOST_STAGE` | 환경 변수 | STAGE 인스턴스 IP 주소|
-|`GCE_HOST_PROD` | 환경 변수 | PROD 인스턴스 IP 주소|
-|`GCE_USER` | 환경 변수 | SSH 접속 사용자 이름|
+|`GCE_DEV_HOST_BE`, `GCE_STAGE_HOST_BE`, `GCE_PROD_HOST_BE` | 환경 변수 | BE용 DEV, STAGE, PROD 인스턴스 IP 주소|
+|`GCE_DEV_HOST_FE`, `GCE_STAGE_HOST_FE`, `GCE_PROD_HOST_FE` | 환경 변수 | FE용 DEV, STAGE, PROD 인스턴스 IP 주소|
+|`GCE_DEV_HOST_AI`, `GCE_STAGE_HOST_AI`, `GCE_PROD_HOST_AI` | 환경 변수 | AI용 DEV, STAGE, PROD 인스턴스 IP 주소|
 |`pm2` | 환경변수 | FE 서버(Node.js) 구동을 위한 프로세스 매니저 (npm run start 유지용)|
 |`GREN_DIR`, `BLUE_DIR`, `LIVE_LINK` | 환경변수 | GREEN 서버 디렉토리 경로, BLUE 서버 디렉토리 경로, <br>현재 운영 버전의 심볼릭 링크 경로, 현재 운영 버전의 실제 링크 경로 |
 
@@ -66,152 +66,263 @@
 <details>
 <summary> Backend용 CD YML </summary>
 
-#### 트리거 조건
 ```yaml
-name: BE CD - DEV
+name: BE CD
 
 on:
   workflow_run:
-    workflows: ["BE CI"]               # ci-be.yml에서 정의한 name
+    workflows: ["BE CI"]
     types:
       - completed
-    branches:
-      - dev
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment to deploy (stage or prod)'
+        required: true
+        type: choice
+        options:
+          - stage
+          - prod
 
 jobs:
-  deploy-if-ci-success:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    name: CD to DEV GCE
+  deploy:
+    name: Deploy to GCE (Blue-Green)
     runs-on: ubuntu-latest
-```
+    if: |
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'develop') ||
+      github.event_name == 'workflow_dispatch'
 
----
-
-#### 코드 배포
-```yaml
     steps:
-      - name: Download Build Artifact from CI                                # artifacts에서 빌드 파일 다운로드
+      - name: Determine Environment
+        id: env
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          else
+            TARGET="develop"
+          fi
+
+          echo "branch=$TARGET" >> $GITHUB_OUTPUT
+
+          if [[ "$TARGET" == "develop" ]]; then
+            echo "host=${{ secrets.GCE_DEV_HOST_BE }}" >> $GITHUB_OUTPUT
+          elif [[ "$TARGET" == "stage" ]]; then
+            echo "host=${{ secrets.GCE_STAGE_HOST_BE }}" >> $GITHUB_OUTPUT
+          elif [[ "$TARGET" == "prod" ]]; then
+            echo "host=${{ secrets.GCE_PROD_HOST_BE }}" >> $GITHUB_OUTPUT
+          else
+            echo "❌ Unknown environment: $TARGET"
+            exit 1
+          fi
+
+      - name: Determine Artifact Name
+        id: artifact
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          else
+            TARGET="develop"
+          fi
+
+          if [[ "$TARGET" == "develop" ]]; then
+            ARTIFACT_NAME="be-build-dev"
+          elif [[ "$TARGET" == "stage" ]]; then
+            ARTIFACT_NAME="be-build-stage"
+          elif [[ "$TARGET" == "prod" ]]; then
+            ARTIFACT_NAME="be-build-prod"
+          fi
+
+          echo "artifact_name=$ARTIFACT_NAME" >> $GITHUB_OUTPUT
+
+      - name: Download Build Artifact
         uses: actions/download-artifact@v3
         with:
-          name: be-build
-          path: backend-build
+          name: ${{ steps.artifact.outputs.artifact_name }}
+          path: ./release
 
-      - name: Setup SSH                                                      # GCE와 SSH 연결 준비
+      - name: Determine Blue-Green Port
+        id: port
         run: |
-          echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
-          chmod 600 key.pem
+          CURRENT=$(curl -s -o /dev/null -w "%{http_code}" http://${{ steps.env.outputs.host }}:8081/health || echo "000")
+          if [[ "$CURRENT" == "200" ]]; then
+            echo "green_port=8082" >> $GITHUB_OUTPUT
+            echo "old_port=8081" >> $GITHUB_OUTPUT
+          else
+            echo "green_port=8081" >> $GITHUB_OUTPUT
+            echo "old_port=8082" >> $GITHUB_OUTPUT
+          fi
 
-      - name: Deploy to GCE (Blue-Green)                                     # Blue-Green 배포 방식 적용
+      - name: SSH Deploy
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ steps.env.outputs.host }}
+          username: ${{ secrets.GCE_USER }}
+          key: ${{ secrets.GCE_SSH_KEY }}
+          script: |
+            set -e
+            mkdir -p ~/app/releases
+            pkill -f "java.*${{ steps.port.outputs.green_port }}" || true
+            mv release/*.jar ~/app/releases/app.jar
+            nohup java -jar ~/app/releases/app.jar --server.port=${{ steps.port.outputs.green_port }} > ~/app/app.log 2>&1 &
+
+      - name: Health Check
         run: |
-          GREEN_DIR="/home/user/backend-green"
-          BLUE_DIR="/home/user/backend-blue"
-          LIVE_LINK="/home/user/backend"
-
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            CURRENT_LINK=$(readlink -f $LIVE_LINK)
-            if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
-              NEXT_DIR="$GREEN_DIR"
-            else
-              NEXT_DIR="$BLUE_DIR"
+          for i in {1..10}; do
+            if curl -sSf http://${{ steps.env.outputs.host }}:${{ steps.port.outputs.green_port }}/health; then
+              echo "✅ Health check passed"
+              exit 0
             fi
-            rm -rf \$NEXT_DIR
-            mkdir -p \$NEXT_DIR
-          ENDSSH
+            sleep 3
+          done
+          echo "❌ Health check failed"
+          exit 1
 
-          scp -i key.pem backend-build/*.jar user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR/app.jar           # 배포할 jar 업로드
+      - name: Switch Traffic to New Port
+        run: |
+          ssh -i ~/.ssh/deploy-key -o StrictHostKeyChecking=no ${{ secrets.GCE_USER }}@${{ steps.env.outputs.host }} << EOF
+            sudo iptables -t nat -F
+            sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.green_port }}
+EOF
 
-          
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'                                      # 실행 및 헬스체크
-            nohup java -jar \$NEXT_DIR/app.jar --server.port=8081 > \$NEXT_DIR/app.log 2>&1 &
-            sleep 10
-            if curl -sf http://localhost:8081/health; then
-              echo "BE Health check success."
-              pkill -f 'java -jar' || true
-              ln -sfn \$NEXT_DIR $LIVE_LINK
-              nohup java -jar \$NEXT_DIR/app.jar > \$NEXT_DIR/app.log 2>&1 &
-            else
-              echo "BE Health check failed."
-              pkill -f 'java -jar' | grep 8081 || true
-              exit 1
-            fi
-          ENDSSH
+      - name: Rollback if Failed
+        if: failure()
+        run: |
+          ssh -i ~/.ssh/deploy-key -o StrictHostKeyChecking=no ${{ secrets.GCE_USER }}@${{ steps.env.outputs.host }} << EOF
+            sudo iptables -t nat -F
+            sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}
+EOF
+
+  notify:
+    name: Discord Notification
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Send Result to Discord
+        run: |
+          RESULT="✅ 배포 성공"
+          if [ "${{ needs.deploy.result }}" != "success" ]; then
+            RESULT="❌ 배포 실패 (롤백됨)"
+            FAIL_STEP=$(jq -r '.steps[] | select(.conclusion == "failure") | .name' $GITHUB_WORKSPACE/../_temp/*/deploy/step-summary*.json 2>/dev/null || echo "알 수 없음")
+            RESULT+="\n실패한 단계: $FAIL_STEP"
+          fi
+
+          TARGET="${{ github.event.inputs.environment || 'develop' }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"username\": \"GitHub Actions\", \"content\": \"[BE CD][$TARGET] $RESULT - ${{ github.repository }} @ ${{ github.sha }}\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
 
 <details>
 <summary> Frontend용 CD YML </summary>
 
-#### 트리거 조건
 ```yaml
-name: FE CD - DEV
+name: FE CD
 
 on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment to deploy (stage or prod)'
+        required: true
+        type: choice
+        options:
+          - stage
+          - prod
   workflow_run:
     workflows: ["FE CI"]
     types:
       - completed
-    branches:
-      - dev
 
 jobs:
-  deploy-if-ci-success:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    name: CD to DEV GCE
+  deploy:
+    name: Deploy to GCE (Blue-Green)
     runs-on: ubuntu-latest
-```
+    if: |
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'develop') ||
+      github.event_name == 'workflow_dispatch'
 
-
----
-
-#### 코드 배포
-```yaml
     steps:
-      - name: Download Build Artifact from CI                                   # artifacts에 업로드 된 빌드 파일 다운로드
+      - name: Determine Environment
+        id: env
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          else
+            TARGET="develop"
+          fi
+
+          echo "branch=$TARGET" >> $GITHUB_OUTPUT
+
+          if [[ "$TARGET" == "develop" ]]; then
+            echo "host=${{ secrets.GCE_DEV_HOST_FE }}" >> $GITHUB_OUTPUT
+          elif [[ "$TARGET" == "stage" ]]; then
+            echo "host=${{ secrets.GCE_STAGE_HOST_FE }}" >> $GITHUB_OUTPUT
+          elif [[ "$TARGET" == "prod" ]]; then
+            echo "host=${{ secrets.GCE_PROD_HOST_FE }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine Artifact Name
+        id: artifact
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          else
+            TARGET="develop"
+          fi
+
+          if [[ "$TARGET" == "develop" ]]; then
+            ARTIFACT_NAME="fe-build-dev"
+          elif [[ "$TARGET" == "stage" ]]; then
+            ARTIFACT_NAME="fe-build-stage"
+          elif [[ "$TARGET" == "prod" ]]; then
+            ARTIFACT_NAME="fe-build-prod"
+          fi
+
+          echo "artifact_name=$ARTIFACT_NAME" >> $GITHUB_OUTPUT
+
+      - name: Download Artifact
         uses: actions/download-artifact@v3
         with:
-          name: fe-build
-          path: frontend-build
+          name: ${{ steps.artifact.outputs.artifact_name }}
+          path: ./release
 
-      - name: Setup SSH                                                         # GCE와 SSH 연결 준비
+      - name: Upload and Deploy (FE)
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ steps.env.outputs.host }}
+          username: ${{ secrets.GCE_USER }}
+          key: ${{ secrets.GCE_SSH_KEY }}
+          script: |
+            mkdir -p ~/frontend/releases
+            rm -rf ~/frontend/releases/*
+            cp -r ./release/.next ~/frontend/releases
+            pm2 reload frontend --watch || pm2 start 'npm run start' --name frontend
+
+  notify:
+    name: Discord Notification
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Send Result to Discord
         run: |
-          echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
-          chmod 600 key.pem
+          RESULT="✅ 배포 성공"
+          if [ "${{ needs.deploy.result }}" != "success" ]; then
+            RESULT="❌ 배포 실패"
+          fi
 
-      - name: Deploy to GCE (Blue-Green)                                    # Blue-Green 배포 방식 적용
-        run: |
-          GREEN_DIR="/home/user/frontend-green"
-          BLUE_DIR="/home/user/frontend-blue"
-          LIVE_LINK="/home/user/frontend"
-
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            CURRENT_LINK=$(readlink -f $LIVE_LINK)
-            if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
-              NEXT_DIR="$GREEN_DIR"
-            else
-              NEXT_DIR="$BLUE_DIR"
-            fi
-            rm -rf \$NEXT_DIR
-            mkdir -p \$NEXT_DIR
-          ENDSSH
-
-          scp -i key.pem -r frontend-build/* user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
-
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-
-            PORT=3001 pm2 start serve --name frontend-preview -- -s \$NEXT_DIR -l 3001             # PM2로 임시 포트에 실행
-            sleep 10
-            if curl -sf http://localhost:3001; then
-              echo "FE Health check success."
-              pm2 delete frontend || true
-              ln -sfn \$NEXT_DIR $LIVE_LINK
-              PORT=3000 pm2 start serve --name frontend -- -s \$LIVE_LINK -l 3000
-              pm2 delete frontend-preview
-            else
-              echo "FE Health check failed."
-              pm2 delete frontend-preview
-              exit 1
-            fi
-          ENDSSH
+          TARGET="${{ github.event.inputs.environment || 'develop' }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"username\": \"GitHub Actions\", \"content\": \"[FE CD][$TARGET] $RESULT - ${{ github.repository }} @ ${{ github.sha }}\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
 
@@ -219,73 +330,109 @@ jobs:
 <details>
 <summary> AI용 CD YML </summary>
 
-#### 트리거 조건
 ```yaml
-name: AI CD - DEV
+name: AI CD
 
 on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment to deploy (stage or prod)'
+        required: true
+        type: choice
+        options:
+          - stage
+          - prod
   workflow_run:
     workflows: ["AI CI"]
     types:
       - completed
-    branches:
-      - dev
 
 jobs:
-  deploy-if-ci-success:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    name: CD to DEV GCE
+  deploy:
+    name: Deploy to GCE (Blue-Green)
     runs-on: ubuntu-latest
-```
+    if: |
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'develop') ||
+      github.event_name == 'workflow_dispatch'
 
----
-
-#### 코드 배포
-```yaml
     steps:
-      - name: Download Build Artifact from CI                                            # artifacts에 업로드 된 빌드 파일 다운로드
+      - name: Determine Environment
+        id: env
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          else
+            TARGET="develop"
+          fi
+
+          echo "branch=$TARGET" >> $GITHUB_OUTPUT
+
+          if [[ "$TARGET" == "develop" ]]; then
+            echo "host=${{ secrets.GCE_DEV_HOST_AI }}" >> $GITHUB_OUTPUT
+          elif [[ "$TARGET" == "stage" ]]; then
+            echo "host=${{ secrets.GCE_STAGE_HOST_AI }}" >> $GITHUB_OUTPUT
+          elif [[ "$TARGET" == "prod" ]]; then
+            echo "host=${{ secrets.GCE_PROD_HOST_AI }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine Artifact Name
+        id: artifact
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          else
+            TARGET="develop"
+          fi
+
+          if [[ "$TARGET" == "develop" ]]; then
+            ARTIFACT_NAME="ai-build-dev"
+          elif [[ "$TARGET" == "stage" ]]; then
+            ARTIFACT_NAME="ai-build-stage"
+          elif [[ "$TARGET" == "prod" ]]; then
+            ARTIFACT_NAME="ai-build-prod"
+          fi
+
+          echo "artifact_name=$ARTIFACT_NAME" >> $GITHUB_OUTPUT
+
+      - name: Download Artifact
         uses: actions/download-artifact@v3
         with:
-          name: ai-build
-          path: ai-build
+          name: ${{ steps.artifact.outputs.artifact_name }}
+          path: ./release
 
-      - name: Setup SSH                                                                  # GCE와 SSH 연결 준비
+      - name: Upload and Deploy (AI)
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ steps.env.outputs.host }}
+          username: ${{ secrets.GCE_USER }}
+          key: ${{ secrets.GCE_SSH_KEY }}
+          script: |
+            mkdir -p ~/ai/releases
+            rm -rf ~/ai/releases/*
+            cp -r ./release/* ~/ai/releases/
+            pkill -f uvicorn || true
+            nohup uvicorn app.main:app --port 8000 --host 0.0.0.0 > ~/ai/app.log 2>&1 &
+
+  notify:
+    name: Discord Notification
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Send Result to Discord
         run: |
-          echo "${{ secrets.SSH_KEY_DEV }}" > key.pem
-          chmod 600 key.pem
+          RESULT="✅ 배포 성공"
+          if [ "${{ needs.deploy.result }}" != "success" ]; then
+            RESULT="❌ 배포 실패"
+          fi
 
-      - name: Deploy to GCE (Blue-Green)                                             # Blue-Green 배포 방식 적용
-        run: |
-          GREEN_DIR="/home/user/ai-green"
-          BLUE_DIR="/home/user/ai-blue"
-          LIVE_LINK="/home/user/ai"
-
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            CURRENT_LINK=$(readlink -f $LIVE_LINK)
-            if [[ "$CURRENT_LINK" == "$BLUE_DIR" ]]; then
-              NEXT_DIR="$GREEN_DIR"
-            else
-              NEXT_DIR="$BLUE_DIR"
-            fi
-            rm -rf \$NEXT_DIR
-            mkdir -p \$NEXT_DIR
-          ENDSSH
-
-          scp -i key.pem -r ai-build/* user@${{ secrets.DEV_GCE_IP }}:\$NEXT_DIR
-
-          ssh -i key.pem user@${{ secrets.DEV_GCE_IP }} << 'ENDSSH'
-            nohup \$NEXT_DIR/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8001 > \$NEXT_DIR/app.log 2>&1 &
-            sleep 10
-            if curl -sf http://localhost:8001/health; then
-              echo "AI Health check success."
-              pkill -f 'uvicorn main:app' || true
-              ln -sfn \$NEXT_DIR $LIVE_LINK
-              nohup \$LIVE_LINK/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 > \$LIVE_LINK/app.log 2>&1 &
-            else
-              echo "AI Health check failed."
-              pkill -f 'uvicorn main:app' | grep 8001 || true
-              exit 1
-            fi
-          ENDSSH
+          TARGET="${{ github.event.inputs.environment || 'develop' }}"
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"username\": \"GitHub Actions\", \"content\": \"[AI CD][$TARGET] $RESULT - ${{ github.repository }} @ ${{ github.sha }}\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>

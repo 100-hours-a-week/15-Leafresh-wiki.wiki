@@ -66,6 +66,7 @@
 <details>
 <summary> Backend용 CD YML </summary>
 
+#### BE: 트리거되는 조건
 ```yaml
 name: BE CD
 
@@ -83,7 +84,10 @@ on:
         options:
           - stage
           - prod
+```
 
+#### BE: 환경 별 Build 파일 다운로드 후 Blue-Green 배포 방식으로 적용
+```yaml
 jobs:
   deploy:
     name: Deploy to GCE (Blue-Green)
@@ -95,7 +99,7 @@ jobs:
       github.event_name == 'workflow_dispatch'
 
     steps:
-      - name: Determine Environment
+      - name: Determine Environment                                       # 적용 환경 확인
         id: env
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -117,7 +121,7 @@ jobs:
             exit 1
           fi
 
-      - name: Determine Artifact Name
+      - name: Determine Artifact Name                                    # 적용 환경에 맞는 Build 파일 확인
         id: artifact
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -136,13 +140,13 @@ jobs:
 
           echo "artifact_name=$ARTIFACT_NAME" >> $GITHUB_OUTPUT
 
-      - name: Download Build Artifact
+      - name: Download Build Artifact                                    # 적용 환경에 맞는 Build 파일 다운로드
         uses: actions/download-artifact@v3
         with:
           name: ${{ steps.artifact.outputs.artifact_name }}
           path: ./release
 
-      - name: Determine Blue-Green Port
+      - name: Determine Blue-Green Port                                  # 버전 별 port 환경변수로 저장
         id: port
         run: |
           CURRENT=$(curl -s -o /dev/null -w "%{http_code}" http://${{ steps.env.outputs.host }}:8081/health || echo "000")
@@ -154,7 +158,7 @@ jobs:
             echo "old_port=8082" >> $GITHUB_OUTPUT
           fi
 
-      - name: SSH Deploy
+      - name: SSH Deploy                                                 # 각 환경에 SSH로 접속 후 배포
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ steps.env.outputs.host }}
@@ -166,60 +170,43 @@ jobs:
             pkill -f "java.*${{ steps.port.outputs.green_port }}" || true
             mv release/*.jar ~/app/releases/app.jar
             nohup java -jar ~/app/releases/app.jar --server.port=${{ steps.port.outputs.green_port }} > ~/app/app.log 2>&1 &
+```
 
-      - name: Health Check
+#### 헬스 체크
+```yaml
+      - name: Health Check                                               # 헬스 체크 실행
         run: |
           for i in {1..10}; do
             if curl -sSf http://${{ steps.env.outputs.host }}:${{ steps.port.outputs.green_port }}/health; then
-              echo "✅ Health check passed"
+              echo "Health check passed"
               exit 0
             fi
             sleep 3
           done
-          echo "❌ Health check failed"
+          echo "Health check failed"
           exit 1
 
-      - name: Switch Traffic to New Port
+      - name: Switch Traffic to New Port                                 # 성공 시: Port 변경
         run: |
           ssh -i ~/.ssh/deploy-key -o StrictHostKeyChecking=no ${{ secrets.GCE_USER }}@${{ steps.env.outputs.host }} << EOF
             sudo iptables -t nat -F
             sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.green_port }}
 EOF
 
-      - name: Rollback if Failed
+      - name: Rollback if Failed                                         # 실패 시: 롤백
         if: failure()
         run: |
           ssh -i ~/.ssh/deploy-key -o StrictHostKeyChecking=no ${{ secrets.GCE_USER }}@${{ steps.env.outputs.host }} << EOF
             sudo iptables -t nat -F
             sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}
 EOF
-
-  notify:
-    name: Discord Notification
-    needs: deploy
-    runs-on: ubuntu-latest
-    if: always()
-    steps:
-      - name: Send Result to Discord
-        run: |
-          RESULT="✅ 배포 성공"
-          if [ "${{ needs.deploy.result }}" != "success" ]; then
-            RESULT="❌ 배포 실패 (롤백됨)"
-            FAIL_STEP=$(jq -r '.steps[] | select(.conclusion == "failure") | .name' $GITHUB_WORKSPACE/../_temp/*/deploy/step-summary*.json 2>/dev/null || echo "알 수 없음")
-            RESULT+="\n실패한 단계: $FAIL_STEP"
-          fi
-
-          TARGET="${{ github.event.inputs.environment || 'develop' }}"
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d "{\"username\": \"GitHub Actions\", \"content\": \"[BE CD][$TARGET] $RESULT - ${{ github.repository }} @ ${{ github.sha }}\"}" \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
 
 <details>
 <summary> Frontend용 CD YML </summary>
 
+#### FE: 트리거되는 조건
 ```yaml
 name: FE CD
 
@@ -237,7 +224,10 @@ on:
     workflows: ["FE CI"]
     types:
       - completed
+```
 
+#### FE: 환경 별 Build 파일 다운로드 후 Blue-Green 배포 방식으로 적용
+```yaml
 jobs:
   deploy:
     name: Deploy to GCE (Blue-Green)
@@ -249,7 +239,7 @@ jobs:
       github.event_name == 'workflow_dispatch'
 
     steps:
-      - name: Determine Environment
+      - name: Determine Environment                                       # 적용 환경 확인
         id: env
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -268,7 +258,7 @@ jobs:
             echo "host=${{ secrets.GCE_PROD_HOST_FE }}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Determine Artifact Name
+      - name: Determine Artifact Name                                    # 적용 환경에 맞는 Build 파일 확인
         id: artifact
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -287,13 +277,13 @@ jobs:
 
           echo "artifact_name=$ARTIFACT_NAME" >> $GITHUB_OUTPUT
 
-      - name: Download Artifact
+      - name: Download Artifact                                          # 적용 환경에 맞는 Build 파일 다운로드
         uses: actions/download-artifact@v3
         with:
           name: ${{ steps.artifact.outputs.artifact_name }}
           path: ./release
 
-      - name: Upload and Deploy (FE)
+      - name: Upload and Deploy (FE)                                     # 환경에 Build 파일 업로드 및 배포
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ steps.env.outputs.host }}
@@ -304,25 +294,6 @@ jobs:
             rm -rf ~/frontend/releases/*
             cp -r ./release/.next ~/frontend/releases
             pm2 reload frontend --watch || pm2 start 'npm run start' --name frontend
-
-  notify:
-    name: Discord Notification
-    needs: deploy
-    runs-on: ubuntu-latest
-    if: always()
-    steps:
-      - name: Send Result to Discord
-        run: |
-          RESULT="✅ 배포 성공"
-          if [ "${{ needs.deploy.result }}" != "success" ]; then
-            RESULT="❌ 배포 실패"
-          fi
-
-          TARGET="${{ github.event.inputs.environment || 'develop' }}"
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d "{\"username\": \"GitHub Actions\", \"content\": \"[FE CD][$TARGET] $RESULT - ${{ github.repository }} @ ${{ github.sha }}\"}" \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
 
@@ -330,6 +301,7 @@ jobs:
 <details>
 <summary> AI용 CD YML </summary>
 
+#### AI: 트리거되는 조건
 ```yaml
 name: AI CD
 
@@ -347,7 +319,10 @@ on:
     workflows: ["AI CI"]
     types:
       - completed
+```
 
+#### AI: 환경 별 Build 파일 다운로드 후 Blue-Green 배포 방식으로 적용
+```yaml
 jobs:
   deploy:
     name: Deploy to GCE (Blue-Green)
@@ -359,7 +334,7 @@ jobs:
       github.event_name == 'workflow_dispatch'
 
     steps:
-      - name: Determine Environment
+      - name: Determine Environment                                       # 적용 환경 확인
         id: env
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -378,7 +353,7 @@ jobs:
             echo "host=${{ secrets.GCE_PROD_HOST_AI }}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Determine Artifact Name
+      - name: Determine Artifact Name                                    # 적용 환경에 맞는 Build 파일 확인
         id: artifact
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -397,13 +372,13 @@ jobs:
 
           echo "artifact_name=$ARTIFACT_NAME" >> $GITHUB_OUTPUT
 
-      - name: Download Artifact
+      - name: Download Artifact                                          # 적용 환경에 맞는 Build 파일 다운로드
         uses: actions/download-artifact@v3
         with:
           name: ${{ steps.artifact.outputs.artifact_name }}
           path: ./release
 
-      - name: Upload and Deploy (AI)
+      - name: Upload and Deploy (AI)                                     # 환경에 Build 파일 업로드 및 배포
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ steps.env.outputs.host }}
@@ -415,7 +390,13 @@ jobs:
             cp -r ./release/* ~/ai/releases/
             pkill -f uvicorn || true
             nohup uvicorn app.main:app --port 8000 --host 0.0.0.0 > ~/ai/app.log 2>&1 &
+```
+</details>
 
+---
+
+#### Discord 알림 (공통)
+```yaml
   notify:
     name: Discord Notification
     needs: deploy
@@ -424,9 +405,9 @@ jobs:
     steps:
       - name: Send Result to Discord
         run: |
-          RESULT="✅ 배포 성공"
+          RESULT="배포 성공"
           if [ "${{ needs.deploy.result }}" != "success" ]; then
-            RESULT="❌ 배포 실패"
+            RESULT="배포 실패"
           fi
 
           TARGET="${{ github.event.inputs.environment || 'develop' }}"
@@ -435,4 +416,3 @@ jobs:
                -d "{\"username\": \"GitHub Actions\", \"content\": \"[AI CD][$TARGET] $RESULT - ${{ github.repository }} @ ${{ github.sha }}\"}" \
                ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
-</details>

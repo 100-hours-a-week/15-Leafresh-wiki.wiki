@@ -73,6 +73,15 @@
 | `TOTAL` | 환경 변수 | FE, AI CI에서 coverage를 계산하기 위한 환경 변수 |
 | `COVERAGE_FILE` | 환경 변수 | AI CI에서 coverage report의 존재 여부를 확인하기 위한 환경 변수 |
 
+---
+
+### 🌴 브랜치 전략
+| 브랜치명 | 사용 이유 | merge 전략 |
+|---------------------|--------------------------------------|-------------------------|
+| `feature` | 각 스택 별 기능 설계 시 사용 | `feature` &rarr; `develop` |
+| `develop` | DEV 환경에 올릴 때 사용 | `develop` &rarr; `main`, 반드시 PR을 거친 후 적용 |
+| `main` | MAIN 환경에 올릴 때 사용 | - |
+
 <br>
 
 ## 🧱 CI 구성 스크립트

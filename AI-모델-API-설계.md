@@ -88,6 +88,13 @@ application/json
 }
 </pre>
 
+설명 (전체 필수)
+- imageUrl : `String`
+- memberId : `Integer`
+- challengeId : `String`
+- date : `Date`
+- challengeName : `String`
+
 응답 예시
 <pre>
 {
@@ -96,12 +103,6 @@ application/json
    "data" : null
 }
 </pre>
-설명
-- imageUrl : `String`
-- memberId : `Integer`
-- challengeId : `String`
-- date : `Date`
-- challengeName : `String`
 
 <br>
 
@@ -111,13 +112,23 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+application/json
+
 {
-  "memberId": 12345,
-  "challengeId": 321,
-  "date": "2025-04-14",
-  "result": True             // True : 성공, False : 실패
+   "memberId" : 12345,
+   "challengeId" : 123,
+   "date" : "2025-04-14",
+   "result" : true
 }
 </pre>
+
+설명 (전체 필수)
+- memberId : `Integer`
+- challengeId : `Integer`
+- date : `Date`
+- result : `Boolean`
+     - true : 인증 성공
+     - false : 인증 실패
 
 응답 예시
 <pre>
@@ -143,13 +154,21 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+application/json
+
 {
   "memberId" : 12345,
   "category": "제로웨이스트",
   "location": "도시",
-  "work_type": "사무직"
+  "workType": "사무직"
 }
 </pre>
+
+설명 (전체 필수)
+- memberId : `Integer`
+- category : `String`
+- location : `String`
+- workType : `String`
 
 응답 예시
 <pre>
@@ -157,7 +176,7 @@ n | Note | Method | Endpoint | Role
   "status": 200,
   "message": "성공!",
   "data": {
-    "recommand": "제로웨이스트 챌린지로는 다음 챌린지를 추천드려요!",
+    "recommend": "제로웨이스트 챌린지로는 다음 챌린지를 추천드려요!",
     "challenges": [
       {
         "title": "텀블러 사용 챌린지",
@@ -184,13 +203,21 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+application/json
+
 {
   "memberId" : 12345,
   "location": "도시",
-  "work_type": "사무직",
-  "user_message": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요",
+  "workType": "사무직",
+  "userMessage": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요",
 }
 </pre>
+
+설명 (전체 필수)
+- memberId : `Integer`
+- location : `String`
+- workType : `String`
+- userMessage : `String`
 
 응답 예시
 <pre>
@@ -198,7 +225,7 @@ n | Note | Method | Endpoint | Role
   "status": 200,
   "message": "성공!",
   "data": {
-    "recommand" :  "사용자님의 상황에 맞는 챌린지를 추천드려요!",
+    "recommend" :  "사용자님의 상황에 맞는 챌린지를 추천드려요!",
     "challenges": [
       {
         "title": "도보 출퇴근 챌린지",
@@ -232,20 +259,29 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+application/json
+
 {
    "memberId" : 12345,
-   "challengeId" : 123,
+   "challengeId" : 123,                    // 생성 예정인 challengeId에 대해서
    "challengeName" : "비건 식단",
    "startDate" : "2025-04-20",
    "endDate" : "2025-04-27"
    "table" : [
       { "challengeId" : 200, "challengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
       { "challengeId" : 201, "challengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
-      // (생략) 단체 챌린지 이름, 시작 날짜, 끝 날짜 전체 
+      // (생략) 챌린지 이름, 시작날짜, 끝날짜 전체
       // 과거 챌린지에 대한 내용은 받지 않음 -> 현재 & 미래에 대해서만
    ]
 }
 </pre>
+
+설명 (전체 필수)
+- memberId : `Integer`
+- challengeId : `Integer`
+- challengeName : `String`
+- startDate : `Date`
+- endDate : `Date`
 
 응답 예시
 <pre>
@@ -253,7 +289,7 @@ n | Note | Method | Endpoint | Role
    "status": 200,
    "message": "챌린지 생성이 가능합니다.",
    "data": {
-      "result" : True,                   // True : 생성 가능 , False : 생성 불가능
+      "result" : true,                   // Boolean > true : 생성 가능 , false : 생성 불가능
       "memberId" : 12345,
       "challengeId" : 123,
       "challengeName" : "비건 식단",
@@ -278,6 +314,8 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+application/json
+
 {
    "memberId" : 12345,
    "personalChallenges" : [
@@ -291,6 +329,12 @@ n | Note | Method | Endpoint | Role
 }
 // 개인 챌린지 전체와 참여하고 있는 단체 챌린지 전체에 대해서 받아야 할 것으로 예상됨
 </pre>
+
+설명
+- (필수) memberId : `Integer`
+- (선택) challengeId : `Integer`
+- (선택) challengeName : `String`
+- (선택) success : `Boolean` (true/false)
 
 응답 예시
 <pre>

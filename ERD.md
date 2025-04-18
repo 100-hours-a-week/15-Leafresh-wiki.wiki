@@ -136,6 +136,43 @@ ERD 설계
 - 일반 로그인 사용자를 위한 email_verified_at, reset_token 등 컬럼 추가도 용이
 - 향후 유료 서비스 도입 시, subscription_status, payment_method_id 등의 컬럼 확장 가능
 
+## refresh_token
+<img width="488" alt="스크린샷 2025-04-18 오전 10 48 09" src="https://github.com/user-attachments/assets/ad4a1319-b654-472e-9fbd-88fcc354c1dd" />
+
+**카카오 소셜 로그인 이후 자체 JWT를 발급하는 하이브리드 인증 방식을 위해 사용자의 리프레시 토큰 정보를 저장하는 테이블**
+
+### 테이블 설명
+- 소셜 로그인 성공 이후 자체 JWT를 발급하고, 해당 사용자의 Refresh Token 값을 저장하는 역할 수행
+- Redis TTL 블랙리스트와 함께 사용하여 accessToken 만료 이후에도 안정적인 재발급 흐름 유지를 가능하게 함
+- key는 memberId를 문자열로 저장한 값으로, 사용자의 고유 식별자 역할을 수행함
+- 실제 인증 처리에서는 key 기반으로 토큰 값을 비교·갱신하며, DB 또는 Redis에서 관리 가능하도록 설계함
+
+### 설계 근거 및 고려 사항
+1. 하이브리드 인증 방식 적용
+    - 카카오 소셜 로그인 후 자체 JWT를 발급함으로써 서비스 내부 API 호출 시 일관된 인증 흐름 유지 가능
+    - 클라이언트는 accessToken 만료 시 refreshToken을 활용해 재발급을 요청하며, 이때 서버에서 refresh_token 테이블을 조회함
+
+2. 연관관계 비설정 이유
+    - Member 테이블과 @OneToOne 등으로 연관관계를 맺지 않은 이유는 RefreshToken이 인증 영역의 임시성 데이터이기 때문
+    - 토큰 유효성만 빠르게 판단하면 되므로 복잡한 ORM 관계는 지양함
+    - rt_key에 memberId.toString()을 그대로 저장하여 인증 처리에서 키 조회만으로 동작 가능하게 구성함
+
+3. 컬럼 구성 및 타입 선택
+    - rt_key는 Redis 등에서 검색을 빠르게 하기 위해 문자열 형태로 저장
+    - rt_value는 JWT 문자열로 고정된 구조이기 때문에 TEXT로 설정하여 충분한 길이 확보
+    - 복합 키나 인덱스 설정은 생략하고 단순 조회 기반으로 구성하여 성능 부담 없이 처리 가능한 구조로 설계
+
+4. 블랙리스트 및 Redis TTL 연동
+    - 로그아웃 시 accessToken은 Redis에 블랙리스트 등록, refreshToken은 이 테이블에서 삭제하여 재발급 차단
+    - refreshToken이 만료되면 DB에서 삭제하는 별도 정책 또는 Redis TTL로 보완 가능
+
+### 향후 확장성
+- 향후 소셜 로그인 외에도 일반 로그인 사용자에 대해 동일한 인증 처리 방식 재사용 가능
+- 소셜 로그인 플랫폼이 추가되어도, 사용자 인증 처리 자체는 동일한 구조로 통일 가능
+- rt_key를 memberId 외 UUID, email 등으로 유연하게 확장할 수 있도록 설계되어 있음
+- 단일 컬럼 기반 조회이기 때문에 인덱스 필요성은 낮지만, 대규모 트래픽 환경에 대비해 Redis로의 전환이 용이한 구조임
+- RefreshToken의 사용 이력 또는 IP 등의 보안 정보 저장이 필요해지면 별도의 로그 테이블로 확장 가능
+
 ## tree_levels
 
 <img width="729" alt="image" src="https://github.com/user-attachments/assets/6832c0e9-767f-41af-9503-a372c61be595" />

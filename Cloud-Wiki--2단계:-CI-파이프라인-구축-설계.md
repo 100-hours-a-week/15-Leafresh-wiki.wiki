@@ -208,7 +208,7 @@ jobs:
             build/reports/jacoco/test/html/
 ```
 
-#### BE PROD - PR: Integration Test + Build
+#### BE PROD - PR: Integration Test
 ```yaml
   integration-test:
     name: Integration Test (main only PR)
@@ -505,7 +505,7 @@ jobs:
           path: htmlcov/
 ```
 
-#### AI PROD - PR: Integration Test + Build
+#### AI PROD - PR: Integration Test
 ```yaml
   integration-test:
     name: Integration Test (main only PR)

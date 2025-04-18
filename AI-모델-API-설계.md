@@ -77,8 +77,10 @@ n | Note | Method | Endpoint | Role
 
 요청 예시
 <pre>
+application/json
+
 {
-   "imageUrl" : "string(URL)",
+   "imageUrl" : "S3 Image URL",      
    "memberId" : 12345, 
    "challengeId" : 123,
    "date" : "2025-04-14",
@@ -94,6 +96,12 @@ n | Note | Method | Endpoint | Role
    "data" : null
 }
 </pre>
+설명
+- imageUrl : `String`
+- memberId : `Integer`
+- challengeId : `String`
+- date : `Date`
+- challengeName : `String`
 
 <br>
 

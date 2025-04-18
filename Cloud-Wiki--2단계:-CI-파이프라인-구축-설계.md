@@ -599,7 +599,10 @@ jobs:
 ```yaml
   notify:
     name: Discord Notification
-    needs: [common-checks, lint, test-coverage, integration-build]
+  needs: [
+    common-checks, lint, test-coverage, integration-test,
+    build-dev, build-stage, build-prod
+  ]
     runs-on: ubuntu-latest
     if: always()
     steps:

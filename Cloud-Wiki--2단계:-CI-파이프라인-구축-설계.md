@@ -380,3 +380,26 @@ jobs:
                -d '{"username": "GitHub Actions", "content": "[AI CI] 테스트 성공 @ ${{ github.sha }}"}' \
                ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
+</details>
+
+<br>
+
+## ❓ 질문들
+
+### Github Actions 관련 질문들
+
+---
+
+### GCP 관련 질문들
+
+---
+
+### CI jobs에 관한 질문들
+
+---
+
+### 브랜치 전략에 관한 질문들
+
+---
+
+### 

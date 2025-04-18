@@ -49,11 +49,13 @@
 
 | 이름 | 종류 | 사용 이유 |
 | -- | -- | -- |
-|SSH_KEY_DEV | secrets | GCE 서버에 접속하기 위한 개인 키|
-|DEV_GCE_IP | secrets | GCE 인스턴스의 접속 IP 주소|
-|pm2 | 환경변수 | FE 서버(Node.js) 구동을 위한 프로세스 매니저 (npm run start 유지용)|
-|venv | 환경변수 | AI 앱(FastAPI)에서 Python 가상 환경 구성 및 패키지 설치에 사용|
-|PORT=8000 | 환경변수 | AI 앱이 바인딩할 포트 (FastAPI의 기본 실행 포트)|
+|`GCE_SSH_KEY` | secrets | GCE 서버에 접속하기 위한 개인 키|
+|`DISCORD_WEBHOOK_URL` |secrets| Discord Webhook 주소|
+|`GCE_HOST_DEV` | 환경 변수 | DEV 인스턴스 IP 주소|
+|`GCE_HOST_STAGE` | 환경 변수 | STAGE 인스턴스 IP 주소|
+|`GCE_HOST_PROD` | 환경 변수 | PROD 인스턴스 IP 주소|
+|`GCE_USER` | 환경 변수 | SSH 접속 사용자 이름|
+|`pm2` | 환경변수 | FE 서버(Node.js) 구동을 위한 프로세스 매니저 (npm run start 유지용)|
 |`GREN_DIR`, `BLUE_DIR`, `LIVE_LINK` | 환경변수 | GREEN 서버 디렉토리 경로, BLUE 서버 디렉토리 경로, <br>현재 운영 버전의 심볼릭 링크 경로, 현재 운영 버전의 실제 링크 경로 |
 
 <br>

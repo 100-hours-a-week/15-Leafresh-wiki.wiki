@@ -90,7 +90,7 @@
 # 빅뱅 배포 아키텍처 다이어그램
 
 <br>
-<img width="640" alt="스크린샷 2025-04-18 오후 5 21 59" src="https://github.com/user-attachments/assets/ed3be5c0-385b-43e1-9d0e-ce941c866de2" />
+<img width="650" alt="스크린샷 2025-04-18 오후 5 25 58" src="https://github.com/user-attachments/assets/c2bc8d07-7f3f-4c4a-94ba-d6857604df0d" />
 
 
 
@@ -99,13 +99,15 @@
 
 ### 인프라 구성 요약 
 
-- GCE 인스턴스(Frontend, Backend, AI)와 Cloud SQL은 모두 동일한 VPC 내부에 구성되어 있으며, 내부 IP를 통해 서로 통신함
-- Frontend 인스턴스는 public-subnet에 위치하며 외부 IP를 갖고 있어, 일반 사용자들은 Cloud DNS를 통해 도메인 기반으로 접속할 수 있음 
-- Backend와 AI 인스턴스는 private-subnet에 위치하고 외부 IP없이 생성되었으며, IAP (Identity-Aware Proxy)를 통해 보안 접속이 이루어짐
-- Backend와 AI 인스턴스는 각각 개별 인스턴스로 분리되어 있으며, 인증 이미지 등 정적 자원은 Cloud Storage (GCS) 를 통해 공유하고,<br>
-  데이터는 Cloud SQL과 VPC 내부 IP로 직접 연결하여 사용함
-- Cloud NAT 및 Cloud Router가 함께 구성되어 있어, private-subnet 내 인스턴스들(Backend, AI)은 외부 IP 없이도 인터넷으로 아웃바운드 요청(Vertex API 호출 등)이 가능함
-- Cloud Storage(GCS) 와 Cloud DNS는 GCP의 글로벌 리소스로, VPC 외부에서 관리되며 각각 파일 저장 및 도메인 네임 서비스 기능을 수행함
+- Frontend, Backend, AI 서버, MySQL DB는 모두 **단일 VPC 퍼블릭 서브넷**에 위치하며, 각 인스턴스는 **외부 IP**를 보유하고 있음
+- 인스턴스 간 통신은 **내부 IP**를 통해 이뤄지며, 인터넷 접근은 외부 IP를 통해 직접 가능함 
+- Cloud DNS를 통해 사용자는 도메인 기반으로 Frontend에 접근함
+- Backend는 동일 서브넷에 위치한 MySQL과 내부 IP로 연결하여 데이터 처리를 수행함 
+- Cloud Storage (GCS) 는 인증 이미지 등의 정적 자원을 저장하며, Backend와 AI 서버에서 접근하여 활용함
+- AI 서버는 외부에 위치한 Vertex AI API를 직접 호출하여 AI 기능을 수행함
+- Cloud Pub/Sub는 메시지 기반의 비동기 처리에 사용되며, AI 서버와 연동되어 작동함
+- Cloud Storage 및 Cloud DNS는 GCP의 글로벌 리소스로, 각각 파일 저장소 및 도메인 네임 서비스 역할을 수행함
+- 개발자 접근 역시 외부 IP를 통해 직접 가능하며, 방화벽 규칙을 통해 접근 권한을 제어함
 
 <br>
 

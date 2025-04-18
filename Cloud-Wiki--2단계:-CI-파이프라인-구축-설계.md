@@ -67,6 +67,9 @@
 | 이름 | 종류 | 사용 이유 |
 |---------------------|--------------------------------------|-------------------------|
 | `DISCORD_WEBHOOK_URL` | secrets | Discord를 이용한 CI 성공/실패 여부 알람 |
+| `github_ref, github_base_ref` | 환경 변수 | 브랜치 조건 판별용 |
+| `github_repository` | 환경 변수 |  메시지에서 리포지토리 표기용 |
+| `github_workspace` | 환경 변수 | CI 실행 경로 |
 | `github.sha` | 환경 변수 | sha 값, 어떤 커밋에 대해 실행했는 지 확인 |
 | `job.status` | 환경 변수 | job 성공 여부, Discord 전송 시 성공/실패를 가르기 위해 사용 |
 | `MISSED`, `COVERED`, `TOTAL`, `RATE` | 환경 변수 | BE CI에서 coverage를 계산하기 위한 환경 변수 |
@@ -79,82 +82,109 @@
 | 브랜치명 | 사용 이유 | merge 전략 |
 |---------------------|--------------------------------------|-------------------------|
 | `feature` | 각 스택 별 기능 설계 시 사용 | `feature` &rarr; `develop` |
-| `develop` | DEV 환경에 올릴 때 사용 | `develop` &rarr; `main`, 반드시 PR을 거친 후 적용 |
-| `main` | MAIN 환경에 올릴 때 사용 | - |
+| `develop` | DEV 환경에 올릴 때 사용 | `develop` &rarr; `stage` |
+| `bug` | stage 환경에서 발생한 오류 수정 | `bug` &rarr; `stage` |
+| `stage` | PROD 환경에 릴리즈 하기 전 실제와 유사한 네트워크에서 테스트하기 위해 사용 | `stage` &rarr; `main`, 반드시 PR을 거친 후 적용 |
+| `hotfix` | PROD 환경에서 심각한 오류가 발생했을 때 사용 | `hotfix` &rarr; `main`, 반드시 PR을 거친 후 적용 |
+| `main` | PROD 환경에 올릴 때 사용 | - |
 
 <br>
 
 ## 🧱 CI 구성 스크립트
 
 ### ✔️ CI 시 진행되는 작업들
-| 작업 이름 | 설명 | 사용 이유 |
-|---|---|---|
-|`Checkout`|코드를 레포지토리에서 복사|Github Actions Runner 환경에서 실행하기 위해|
-|`Setup`|실행 환경을 구성|각 스택 별 기본 프로그램을 설치하기 위해|
-|`Dependencies`|코드 실행에 필요한 dependencies 설치|복사한 코드를 실행하기 위해|
-|`Lint`|코드 정적 분석|코드 스타일과 포맷을 점검하기 위해|
-|`Test`|어플리케이션 동작 여부 확인|정상적으로 작동하는 지 확인하기 위해|
-|`Coverage`|코드가 테스트를 통과한 정도|구조적으로 코드가 정상적으로 구성되었는지 확인하기 위해|
-|`Build`|코드 빌드|배포 시 지연 시간을 단축하기 위해|
-|`Upload Builds`|빌드 파일을 artiifacts로 업로드|CD 진행 시 빠르게 진행하기 위해|
-|`Report`|테스트 결과를 artifacts로 업로드|CI 진행 시 발생한 문제점 확인을 위해|
+| 작업 이름 | 설명 | 사용 이유 | 환경 별 분류 |
+|---|---|---|---|
+|`Checkout`|코드를 레포지토리에서 복사|Github Actions Runner 환경에서 실행하기 위해|`전체`|
+|`Setup`|실행 환경을 구성|각 스택 별 기본 프로그램을 설치하기 위해|`전체`|
+|`Dependencies`|코드 실행에 필요한 dependencies 설치|복사한 코드를 실행하기 위해|`전체`|
+|`Lint`|코드 정적 분석|코드 스타일과 포맷을 점검하기 위해|`DEV`|
+|`Unit Test`|어플리케이션 동작 여부 확인|정상적으로 작동하는 지 확인하기 위해|`STAGE`|
+|`Coverage`|코드가 테스트를 통과한 정도|구조적으로 코드가 정상적으로 구성되었는지 확인하기 위해|`STAGE`|
+|`Coverage Report`|테스트 결과를 artifacts로 업로드|CI 진행 시 발생한 문제점 확인을 위해|`STAGE`|
+|`Integration Test`|어플리케이션 동작 여부 확인|정상적으로 작동하는 지 확인하기 위해|`PROD`|
+|`Build`|코드 빌드|배포 시 지연 시간을 단축하기 위해|`PROD`|
+|`Upload Builds`|빌드 파일을 artiifacts로 업로드|CD 진행 시 빠르게 진행하기 위해|`PROD`|
 
 ---
 
 ### 📖 스크립트 부분 별 설명
 
-<details>
-  <summary> Backend용 CI YML </summary>
-
-#### BE 트리거 조건
+#### 트리거 조건
 ```yaml
-name: BE CI
+name: (각 스택 이름) CI
 
-on:
-  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
-    branches: [ "dev", "feature/**" ]
-  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
-    branches: [ "dev" ]
+on:                                                            # CI 파일이 작동하는 조건: PR / push
+  push:
+    branches: [ "develop", "stage", "main" ]
+  pull_request:
+    branches: [ "develop", "stage", "main" ]
 ```
 
 
 ---
 
-#### BE CI 진행 전 환경 구성
+<details>
+  <summary> Backend용 CI YML </summary>
+
+#### BE CI 진행 전 환경 구성: checkout, JDK 21 설치, gradlew 권한 설정, 종속성 검사
 ```yaml
 jobs:
-  test:
-    name: Backend CI Pipeline
+  common-checks:
+    name: Common Setup & Dependency Check
+    runs-on: ubuntu-latest
+    outputs:
+      workspace: ${{ steps.set-output.outputs.workspace }}
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'oracle'
+          java-version: 21
+
+      - name: Grant Gradle permission
+        run: chmod +x ./gradlew
+
+      - name: Checking dependencies
+        run: ./gradlew dependencies
+
+      - name: Define workspace
+        id: set-output
+        run: echo "workspace=${GITHUB_WORKSPACE}/backend" >> $GITHUB_OUTPUT
+```
+
+#### BE DEV - PR or Push: Lint
+```yaml
+  lint:
+    name: Lint Check (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: common-checks
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./backend
-
     steps:
-      - name: Checkout                                         # 코드 체크아웃
-        uses: actions/checkout@v3
-
-      - name: Setup (JDK 21)                                   # JDK 21 버전 설치
-        uses: actions/setup-java@v3
-        with:
-          distribution: 'oracle'     
-          java-version: 21
-
-      - name: Grant execute permission to Gradle               # Gradle 권한 부여
-        run: chmod +x ./gradlew
+      - name: Running Checkstyle
+        run: ./gradlew checkstyleMain
 ```
 
----
-
-#### BE 테스트 별 진행
+#### BE STAGE - PR or Push: Unit Test + Coverage
 ```yaml
-      - name: Dependencies: Check                              # 종속성 검사
-        run: ./gradlew dependencies
-
-      - name: Lint: Running Checkstyle                         # 코드 정적 분석  
-        run: ./gradlew checkstyleMain
-
-      - name: Test / Coverage: Running w. threshold            # 테스트/커버리지 측정 & 기준 검증
+  test-coverage:
+    name: Unit Test & Coverage (stage only)
+    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Run tests with coverage and threshold
         run: |
           ./gradlew test jacocoTestReport
 
@@ -169,30 +199,31 @@ jobs:
             exit 1
           fi
 
-      - name: Uploading test reports                            # 테스트 결과를 artifacts에 리포트
+      - name: Upload test reports
         uses: actions/upload-artifact@v3
         with:
           name: be-test-report
           path: |
             build/reports/tests/test/
             build/reports/jacoco/test/html/
+```
 
-      - name: Build                                             # 코드 빌드
-        run: ./gradlew clean build -x test
+#### BE PROD - PR: Integration Test + Build
+```yaml
+  integration-build:
+    name: Integration Test & Build (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Run integration tests
+        run: ./gradlew integrationTest
 
-      - name: Uploading Build Artifact                          # 빌드된 jar 파일을 artifacts에 업로드
-        uses: actions/upload-artifact@v3
-        with:
-          name: be-build
-          path: build/libs/*.jar
-
-      - if: always()                                            # job 수행 결과에 따른 Discord 알림 전송
-          run: |
-            STATUS=${{ job.status }}
-            curl -H "Content-Type: application/json" \
-                 -X POST \
-                 -d '{"username": "GitHub Actions", "content": "[BE CI] 테스트 성공 @ ${{ github.sha }}"}' \
-                 ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Build application
+        run: ./gradlew build
 ```
 </details>
 
@@ -200,23 +231,10 @@ jobs:
 <details>
 <summary> Frontend용 CI YML </summary>
 
-#### FE 트리거 조건
-```yaml
-name: FE CI
-
-on:
-  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
-    branches: [ "dev", "feature/**" ]
-  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
-    branches: [ "dev" ]
-```
-
----
-
-#### FE CI 진행 전 환경 구성
+#### FE CI 진행 전 환경 구성: checkout, Nodejs 22 설치, 종속성 검사
 ```yaml
 jobs:
-  test:
+  common-checks:
     name: Frontend CI Pipeline
     runs-on: ubuntu-latest
     defaults:
@@ -236,14 +254,33 @@ jobs:
         run: npm ci
 ```
 
----
-
-#### FE 테스트 별 진행
+#### FE DEV - PR or Push: Lint
 ```yaml
-      - name: Lint: Running Checkstyle                         # 코드 정적 분석  
+  lint:
+    name: Lint (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Run ESLint
         run: npm run lint
+```
 
-      - name: Test / Coverage: Running Code Purity             # 테스트/커버리지 측정 & 기준 검증
+#### FE STAGE - PR or Push: Unit Test + Coverage + report
+```yaml
+  test-coverage:
+    name: Unit Test & Coverage (stage only)
+    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Run tests with coverage and threshold
         run: |
           npm run test -- --coverage --watchAll=false
 
@@ -261,84 +298,102 @@ jobs:
             exit 1
           fi
 
-      - name: Uploading test reports                            # 테스트 결과를 artifact에 리포트
+      - name: Upload test reports
         uses: actions/upload-artifact@v3
         with:
           name: fe-test-report
           path: coverage/
+```
 
-      - name: Build                                             # 코드 빌드
+#### FE PROD - PR: Integration Test + Build
+```yaml
+  integration-test:
+    name: Integration Test (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Integration Test Placeholder
+        run: echo "Run integration tests here..."
+
+  build:
+    name: Build (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: [common-checks, integration-test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Build Next.js App
         run: npm run build
 
-      - name: Uploading Build Artifact                          # 빌드된 파일을 artifact에 업로드
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v3
         with:
           name: fe-build
           path: .next/
-
-      - if: always()                                            # job 수행 결과에 따른 Discord 알림 전송
-        name: Discord Notification
-        run: |
-          STATUS=${{ job.status }}
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d '{"username": "GitHub Actions", "content": "[FE CI] 테스트 성공 @ ${{ github.sha }}"}' \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
 
 <details>
 <summary> AI용 CI YML </summary>
-   
-#### AI 트리거 조건
-```yaml
-name: AI CI
 
-on:
-  push:                                                        # dev 브랜치, feature 브랜치에 push한 경우
-    branches: [ "dev", "feature/**" ]
-  pull_request:                                                # dev 브랜치에만 PR 진행한 경우
-    branches: [ "dev" ]
-```
-
----
-
-#### AI CI 진행 전 환경 구성
+#### AI CI 진행 전 환경 구성: checkout, Python 3.12 설치, 종속성 검사
 ```yaml
 jobs:
-  test:
-    name: AI CI Pipeline
+  common-checks:
+    name: Common Setup & Dependency Check
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./ai
-
     steps:
-      - name: Checkout                                         # 코드 체크아웃
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-      - name: Setup (python3)                                  # Python 3.12 버전 설치
+      - name: Setup Python 3.12
         uses: actions/setup-python@v4
         with:
           python-version: "3.12"
 
-      - name: Dependencies: Check                              # 종속성 검사
+      - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest pytest-cov
+          pip install pytest pytest-cov flake8
 ```
 
----
-
-#### AI 테스트 별 진행
+#### AI DEV - PR or Push: Lint
 ```yaml
-      - name: Lint: Running Checkstyle                         # 코드 정적 분석  
+  lint:
+    name: Lint (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Run Flake8
         run: |
-          pip install flake8
           flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+```
 
-      - name: Test / Coverage: Running Code Purity             # 테스트/커버리지 측정 & 기준 검증
+#### AI STAGE - PR or Push: Unit Test + Coverage
+```yaml
+  test-coverage:
+    name: Unit Test & Coverage (stage only)
+    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Run pytest with coverage
         run: |
           pytest --cov=./ --cov-report=html
 
@@ -356,28 +411,80 @@ jobs:
             exit 1
           fi
 
-      - name: Uploading test reports                            # 테스트 결과 리포트
+      - name: Upload coverage report
         uses: actions/upload-artifact@v3
         with:
           name: ai-test-report
           path: htmlcov/
+```
 
-      - name: Build                                             # py 파일을 컴파일
+#### AI PROD - PR: Integration Test + Build
+```yaml
+  integration-test:
+    name: Integration Test (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Integration Test Placeholder
+        run: echo "Run integration tests here..."
+
+  build:
+    name: Build (main only PR)
+    if: github.base_ref == 'main' && github.event_name == 'pull_request'
+    needs: [common-checks, integration-test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Compile Python Files
         run: python -m compileall ./app
 
-      - name: Upload AI Build Artifact                          # 컴파일한 파일을 artifacts에 업로드
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v3
         with:
           name: ai-build
           path: ./app/__pycache__/
-
-      - if: always()                                            # job 수행 결과에 따른 Discord 알림 전송
-        name: Discord Notification
-        run: |
-          STATUS=${{ job.status }}
-          curl -H "Content-Type: application/json" \
-               -X POST \
-               -d '{"username": "GitHub Actions", "content": "[AI CI] 테스트 성공 @ ${{ github.sha }}"}' \
-               ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 </details>
+
+---
+
+#### 진행 결과 알림: Discord
+```yaml
+  notify:
+    name: Discord Notification
+    needs: [common-checks, lint, test-coverage, integration-build]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Generate Discord Message
+        id: result
+        run: |
+          RESULT="CI 성공"
+          FAILED_JOBS=()
+
+          for job in common-checks lint test-coverage integration-build; do
+            STATUS="${{ needs[$job].result }}"
+            if [ "$STATUS" != "success" ] && [ "$STATUS" != "skipped" ]; then
+              FAILED_JOBS+=("$job")
+            fi
+          done
+
+          if [ ${#FAILED_JOBS[@]} -gt 0 ]; then
+            RESULT="CI 실패: ${FAILED_JOBS[*]}"
+          fi
+
+          echo "message=$RESULT" >> $GITHUB_OUTPUT
+
+      - name: Send CI result to Discord
+        run: |
+          curl -H "Content-Type: application/json" \
+               -X POST \
+               -d "{\"username\": \"GitHub Actions\", \"content\": \"[BE CI] ${{ steps.result.outputs.message }} - ${{ github.repository }} @ ${{ github.sha }}\"}" \
+               ${{ secrets.DISCORD_WEBHOOK_URL }}
+```

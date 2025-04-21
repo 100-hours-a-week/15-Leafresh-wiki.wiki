@@ -67,7 +67,7 @@ ERD 설계
 
 **선택 이유**
 
-- 날짜는 중요하지 않고 **시각(예: 09:00~18:00 인증 가능)**만 필요하므로 TIME 타입 사용
+- 날짜는 중요하지 않고 시각(예: 09:00~18:00 인증 가능)만 필요하므로 TIME 타입 사용
 - DATETIME은 불필요하게 날짜 정보까지 포함됨 → 데이터 낭비 + 조건문 복잡도 증가
 
 **결론:** 시간 조건 기반 기능 구현에 최적화된 경량 타입 선택
@@ -98,27 +98,23 @@ group_challenges | participant_count | 단체 챌린지 참여 인원 수
 products | purchase_count | 상품 구매 수량
 
 ### 설계 방안 요약
-1. **Redis 캐시 기반 실시간 집계**
+1. Redis 캐시 기반 실시간 집계
+    - 실시간 반영이 필요한 집계 항목(view_count, like_count)은 Redis의 INCR, DECR, HINCRBY를 활용한 Atomic 연산으로 처리합니다.
+    - 예: view_count는 게시글 상세 조회 시 Redis의 카운터를 1 증가시키고, 일정 주기마다 DB에 반영합니다.
 
-- 실시간 반영이 필요한 집계 항목(`view_count`, `like_count`)은 Redis의 `INCR`, `DECR`, `HINCRBY`를 활용한 **Atomic 연산**으로 처리합니다.
-- 예: `view_count`는 게시글 상세 조회 시 Redis의 카운터를 1 증가시키고, 일정 주기마다 DB에 반영합니다.
+2. 비동기 반영 및 일괄 동기화
+    - Redis → DB 반영은 다음 방식 중 택 1 또는 병행 적용:
+        - 일정 주기(Batch Job)를 통한 비동기 일괄 업데이트
+        - Spring의 @Async + Kafka 등 이벤트 기반 반영
 
-2. **비동기 반영 및 일괄 동기화**
+3. DB 정합성 유지를 위한 보완 장치
+    - 최초 조회 또는 미등록 key 접근 시 DB 값을 Redis에 로딩하여 초기화
+    - 캐시 무효화 또는 TTL 적용 시에도 DB 재반영을 고려한 정책 마련
 
-- Redis → DB 반영은 다음 방식 중 택 1 또는 병행 적용:
-    - 일정 주기(Batch Job)를 통한 비동기 일괄 업데이트
-    - Spring의 `@Async` + Kafka 등 이벤트 기반 반영
-
-3. **DB 정합성 유지를 위한 보완 장치**
-
-- 최초 조회 또는 미등록 key 접근 시 DB 값을 Redis에 로딩하여 초기화
-- 캐시 무효화 또는 TTL 적용 시에도 DB 재반영을 고려한 정책 마련
-
-4. **장점**
-
-- 트래픽에 따른 **DB 부하 감소**
-- **높은 응답 속도**로 실시간 UI 반영 가능
-- **Atomic 연산**으로 Race Condition 방지
+4. 장점
+    - 트래픽에 따른 DB 부하 감소
+    - 높은 응답 속도로 실시간 UI 반영 가능
+    - Atomic 연산으로 Race Condition 방지
 
 ### 향후 고려사항
 - 집계 기준이 변경될 수 있는 경우(예: Soft Delete 반영 유무) Redis key 전략에 명확한 정책 수립 필요

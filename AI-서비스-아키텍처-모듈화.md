@@ -1,6 +1,6 @@
 ## 내용
 
-<img width="800" alt="Image" src="https://github.com/user-attachments/assets/69125734-f70a-40cb-aade-522f396dd257" />
+<img width="800" alt="Image" src="https://github.com/user-attachments/assets/bfec8926-0beb-4fb0-8439-c59532f7c0fa" />
 
 <br>
 
@@ -18,6 +18,10 @@
 | **Output Guardrails** | 출력 포맷 및 유해성 검증                | 응답 JSON 포맷 확인, 필터링 및 Fallback 처리 |
 | **Context Construction** | Query Rewriting + RAG Retrieval    | freetext 입력을 구조화하고 관련 문서 검색 후 포함 |
 
+### 1.1 Output Guardrails 분류
+
+ - ChatBot_Output Guardrails : ChatBot 응답 검열 및 포맷 보정
+ - FeedBack_Output Guardrails : FeedBack 응답 검열 및 포맷 보정
 <br>
 
 ### 2. 모듈 간 인터페이스 설계 (API 명세 및 데이터 포맷)

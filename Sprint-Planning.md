@@ -176,7 +176,7 @@
 | 1 | 2 | **GCP** 계정 생성 및 스택별 AWS IAM 권한 구성 | 1 | @pieceofizzy, (@jchanho99) | 클라우드 작업 및 협업 |
 | 2 | 1 | **인프라** 아키텍처 v1 설계 (GCP / 빅뱅배포) | 2 | @jchanho99, (@pieceofizzy) | GCP 기반 서비스 배포를 위한 초기 구조 정의 |
 | 2 | 2 | **인프라** 아키텍처 v1 + a 설계 (GCP / CI/CD 적용)  | 2 | @jchanho99, (@pieceofizzy) | 배포 중 CI/CD 적용 가능한지 확인 |
-| 2 | 3 | **인프라** 아키텍처 v2 설계 (GCP / Docker 적용) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환 |
+| 2 | 3 | **인프라** 아키텍처 v2 설계 (GCP / Docker 적용) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환, 배포 환경 다중화 |
 | 2 | 4 | **인프라** 아키텍처 v3 설계 (AWS / k8s, 모니터링 도구 적용) | 3 | @jchanho99, (@pieceofizzy) | 컨테이너 관리용 오케스트레이션 도구 적용, <br> Terraform을 이용한 마이그레이션 |
 | 3 | 1 | **GCP** 아키텍처 v1 콘솔 테스트 | 2 | @pieceofizzy, (@jchanho99) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
 | 3 | 2 | **GCP** 아키텍처 v1 작동 테스트 | 3 | @jchanho99, (@pieceofizzy) | 더미 FE, BE를 이용한 통신 확인 |

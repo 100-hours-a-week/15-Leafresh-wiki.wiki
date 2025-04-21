@@ -22,6 +22,10 @@
 
  - ChatBot_Output Guardrails : ChatBot 응답 검열 및 포맷 보정
  - FeedBack_Output Guardrails : FeedBack 응답 검열 및 포맷 보정
+ - ChatBot 및 FeedBack 모델에서만 Output Guardrails를 적용한 이유:
+    1. ChatBot과 Feedback 모델은 사용자의 입력에 대해 LLM의 자연어 응답을 그대로 사용자 UI에 출력하는 구조이기 때문
+    2. 응답의 품질 및 안정성을 확보하기 위해 Guardrails가 반드시 필요
+    3. 그 외 LLM 응답이 JSON으로 파싱되지 않거나, 필수 필드가 누락된 경우, 예외처리로 오류 감지 및 기본 응답으로 대체 필요
 <br>
 
 ### 2. 모듈 간 인터페이스 설계 (API 명세 및 데이터 포맷)

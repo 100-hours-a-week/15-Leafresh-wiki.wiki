@@ -85,6 +85,53 @@ ERD 설계
 **결론:** 글로벌 서비스 및 시간대 정렬 일관성을 위한 TIMESTAMP 전면 사용
 
 ---
+# Count 컬럼 및 Redis 기반 동시성 제어 계획
+view_count, like_count, comment_count 등 집계성 수치(count)를 갖는 컬럼이 다수 존재함. 이러한 컬럼은 서비스 초기에는 RDB에서 직접 집계 또는 update 쿼리로 처리하지만, **트래픽 증가 및 동시성 이슈**에 대비하여 다음과 같은 방식으로 확장성과 실시간성을 확보할 계획
+
+
+테이블명 | 컬럼명 | 설명
+-- | -- | --
+posts | view_count | 게시글 조회수
+posts | like_count | 게시글 좋아요 수
+posts | comment_count | 게시글 댓글 수
+group_challenges | participant_count | 단체 챌린지 참여 인원 수
+products | purchase_count | 상품 구매 수량
+
+### 설계 방안 요약
+1. **Redis 캐시 기반 실시간 집계**
+
+- 실시간 반영이 필요한 집계 항목(`view_count`, `like_count`)은 Redis의 `INCR`, `DECR`, `HINCRBY`를 활용한 **Atomic 연산**으로 처리합니다.
+- 예: `view_count`는 게시글 상세 조회 시 Redis의 카운터를 1 증가시키고, 일정 주기마다 DB에 반영합니다.
+
+2. **비동기 반영 및 일괄 동기화**
+
+- Redis → DB 반영은 다음 방식 중 택 1 또는 병행 적용:
+    - 일정 주기(Batch Job)를 통한 비동기 일괄 업데이트
+    - Spring의 `@Async` + Kafka 등 이벤트 기반 반영
+
+3. **DB 정합성 유지를 위한 보완 장치**
+
+- 최초 조회 또는 미등록 key 접근 시 DB 값을 Redis에 로딩하여 초기화
+- 캐시 무효화 또는 TTL 적용 시에도 DB 재반영을 고려한 정책 마련
+
+4. **장점**
+
+- 트래픽에 따른 **DB 부하 감소**
+- **높은 응답 속도**로 실시간 UI 반영 가능
+- **Atomic 연산**으로 Race Condition 방지
+
+### 향후 고려사항
+- 집계 기준이 변경될 수 있는 경우(예: Soft Delete 반영 유무) Redis key 전략에 명확한 정책 수립 필요
+- 카운트 값 정확성을 보장하기 위해, 주기적인 Redis-DB 싱크 작업 필수
+- 멀티 인스턴스 환경에서 Redis는 클러스터 모드 혹은 AWS ElastiCache로 운영 예정
+
+```markdown
+-- 예시) posts.like_count --
+- Redis key: post:{postId}:like_count
+- Atomic 연산: INCR/DECR
+- DB 반영: Async + Scheduled Batch 방식
+```
+---
 
 # 회원 도메인
 

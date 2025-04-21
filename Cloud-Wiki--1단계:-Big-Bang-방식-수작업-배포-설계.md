@@ -47,19 +47,18 @@
 ### 1. Cloud Provider: **GCP**
 
 - **비용 효율성**: GCP는 $300의 무료 크레딧을 제공해 초기 인프라를 부담 없이 구성할 수 있음.  
-- **보안 제어 (IAP)**: 외부 IP 없이도 IAP를 통해 SSH 및 HTTP 접근을 제어할 수 있어 내부망 배포에 유리함.  
 - **개발 편의성 (Cloud Shell)**: Cloud Shell을 통해 별도 환경 설정 없이 바로 배포 작업이 가능함.
 <br>
 
-### 2. 인스턴스 타입: **Ubuntu 22.04, e2-small**
+### 2. 인스턴스 타입: **Ubuntu 22.04, n1-standard (4vCPU)**
 
 #### Ubuntu 22.04 LTS
 - **호환성**: 주요 개발 도구(Python, Java, Terraform, Git 등)와 완벽하게 호환되어 별도 설정 없이 바로 사용 가능함.
 
-#### e2-small (vCPU 2, RAM 2GB)
-- **비용 절감**: 저렴한 비용으로 크레딧 소진을 최소화할 수 있음.  
-- **충분한 성능**: 초기 개발·테스트에 필요한 리소스를 제공함.  
-- **유연한 확장성**: 트래픽 증가 시 상위 머신 타입으로 손쉽게 확장 가능함.
+#### n1-standard (vCPU4, 15GB)
+- **성능 안정성**: e2 계열보다 높은 컴퓨팅 성능과 일관된 자원 제공으로 서비스 안정성 확보에 유리  
+- **멀티 서비스 대응**: 프론트엔드, 백엔드, AI, MySQL을 하나의 인스턴스에서 구동 가능할 정도의 리소스 여유 제공
+- **확장 가능성**: 트래픽 및 연산 부하 증가 시, 수평 확장 또는 상위 머신 타입으로 손쉽게 확장 가능함.
 
 <br>
 
@@ -70,21 +69,31 @@
 - **확장성과 비용 효율**: 용량에 따라 자동 확장되며, 사용한 만큼만 과금되어 초기 비용 부담이 적음.  
 - **연동 용이성**: AI, 백엔드 등 다른 GCP 서비스에서 직접 접근 가능함.
 
-#### Cloud SQL
-- **관계형 데이터 관리**: 사용자, 인증, 챌린지 정보 등 정형 데이터를 안정적으로 저장하고 관리할 수 있음.  
-- **운영 편의성**: 백업, 보안, 스케일링 기능을 기본 제공해 운영 부담이 적음.  
-- **연동 최적화**: GCE 인스턴스와 같은 VPC 내에서 빠르고 안전하게 통신 가능함.
-
-#### Cloud NAT
-- **보안 강화**: 외부 IP 없이도 GCE 인스턴스에서 안전하게 인터넷 접근이 가능함.  
-- **네트워크 구성 필수 요소**: apt, pip 등 외부 패키지 설치 시 필요한 통신 경로를 제공함.
+#### Cloud Pub/Sub
+- **비동기 메시징 처리**: AI 서버와 백엔드 간 메시지를 큐에 넣어 비동기적으로 처리할 수 있음.  
+- **시스템 유연성 확보**: 메시지 처리 지연이나 실패 시에도 전체 서비스에 영향 없이 비동기 재처리 가능.  
+- **확장성**: 다수의 publisher/subscriber 구조를 구성할 수 있어, 서비스 확장에 유리함.
 
 #### Firewall
 - **접근 제어**: 인바운드/아웃바운드 트래픽을 포트 및 IP 기준으로 제한해 보안을 강화할 수 있음.  
 - **서비스 안정성 확보**: 필요한 포트만 허용해 불필요한 트래픽을 차단하고 운영 환경을 보호함.
 
+#### Cloud DNS
+- **도메인 기반 접근**: 서비스에 고정된 도메인을 부여하여 사용자 접근성과 신뢰도를 높일 수 있음.  
+- **트래픽 처리 최적화**: 쿼리당 과금 기반으로 비용 효율적인 운영 가능.
+
 <br>
 
+### GCP 인프라 비용 산정 (월 기준)
+
+| 항목             | 리소스 유형        | 세부 내용                          | 예상 비용 (USD) |
+|------------------|---------------------|-------------------------------------|-----------------|
+| GCE           | VM 인스턴스         | n1-standard (4vCPU)<br>AI / Backend / Frontend / MySQL 통합 인스턴스 운영                 | **$98.09**      |
+| Cloud Storage       | 디스크 저장소 + 통신 | GCE 연결 디스크 + MySQL 데이터 저장 + 소량의 아웃바운드 트래픽 포함          | **$2.16**       |
+| Cloud Pub/Sub       | 메시지 큐           | AI/백엔드 간 비동기 통신용 메시지 큐<br>40GB 사용 기준 (100GB 중)                 | **$40.00**      |
+| Firewall      | 외부 트래픽         | 외부 사용자의 트래픽 허용에 따른 비용<br>(월 10MB * 4,500명 가정)                   | **$5.40**       |
+| Cloud DNS     | 도메인 + 쿼리 처리   | 도메인 1개 유지 비용 + 월간 300만 쿼리 요청 처리 비용            | **$1.40**       |
+| **총합**         |                     |                                     | **$147.05**     |
 
 
 # 빅뱅 배포 아키텍처 다이어그램
@@ -99,19 +108,20 @@
 
 ### 인프라 구성 요약 
 
-- Frontend, Backend, AI 서버, MySQL DB는 모두 **단일 VPC 퍼블릭 서브넷**에 위치하며, 각 인스턴스는 **외부 IP**를 보유하고 있음
-- 인스턴스 간 통신은 **내부 IP**를 통해 이뤄지며, 인터넷 접근은 외부 IP를 통해 직접 가능함 
-- Cloud DNS를 통해 사용자는 도메인 기반으로 Frontend에 접근함
-- Backend는 동일 서브넷에 위치한 MySQL과 내부 IP로 연결하여 데이터 처리를 수행함 
-- Cloud Storage (GCS) 는 인증 이미지 등의 정적 자원을 저장하며, Backend와 AI 서버에서 접근하여 활용함
-- AI 서버는 외부에 위치한 Vertex AI API를 직접 호출하여 AI 기능을 수행함
-- Cloud Pub/Sub는 메시지 기반의 비동기 처리에 사용되며, AI 서버와 연동되어 작동함
-- Cloud Storage 및 Cloud DNS는 GCP의 글로벌 리소스로, 각각 파일 저장소 및 도메인 네임 서비스 역할을 수행함
-- 개발자 접근 역시 외부 IP를 통해 직접 가능하며, 방화벽 규칙을 통해 접근 권한을 제어함
+- **Frontend(Next.js), Backend(Java 21, Spring Boot), AI 모델, MySQL DB**는 모두 **하나의 GCE 인스턴스**에 통합되어 구동됨.
+- 해당 인스턴스는 **단일 VPC 내 퍼블릭 서브넷**에 위치하며, **외부 IP**를 보유하여 인터넷과 직접 통신 가능함.
+- **내부 구성요소 간 통신**은 동일 인스턴스 내에서 이루어지며, 별도의 네트워크 설정 없이 효율적으로 동작함.
+- **Cloud DNS**를 통해 사용자는 도메인 기반으로 서비스(Frontend)에 접근 가능함.
+- **Cloud Storage(GCS)**는 인증 이미지 등 정적 리소스를 저장하며, 인스턴스 내 애플리케이션에서 직접 접근하여 활용함.
+- **AI 분석 요청**은 GCS에서 이미지를 불러온 후, 외부의 **Vertex AI API**를 호출하여 처리함.
+- **Cloud Pub/Sub**는 AI 분석 요청과 결과 전달을 위한 **비동기 메시징 처리**에 사용됨.
+- **Cloud DNS**와 **Cloud Storage**는 GCP의 **글로벌 리소스**로, 각각 도메인 네임 서비스와 파일 저장 기능을 수행함.
+- **개발자 접근**은 외부 IP를 통해 직접 가능하며, **방화벽 규칙**을 통해 SSH 및 HTTP 접근 권한을 제어함.
+
 
 <br>
 
----
+# 수동 인프라 구축 및 환경 설정 가이드 (MVP 1차)
 
 ## 1단계. VPC 및 서브넷 구성
 
@@ -120,9 +130,11 @@
 1. VPC 이름: `leafresh-vpc`
 2. 서브넷 구성 방식: **사용자 지정**
 3. 서브넷 추가:
-   - 이름: `leafresh-public-subnet`  (IP 범위: `10.0.1.0/24`)
-   - 이름: `leafresh-private-subnet`  (IP 범위: `10.0.2.0/24`)
-   - 리전은 반드시 `asia-northeast3`로 설정 
+   - 이름: `leafresh-public-subnet`  
+   - IP 범위: `10.0.1.0/24`
+   - 리전: `asia-northeast3` (Seoul 리전)
+
+> 모든 리소스(Frontend, Backend, AI, MySQL DB)는 하나의 퍼블릭 서브넷에 배치됨. 별도 private 서브넷은 생성하지 않음.
 
 ---
 
@@ -131,91 +143,54 @@
 **위치**: VPC 네트워크 > 방화벽 규칙
 
   1. **포트 22 (SSH)**  
-     - IAP용 인바운드 규칙 생성  
-     - 허용 IP 범위: `35.235.240.0/20`  
-     - 대상 태그: `allow-iap-ssh`  
-     - 설명: IAP를 통해 접속할 인스턴스용 SSH 규칙  
+     - 개발자 원격 접속 허용
+     - 허용 IP 범위: (보안을 위해 지정된 IP로 제한)   
+     - 대상 태그: `allow-ssh`  
+     - 설명: GCE 인스턴스에 SSH 접속 허용 
 
-  2. **포트 8080 / 443 (HTTP / HTTPS)**  
-     - 프론트엔드 인스턴스용 외부 트래픽 허용  
+  2. **포트 80 / 443 / 8080 (HTTP / HTTPS)**  
+     - 사용자 요청 처리용 웹 트래픽 오픈
      - 허용 IP 범위: `0.0.0.0/0`  
-     - 대상 태그: `allow-http-https`  
-     - 설명: 외부 유저 접근 허용 (HTTP, HTTPS)
-
-  3. **내부 통신 허용 (All traffic)**  
-     - 내부 인스턴스 간 통신 허용 
-     - 허용 IP 범위: `10.0.0.0/16`  
-     - 대상 태그: 모든 인스턴스 `allow-internal`  
-     - 설명: 백엔드, AI, DB 간 통신 등 VPC 내부 흐름 보장
+     - 대상 태그: `allow-http`  
+     - 설명: 외부 유저 접근 허용
 
 ---
 
-## 3단계. Cloud Router & NAT 구성
-
-**Cloud Router 생성**: VPC 네트워크 > Cloud Router > 만들기
-
-- 이름: `leafresh-router`
-- VPC: `leafresh-vpc`
-- 리전: `asia-northeast3`
-
-**Cloud NAT 생성**: VPC 네트워크 > NAT > 만들기
-
-- 이름: `leafresh-nat`
-- 연결: `leafresh-router`
-- 서브넷: `leafresh-private-subnet`
-- 사용: *외부 API (Vertex 등) 호출을 위한 출구 설정*
-
----
-
-## 4단계. IAM & IAP 설정
-
-**IAP 권한 부여**: IAM & Admin > IAM
-
-- 역할 부여:
-  - `IAP-secured Tunnel User`
-  - `Compute Viewer`
-
-**IAP 설정 켜기**: IAP > 리소스 > GCE 인스턴스
-
----
-
-## 5단계. GCE 인스턴스 생성
+## 3단계. GCE 인스턴스 생성
 
 **위치**: Compute Engine > VM 인스턴스
 
-공통 권장 사양:
-- OS: Ubuntu 22.04 LTS
-- 머신타입: `e2-medium` 
-- 부팅 디스크: 10GB SSD 
 
-1. **인스턴스 이름: `leafresh-frontend`**  
-   - 서브넷: `leafresh-public-subnet`  
-   - 외부 IP: **있음**  
-   - 설명: 사용자에게 웹페이지를 제공하는 **Next.js 기반 프론트엔드 서버**
+- 인스턴스 이름: `leafresh-core`
+- 서브넷: `leafresh-public-subnet`
+- 외부 IP: **있음**
+- OS: **Ubuntu 22.04 LTS**
+- 머신 타입: **n1-standard (vCPU4, 15GB RAM)**
+- 부팅 디스크: 30GB SSD 이상 권장
 
-2. **인스턴스 이름: `leafresh-backend`**  
-   - 서브넷: `leafresh-private-subnet` 
-   - 외부 IP: **없음**  
-   - 설명: 비즈니스 로직과 데이터 처리를 담당하는 **Spring Boot 백엔드 서버**
-
-3. **인스턴스 이름: `leafresh-AI`**  
-   - 서브넷: `leafresh-private-subnet``  
-   - 외부 IP: **없음**  
-   - 설명: 이미지 분석 등의 AI 기능을 수행하는 **FastAPI 기반 AI 서버**
+**설명**:  
+하나의 GCE 인스턴스에서 다음 기능을 통합 운영:
+- **Frontend**: Next.js 기반 웹 페이지 제공  
+- **Backend**: Java 21 / Spring Boot 기반 비즈니스 로직 처리  
+- **AI**: FastAPI 기반 이미지 분석 처리 (Vertex AI 호출 포함)  
+- **MySQL DB**: 사용자, 챌린지, 인증 관련 데이터 저장
 
 <br>
 
-### **GCE 인스턴스 환경 세팅 가이드**
+해당 인스턴스에 `gcloud compute ssh`로 접속한 후, 아래 명령어를 순서대로 실행하여  
+**Frontend (Next.js), Backend (Java 21), AI (FastAPI), MySQL** 환경을 한 번에 구성.
 
-각 인스턴스에 `gcloud compute ssh`로 접속한 후, 아래 명령어를 따라 개발 환경 구성 (IAP 권한이 이미 부여되어 있으므로 `--tunnel-through-iap` 생략 가능)
+---
 
-<br>
-
-### leafresh-frontend (Next.js 15 + Node.js 22)
+### 1. 공통 패키지 업데이트
 
 ```bash
-# 패키지 업데이트
 sudo apt update && sudo apt upgrade -y
+```
+
+### 2. 프론트엔드 환경 세팅  
+
+```bash
 
 # Node.js 22 설치 (NodeSource 공식 설치 스크립트)
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
@@ -226,11 +201,8 @@ node -v
 npm -v
 ```
 
-### leafresh-backend (Java 21)
+### 3. 백엔드 환경 세팅
 ```bash
-
-# 패키지 업데이트
-sudo apt update && sudo apt upgrade -y
 
 # Java 21 (OpenJDK) 설치
 sudo apt install -y openjdk-21-jdk
@@ -245,10 +217,9 @@ java -version
 javac -version
 ```
 
-### leafresh-AI (FAST API + Python 3.12)
+### 4. AI 환경 세팅 
+
 ```bash
-# 패키지 업데이트
-sudo apt -y pdate && sudo apt upgrade -y
 
 # Python 3.12 설치를 위한 의존성 설치
 sudo apt install -y software-properties-common build-essential libssl-dev zlib1g-dev \
@@ -279,18 +250,27 @@ pip --version
 ```
 ---
 
-## 6단계. Cloud SQL 구성 (MySQL)
+### 5. DB 환경 구성 
 
-**위치**: `SQL > 인스턴스 만들기`
+```bash
+# MySQL 서버 설치
+sudo apt install -y mysql-server
 
-1. 엔진: MySQL 8
-2. 이름: `leafresh-db`
-3. 네트워크: `leafresh-vpc`에 private IP 설정
-4. 사용: DB 사용자/비밀번호 생성, 백엔드에서 접속 가능하도록 IAM 설정 or DB 계정 연결*
+# 서비스 시작 및 부팅 시 자동 시작 설정
+sudo systemctl start mysql
+sudo systemctl enable mysql
 
+# 보안 설정 스크립트 실행 (비밀번호 설정 등)
+sudo mysql_secure_installation
+
+# MySQL 접속
+sudo mysql -u root -p
+
+```
 ---
 
-## 7단계. Cloud Storage 설정
+
+## 4단계. Cloud Storage 설정
 
 **위치**: `Storage > 버킷 만들기`
 
@@ -302,7 +282,32 @@ pip --version
 
 ---
 
-## 8단계. Cloud DNS 구성
+## 5단계. Cloud Pub/Sub 구성
+
+**위치**: `Pub/Sub > 주제(Topic)`
+
+1. **주제 생성**
+   - 이름: `ai-task-topic`  
+   - 설명: AI 분석 요청을 백엔드에서 전송하는 용도
+
+2. **구독 생성**
+   - 이름: `ai-task-subscription`  
+   - 연결 주제: `ai-task-topic`
+   - 전송 방식: **Pull**  
+   - 설명: AI 서버가 구독(Pull)하여 메시지를 수신하고 분석 처리 수행
+
+3. **권한 설정**
+   - Pub/Sub에 접근할 서비스 계정 또는 GCE 인스턴스에 Pub/Sub 권한(`Pub/Sub Subscriber`, `Publisher`) 부여
+   - 위치: `IAM & Admin > 역할 부여`
+
+> 구성 예시:  
+> - Backend → `ai-task-topic`에 메시지 발행  
+> - AI 서버 → `ai-task-subscription`을 통해 메시지 Pull 후 분석 수행  
+> - 분석 결과는 HTTP 응답 또는 DB 저장 방식으로 처리
+
+---
+
+## 6단계. Cloud DNS 구성
 
 **위치**: `Network Services > Cloud DNS`
 
@@ -311,28 +316,352 @@ pip --version
    - 타입: `A`
    - IP: 프론트 GCE 외부 IP
    - 이름: `www.leafresh.io` 또는 보유 도메인
+---
+
+<br>
+
+# 수동 인프라 구축 및 환경 설정 가이드 (MVP 1차)
+
+인프라 구성과 환경 설정이 완료되면, GCE 인스턴스(`leafresh-core`)에 접속하여  
+프론트엔드, 백엔드, AI 서버를 GitHub에서 가져와 실행하는 수동 배포 작업을 수행합니다.
+
+<br>
+
+### 1. SSH 접속
+
+```bash
+# GCE 인스턴스에 SSH 접속
+gcloud compute ssh leafresh-core --zone=asia-northeast3-a
+```
+
+<br>
+
+### 2. MySQL 백업 
+
+```bash
+# 타임스탬프 생성 (YYYYMMDD_HHMMSS 형식)
+timestamp=$(date +"%Y%m%d_%H%M%S")
+
+# 로그 폴더 생성 (없으면 자동 생성)
+mkdir -p ~/leafresh/logs
+cd ~/leafresh/logs
+
+# 현재 전체 MySQL 데이터베이스 백업 (루트 비밀번호 입력 필요)
+sudo mysqldump -u root -p --all-databases > mysql_backup_$timestamp.sql
+```
+<br>
+
+### 3. 프론트엔드 배포
+
+```bash
+# 프론트엔드 디렉토리로 이동
+cd ~/leafresh/frontend
+
+# 최신 코드 pull
+git pull origin main
+
+# 패키지 설치
+npm install
+
+# 앱 빌드
+npm run build
+
+# 이전 실행 중이던 프로세스 종료
+pkill -f "npm start" || true
+
+# 앱 실행 (포트 3000), 로그 저장
+nohup npm start > ~/leafresh/logs/frontend_$timestamp.log 2>&1 &
+```
+
+<br>
+
+### 4. 백엔드 배포
+
+```bash
+# 백엔드 디렉토리 이동
+cd ~/leafresh/backend
+
+# 최신 코드 pull
+git pull origin main
+
+# 프로젝트 빌드 (jar 생성)
+./gradlew build
+
+# 이전 실행 중이던 백엔드 프로세스 종료
+pkill -f "java -jar" || true
+
+# 백엔드 실행 (포트 8080), 로그 저장
+nohup java -jar build/libs/*.jar > ~/leafresh/logs/backend_$timestamp.log 2>&1 &
+```
+<br>
+
+### 5. AI 서버 배포 
+
+```bash
+# AI 디렉토리 이동
+cd ~/leafresh/ai
+
+# 최신 코드 pull
+git pull origin main
+
+# pyenv 가상환경 진입 (Python 3.12)
+source ~/.pyenv/versions/3.12.0/bin/activate
+
+# 기존 FastAPI 실행 프로세스 종료
+pkill -f "uvicorn" || true
+
+# AI 서버 실행 (포트 8000), 로그 저장
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ~/leafresh/logs/ai_$timestamp.log 2>&1 &
+```
+<br>
+
+
+### 6. 실행 상태 및 로그 확인
+
+```bash
+# 현재 열려 있는 포트 확인 (3000 / 8080 / 8000 확인용)
+sudo lsof -i -P -n | grep LISTEN
+
+# 실행 중인 프로세스 확인 (node, java, uvicorn 등)
+ps aux | grep -E "node|java|uvicorn"
+
+# 각 서비스 로그 마지막 10줄 확인
+tail -n 10 ~/leafresh/logs/frontend_$timestamp.log
+tail -n 10 ~/leafresh/logs/backend_$timestamp.log
+tail -n 10 ~/leafresh/logs/ai_$timestamp.log
+```
+
+<br>
+
+### 7. 최종 확인 체크리스트
+
+| 서비스      | 주소                                      | 확인 여부 |
+|-------------|-------------------------------------------|-----------|
+| 프론트엔드  | http://<외부 IP>:3000                     | ☐         |
+| 백엔드 API  | http://<외부 IP>:8080/api                 | ☐         |
+| AI 서버 Docs| http://<외부 IP>:8000/docs                | ☐         |
+| MySQL DB    | `sudo mysql -u root -p` → 정상 접속 여부  | ☐         |
+
+<br>
+
+
+# 서비스 연동 점검 체크리스트
+
+> 수동 배포가 완료된 이후, 모든 구성 요소(Frontend, Backend, AI, DB, Cloud Pub/Sub, GCS, Vertex AI 등)가  
+> 실제로 유기적으로 연결되어 작동하는지를 **기능 흐름 중심**으로 점검합니다.
+
+---
+
+### 1. 프론트 → 백엔드 요청 연동
+
+| 항목                        | 확인 방법                                                  | 상태 |
+|-----------------------------|-------------------------------------------------------------|------|
+| 프론트 페이지 접속 가능     | http://<외부 IP>:3000 접속                                 | ☐    |
+| 인증 요청 전송 가능         | 인증 버튼 클릭 등으로 API 호출 → 응답 확인                | ☐    |
+| 백엔드 로그에 요청 수신 기록| `tail -f ~/leafresh/logs/backend_<timestamp>.log` 확인     | ☐    |
+
+---
+
+### 2. 백엔드 → Pub/Sub 메시지 발행
+
+| 항목                          | 확인 방법                                                 | 상태 |
+|-------------------------------|------------------------------------------------------------|------|
+| 인증 요청 시 메시지 생성됨     | 콘솔 또는 backend 로그에 `Published to ai-task-topic` 확인 | ☐    |
+| Pub/Sub 주제 메시지 수 증가   | GCP 콘솔 → Pub/Sub → ai-task-topic 메시지 수 증가 확인     | ☐    |
+
+---
+
+### 3. AI 서버 → Pub/Sub 구독 + 이미지 처리
+
+| 항목                           | 확인 방법                                                   | 상태 |
+|--------------------------------|--------------------------------------------------------------|------|
+| 메시지 수신 확인               | `tail -f ~/leafresh/logs/ai_<timestamp>.log` 로 로그 확인    | ☐    |
+| 메시지에 GCS 이미지 경로 포함 | `"gs://leafresh-images/..."` 경로 로그에 출력됨              | ☐    |
+| 이미지 정상 다운로드 및 처리  | Vertex 호출 시작/성공 로그 확인                              | ☐    |
+
+---
+
+### 4. AI 서버 → Vertex AI API 호출
+
+| 항목                         | 확인 방법                                                    | 상태 |
+|------------------------------|---------------------------------------------------------------|------|
+| Vertex API 호출 로그 확인     | AI 로그에 응답/분석 결과 또는 실패 로그 출력됨                | ☐    |
+| 응답 결과 백엔드로 전달됨     | 백엔드에 결과 저장 또는 응답 완료 로그 확인                   | ☐    |
+| 오류 없이 전체 흐름 완료됨    | 프론트 UI에 최종 인증 결과 표시 또는 정상 응답 수신됨         | ☐    |
+
+---
+
+### 5. MySQL DB 연동 확인
+
+| 항목                         | 확인 방법                                                         | 상태 |
+|------------------------------|--------------------------------------------------------------------|------|
+| 백엔드에서 DB 연결 성공       | Spring 로그에 DB 연결 성공 또는 정상 동작 로그 출력됨             | ☐    |
+| 인증 결과 DB에 저장됨        | `sudo mysql -u root -p` → 인증 테이블에서 INSERT 결과 확인       | ☐    |
+| 데이터 정합성 확인            | 예상 결과가 저장되었는지 직접 조회 (`SELECT * FROM 인증테이블`)  | ☐    |
+
+---
+
+### 종합 판단 기준
+
+- [ ] 프론트 요청 → 백엔드 도달
+- [ ] 백엔드 → Pub/Sub 메시지 발행됨
+- [ ] AI 서버 → 메시지 구독 + Vertex 호출 + 응답 완료
+- [ ] DB → 인증 결과 정상 저장
+
+> 위 모든 항목이 체크되면 서비스 전반의 연동은 **정상**
+> 일부 항목이 실패할 경우, 수동 롤백 전략 참고
+
+<br>
+
+# 수동 롤백 전략 
+
+> 배포 이후 서비스 장애, 기능 오류, 예상치 못한 동작 등이 발생했을 때 **코드와 데이터 상태를 이전으로 되돌리는 절차**
+
+### 1. 프론트엔드 롤백 
+
+```bash
+ # 프론트엔드 프로젝트 디렉토리로 이동
+cd ~/leafresh/frontend
+
+# 이전 커밋 확인
+git log
+
+# 안정된 커밋으로 롤백
+git checkout <안정 커밋 해시>
+
+# 종속 패키지 설치
+npm install
+# 앱 빌드
+npm run build
+# 기존 실행 중인 프로세스 종료 (있으면 종료)
+pkill -f "npm start"
+# 앱 재실행 (로그 저장)
+nohup npm start > ~/leafresh/logs/frontend_rollback.log 2>&1 &
+
+```
+<br>
+
+### 2. 백엔드 롤백 
+
+```bash
+# 백엔드 프로젝트 디렉토리로 이동
+cd ~/leafresh/backend
+# 이전 커밋 확인                       
+git log
+# 해당 커밋으로 코드 롤백                                     
+git checkout <안정 커밋 해시>
+             
+# Spring Boot 프로젝트 빌드 (JAR 파일 생성)
+./gradlew build
+# 기존 실행 중이던 백엔드 앱 종료                             
+pkill -f "java -jar" || true
+# 앱 재실행                
+nohup java -jar build/libs/*.jar > ~/leafresh/logs/backend_rollback.log 2>&1 &  
+
+```
+<br>
+
+### 3. AI 서버 롤백
+
+```bash
+# AI 서버 디렉토리로 이동
+cd ~/leafresh/ai
+# 이전 커밋 확인                            
+git log
+# 해당 커밋으로 코드 롤백                                     
+git checkout <안정 커밋 해시>
+
+# Python 가상환경 활성화              
+source ~/.pyenv/versions/3.12.0/bin/activate
+# 기존 실행 중인 FastAPI 서버 종료
+pkill -f "uvicorn" || true
+# 앱 재실행                  
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ~/leafresh/logs/ai_rollback.log 2>&1 &  
+
+```
+<br>
+
+### 4. MySQL DB 롤백 
+
+```bash
+# MySQL 백업 파일이 저장된 경로로 이동
+cd ~/leafresh/logs
+# 최신 백업 파일 목록 확인 (날짜 순 정렬)                          
+ls -lt mysql_backup_*.sql                   
+
+# 아래 명령어에서 원하는 백업 파일 이름으로 대체
+# 해당 백업 파일로 전체 DB 복원
+sudo mysql -u root -p < mysql_backup_<백업날짜>.sql   
+```
+<br>
+
+### 5. 버전 롤백을 위한 Git 태그 지정 
+
+```bash
+# 현재 커밋을 "안정된 상태"로 태그 지정
+git tag mvp1-stable
+# 원격 저장소에도 태그 푸시                        
+git push origin mvp1-stable                 
+
+# 나중에 롤백 시
+# 태그 기준으로 롤백 가능 (해시 외우지 않아도 됨)
+git checkout mvp1-stable                    
+```
+<br>
+
+### 롤백 후 점검 체크리스트
+
+> 롤백이 완료된 후, 각 서비스가 정상적으로 복원되었는지 확인하는 용도 
+> 서비스별 접근 가능 여부와 데이터 정합성 점검 
+
+| 항목                      | 확인 방법                                                | 상태 |
+|---------------------------|-----------------------------------------------------------|------|
+| 프론트 작동 여부           | http://<외부 IP>:3000 접속                                | ☐    |
+| 백엔드 API 응답 확인      | http://<외부 IP>:8080/api 접속 또는 Postman 테스트       | ☐    |
+| AI 서버 정상 작동 확인     | http://<외부 IP>:8000/docs 접속 → Swagger 문서 출력 확인 | ☐    |
+| DB 정합성 확인            | `sudo mysql -u root -p` 접속 후 SELECT 쿼리 수행          | ☐    |
+| 서비스 전체 흐름 테스트   | 프론트에서 인증 요청 → AI 응답 → DB 저장까지 확인         | ☐    |
+| 로그 확인 (Rollback 로그) | `tail -f ~/leafresh/logs/*_rollback.log` 로 오류 없는지 확인 | ☐    |
 
 ---
 
 <br>
 
+# MVP 1차 기준 다운타임 발생 시점 및 대응 전략
 
-### 배포 체크리스트
+Leafresh의 MVP 1차는 단일 GCE 인스턴스를 기반으로, Frontend, Backend, AI 서버, MySQL DB가 모두 하나의 환경에 통합됨 
+이러한 구조에서는 다음 3가지 상황에서 **실질적인 다운타임이 발생할 수 있으며**, 각 시점별로 **적절한 대응 전략**을 수립하여 서비스 중단 시간과 사용자 불편을 최소화하고자 함
 
-|   단계 | 항목                          | 담당자   | 상태   |
-|-------:|:------------------------------|:---------|:-------|
-|      0 | IAM 권한 설정 완료            | Andrea, Izzy | ☐      |
-|      1 | VPC/서브넷 생성 완료          | Andrea, Izzy | ☐      |
-|      2 | 방화벽 설정 완료              | Andrea, Izzy | ☐      |
-|      3 | GCE 인스턴스 생성 완료        | Andrea, Izzy | ☐      |
-|      4 | Cloud Router 생성 및 NAT 설정 | Andrea, Izzy | ☐      |
-|      5 | Cloud SQL 구성       | Andrea, Izzy | ☐      |
-|      6 | Cloud Storage 구성       | Andrea, Izzy | ☐      |
-|      7 | GCS 버킷 및 권한 구성         | Andrea, Izzy | ☐      |
-|      8 | Cloud DNS 연결 설정           | Andrea, Izzy | ☐      |
+## 전체 배포 (Big Bang 방식)
 
-<br>
+### 상황: 
 
+전체 배포는 프론트엔드, 백엔드, AI 서버를 포함한 모든 구성 요소를 동시에 새 버전으로 교체하는 작업. 
+MVP 1차에서는 무중단 배포 환경이 마련되어 있지 않기 때문에, 각 서비스가 중단되고 재시작되는 과정에서 **일시적 다운타임**이 발생할 수 있음 
+
+
+### 대응 전략:
+
+- **서비스별 순차 배포**
+  - 프론트 → 백엔드 → AI 순으로 하나씩 종료 및 재시작하여 전체 중단 시간 분산
+- **실행 준비 후 종료**
+  - 각 서비스의 `nohup` 명령을 사전 준비한 뒤 `pkill`하여 실행 공백 최소화
+- **정적 점검 페이지 제공**
+  - 프론트엔드에서 `maintenance.html`을 띄워 사용자에게 점검 중임을 안내
+Leafresh MVP 1차는 단일 인스턴스 환경에서 수동 배포를 수행하기 때문에,  
+배포 또는 시스템 재시작 시 짧은 시간 동안 전체 서비스가 중단될 수 있습니다.
+
+이에 따라 **사용자 접속률이 가장 낮은 심야 시간대**를 선택하여 다운타임으로 인한 사용자 불편을 최소화하고자 함 
+
+- **점검 시간 **: 오전 3시 00분 ~ 3시 10분  
+- **최대 중단 시간**: 약 5분 이내  
+- **사유**: 시스템 전체 배포 및 환경 재시작  
+- **대상 기능**: 인증 요청, 챌린지 참여, 마이페이지 접근 등 전체 기능 일시 제한  
+
+📌 해당 시간은 **금요일 새벽 3시**로,  
+주중 사용자 활동이 가장 적은 시간대에 해당합니다.  
+이는 다운타임으로 인한 실제 서비스 영향도를 최소화하고,  
+안정적인 배포와 운영을 위한 최적의 시점으로 판단되어 선택하였습니다.
 
 # 빅뱅 배포 한계 분석
 

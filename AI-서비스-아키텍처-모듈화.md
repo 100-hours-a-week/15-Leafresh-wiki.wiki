@@ -1,6 +1,6 @@
 ## 내용
 
-<img width="850" alt="Image" src="https://github.com/user-attachments/assets/bfec8926-0beb-4fb0-8439-c59532f7c0fa" />
+<img width="850" alt="Image" src="https://github.com/user-attachments/assets/c6e08a9c-a234-4211-a25d-9439f2cb8e5a" />
 
 <br>
 

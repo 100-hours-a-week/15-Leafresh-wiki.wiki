@@ -3,6 +3,13 @@
 <img width="700" alt="image" src="https://github.com/user-attachments/assets/e513ea7b-6637-41a6-9a29-00dcbc231bb0" />
 
 <br>
+
+### 사용자 주요 기능 소개
+
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/c35fff08-0a80-4bd1-a2c5-d62d1d5cc864" />
+
+
+<br>
 <br>
 
 

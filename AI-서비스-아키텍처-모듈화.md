@@ -19,21 +19,6 @@
 | **Output Guardrails** | 출력 포맷 및 유해성 검증                | 응답 JSON 포맷 확인, 필터링 및 Fallback 처리 |
 | **Context Construction** | Query Rewriting + RAG Retrieval    | freetext 입력을 구조화하고 관련 문서 검색 후 포함 |
 
-
-### 1.1 Context Construction 블록 구분
-
-1.  Context Construction A – freetext 전용
-
- - 위치: `/chatbot/freetext` 흐름 중간
- - 기능: 사용자 자연어 입력을 구조화한 후, 관련 문서를 RAG 방식으로 검색해 context에 포함
- - 기술: Query Rewriting + RAG Retrieval
-
-2.  Context Construction B – 챌린지 검열 전용
-
- - 위치: `/validate-challenge` 요청 흐름 상단
- - 기능: 입력된 챌린지 정보(이름/기간 등)를 LLM이 잘 처리할 수 있도록 포맷 정규화
- - 기술: Query Rewriting Only (RAG 없음)
-
 <br>
 
 ### 2. 모듈 간 인터페이스 설계 (API 명세 및 데이터 포맷)

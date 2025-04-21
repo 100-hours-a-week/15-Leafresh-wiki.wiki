@@ -176,7 +176,7 @@
 | 1 | 2 | **GCP** 계정 생성 및 스택별 AWS IAM 권한 구성 | 1 | @pieceofizzy, (@jchanho99) | 클라우드 작업 및 협업 |
 | 2 | 1 | **인프라** 아키텍처 v1 설계 (GCP / 빅뱅배포) | 2 | @jchanho99, (@pieceofizzy) | GCP 기반 서비스 배포를 위한 초기 구조 정의 |
 | 2 | 2 | **인프라** 아키텍처 v1 + a 설계 (GCP / CI/CD 적용)  | 2 | @jchanho99, (@pieceofizzy) | 배포 중 CI/CD 적용 가능한지 확인 |
-| 2 | 3 | **인프라** 아키텍처 v2 설계 (GCP / Docker 적용) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환 및 모니터링 도입 준비 |
+| 2 | 3 | **인프라** 아키텍처 v2 설계 (GCP / Docker 적용) | 3 | @pieceofizzy, (@jchanho99) | 컨테이너 기반 구조 전환 |
 | 2 | 4 | **인프라** 아키텍처 v3 설계 (AWS / k8s, 모니터링 도구 적용) | 3 | @jchanho99, (@pieceofizzy) | 컨테이너 관리용 오케스트레이션 도구 적용, <br> Terraform을 이용한 마이그레이션 |
 | 3 | 1 | **GCP** 아키텍처 v1 콘솔 테스트 | 2 | @pieceofizzy, (@jchanho99) | 내부 네트워크 구성 및 보안 그룹 설계 점검 및 통신 확인 |
 | 3 | 2 | **GCP** 아키텍처 v1 작동 테스트 | 3 | @jchanho99, (@pieceofizzy) | 더미 FE, BE를 이용한 통신 확인 |
@@ -184,13 +184,14 @@
 | 4 | 2 | **GCP** 아키텍처 v1 장애 대응방안 확인 및 정리 | 3 | @jchanho99, (@pieceofizzy) | 장애 대응 방안 정리 |
 | 5 | 1 | **로컬** 개발 환경 컨테이너화 | 2 | @pieceofizzy, (@jchanho99) | 로컬에서 앱 실행 및 테스트하기 위한 컨테이너 환경 구축 |
 | 5 | 2 | **GCP** 아키텍처 v2 콘솔 테스트 | 3 | @pieceofizzy, (@jchanho99) | 빅뱅 배포에서 컨테이너로 전환 |
-| 5 | 3 | **GCP** 아키텍처 v2 작동 테스트  | 2 | @jchanho99, (@pieceofizzy) | 로컬에서 앱 실행 및 테스트하기 위한 컨테이너 환경 구축 |
+| 5 | 3 | **GCP** 아키텍처 v2 작동 테스트  | 2 | @jchanho99, (@pieceofizzy) | 앱 실행 및 테스트하기 위한 컨테이너 환경 구축 |
+| 5 | 3 | **GCP** 아키텍처 v3 Terraform 작성 | 2 | @jchanho99, (@pieceofizzy) | 앱 실행 및 테스트하기 위한 컨테이너 환경 구축 |
+| 5 | 4 | **AWS** 아키텍처 v3 비밀관리 구성 | 4 | @pieceofizzy, (@jchanho99) | 보안 및 환경 안정성 확보 |
 | 6 | 1 | **GCP** 아키텍처 v2 유지보수 | 3 | @jchanho99, (@pieceofizzy) | v2에서 발생한 문제점 확인 및 픽스 (통신 및 트래픽 안정화) |
 | 6 | 2 | **GCP** 아키텍처 v2 장애 대응방안 확인 및 정리 | 3 | @jchanho99, (@pieceofizzy) | 장애 대응 방안 정리 |
-| 7 | 1 | **GCP** 아키텍처 v3 콘솔 테스트 (AWS EKS) | 4 | @jchanho99, (@pieceofizzy) | 확장성과 배포 자동화를 위한 K8s 적용 <br> Terraform을 이용해 GCP &rarr; AWS 전환 |
-| 7 | 2 | **AWS** 배포 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, (@jchanho99) | 보안 및 환경 안정성 확보 |
-| 7 | 3 | **AWS** CloudWatch + Fluent Bit 로그 파이프라인 구성 및 Prometheus + Grafana 사용량 확인 구성 | 2 | @jchanho99, (@pieceofizzy) | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 <br> 모니터링 시스템 구축으로 사용량 확인 |
-| 7 | 4 | **AWS** 아키텍처 v3 작동 테스트 | 2 | @jchanho99, (@pieceofizzy) | EKS 작동 여부 확인 |
+| 7 | 1 | **GCP** 아키텍처 v3 테스트 (AWS EKS) | 4 | @jchanho99, (@pieceofizzy) | 확장성과 배포 자동화를 위한 K8s 적용 <br> Terraform을 이용해 GCP &rarr; AWS 전환 |
+| 7 | 2 | **AWS** CloudWatch + Fluent Bit 로그 파이프라인 구성 및 Prometheus + Grafana 사용량 확인 구성 | 2 | @jchanho99, (@pieceofizzy) | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 <br> 모니터링 시스템 구축으로 사용량 확인 |
+| 7 | 3 | **AWS** 아키텍처 v3 작동 테스트 | 2 | @jchanho99, (@pieceofizzy) | EKS 작동 여부 확인 |
 | 8 | 1 | **AWS** 트래픽 부하 대비 오토스케일링 테스트 | 3 | @jchanho99, (@pieceofizzy) | 유사 부하 환경에서 오토스케일링이 적절히 작동하는지 확인 |
 | 8 | 2 | **AWS** EKS 환경 보안 구성 점검 | 2 | @pieceofizzy, (@jchanho99) | 보안 리스크를 최소화하고 이중 확인을 위해 |
 | 8 | 3 | **AWS** EKS 부하 테스트 설계 확인 | 3 | @pieceofizzy, (@jchanho99) | 클러스터 기반 부하 대응 시나리오 설계 |

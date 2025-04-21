@@ -99,8 +99,8 @@ products | purchase_count | 상품 구매 수량
 
 ### 설계 방안 요약
 1. Redis 캐시 기반 실시간 집계
-    - 실시간 반영이 필요한 집계 항목(view_count, like_count)은 Redis의 INCR, DECR, HINCRBY를 활용한 Atomic 연산으로 처리합니다.
-    - 예: view_count는 게시글 상세 조회 시 Redis의 카운터를 1 증가시키고, 일정 주기마다 DB에 반영합니다.
+    - 실시간 반영이 필요한 집계 항목(view_count, like_count)은 Redis의 INCR, DECR, HINCRBY를 활용한 Atomic 연산으로 처리
+    - 예: view_count는 게시글 상세 조회 시 Redis의 카운터를 1 증가시키고, 일정 주기마다 DB에 반영
 
 2. 비동기 반영 및 일괄 동기화
     - Redis → DB 반영은 다음 방식 중 택 1 또는 병행 적용:

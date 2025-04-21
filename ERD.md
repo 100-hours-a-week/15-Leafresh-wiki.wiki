@@ -133,7 +133,7 @@ products | purchase_count | 상품 구매 수량
 
 ## members
 
-<img width="680" alt="image" src="https://github.com/user-attachments/assets/cd3ddf77-6378-4daf-8e06-b3622056f5ba" />
+<img width="785" alt="image" src="https://github.com/user-attachments/assets/36509ce7-bed3-4367-b2de-176e6830b150" />
 
 **구성원의 계정 정보, 권한, 나뭇잎 포인트, 가입일 등 서비스 전반에 사용되는 핵심 사용자 데이터를 관리하는 테이블**
 
@@ -184,7 +184,7 @@ products | purchase_count | 상품 구매 수량
 
 ## refresh_token
 
-<img width="485" alt="image" src="https://github.com/user-attachments/assets/85906429-02c1-46f4-894a-f94b9a74221f" />
+<img width="553" alt="image" src="https://github.com/user-attachments/assets/f9bd0d8c-e269-4b9f-8521-06e6dc9bf81f" />
 
 **카카오 소셜 로그인 이후 자체 JWT를 발급하는 하이브리드 인증 방식을 위해 사용자의 리프레시 토큰 정보를 저장하는 테이블**
 
@@ -222,7 +222,7 @@ products | purchase_count | 상품 구매 수량
 
 ## tree_levels
 
-<img width="733" alt="image" src="https://github.com/user-attachments/assets/6ac64215-1048-4e33-895d-bbecf58d821f" />
+<img width="843" alt="image" src="https://github.com/user-attachments/assets/c46526ae-4317-4d39-b77b-fecccb386cd8" />
 
 **사용자의 활동량에 따라 시각적 성장을 표현하는 트리 시스템의 레벨 정보를 저장하는 테이블**
 
@@ -243,7 +243,7 @@ products | purchase_count | 상품 구매 수량
 
 ## badges
 
-<img width="491" alt="image" src="https://github.com/user-attachments/assets/8ed7c675-2252-4ee1-ba99-59ba970e0bca" />
+<img width="563" alt="image" src="https://github.com/user-attachments/assets/2a309190-1bab-4f8a-8890-aeec7a8ed34f" />
 
 **사용자의 챌린지 및 활동 업적을 시각적으로 표현하는 뱃지 목록을 저장하는 테이블**
 
@@ -261,7 +261,7 @@ products | purchase_count | 상품 구매 수량
 
 ## member_badges
 
-<img width="562" alt="image" src="https://github.com/user-attachments/assets/433027e0-23bf-4940-a78b-ba5db733adba" />
+<img width="644" alt="image" src="https://github.com/user-attachments/assets/c7d4b6fb-5269-4dba-ade8-8a0a09fb6b6c" />
 
 **사용자가 획득한 뱃지 기록을 저장하는 테이블**
 
@@ -285,7 +285,7 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenges
 
-<img width="555" alt="image" src="https://github.com/user-attachments/assets/2ae7d5a1-f2cb-417a-9807-1a10c484a130" />
+<img width="634" alt="image" src="https://github.com/user-attachments/assets/be9af2f8-184f-45fc-a5eb-29b11464d6f4" />
 
 **요일별로 제공되는 개인 인증 챌린지의 메타 정보를 저장하는 테이블**
 
@@ -308,7 +308,7 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenge_verifications
 
-<img width="843" alt="image" src="https://github.com/user-attachments/assets/52999199-b63b-4e4f-8334-342a6e6d46d9" />
+<img width="966" alt="image" src="https://github.com/user-attachments/assets/f59b5cee-91ca-4fa5-b01d-89ca59fc2d2b" />
 
 **회원이 참여한 개인 챌린지에 대해 제출한 인증 데이터를 저장하는 테이블**
 
@@ -338,7 +338,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenges
 
-<img width="641" alt="image" src="https://github.com/user-attachments/assets/5fd29f58-9624-4563-9c84-c97eb287c436" />
+<img width="738" alt="image" src="https://github.com/user-attachments/assets/6c195cf8-27cf-4131-9d2a-2cd9610923af" />
 
 **단체 챌린지 메타 데이터 관리 테이블. 생성자 정보, 기간, 인증 조건, 참여 인원 제한 등 운영에 필요한 모든 정보 포함**
 
@@ -371,7 +371,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_categories
 
-<img width="501" alt="image" src="https://github.com/user-attachments/assets/2f873d5c-7156-44b9-be4a-52a8764d4757" />
+<img width="623" alt="image" src="https://github.com/user-attachments/assets/24dc730d-31e6-4ead-ae1f-2e3c8dbc784d" />
 
 **단체 챌린지를 분류하고 시각적으로 표시하기 위한 카테고리 정보를 저장하는 테이블**
 
@@ -405,7 +405,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_example_images
 
-<img width="603" alt="image" src="https://github.com/user-attachments/assets/7f8b619a-0997-41ff-9902-f6f105a4bf62" />
+<img width="691" alt="image" src="https://github.com/user-attachments/assets/be7a6cd2-a6f9-495e-bcfe-18d5510109a5" />
 
 **단체 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블**
 
@@ -440,7 +440,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_verifications
 
-<img width="914" alt="image" src="https://github.com/user-attachments/assets/af0893fa-43da-4474-8fa1-0e59534947ae" />
+<img width="956" alt="image" src="https://github.com/user-attachments/assets/2c4028ae-1513-44e1-bd53-802236326259" />
 
 **단체 챌린지 참여자가 제출한 인증 데이터를 저장하고, AI에 의해 검토되는 과정을 관리하기 위한 테이블**
 
@@ -513,7 +513,7 @@ products | purchase_count | 상품 구매 수량
 
 ## products
 
-<img width="915" alt="image" src="https://github.com/user-attachments/assets/22ef0987-2056-49e7-8472-f852e7dcab96" />
+<img width="958" alt="image" src="https://github.com/user-attachments/assets/a3d8906f-f5f9-442f-b528-b5758994fd6f" />
 
 **사용자가 나뭇잎 재화로 교환할 수 있는 리워드 상품 정보를 저장하는 테이블**
 
@@ -545,7 +545,7 @@ products | purchase_count | 상품 구매 수량
 
 ## timedeal_policies
 
-<img width="650" alt="image" src="https://github.com/user-attachments/assets/223d52b9-9e9b-434b-9450-8ab682366d4c" />
+<img width="682" alt="image" src="https://github.com/user-attachments/assets/ab5a02ed-d468-454c-89cb-484d24a76f02" />
 
 **타임딜 기간 및 할인 정책을 관리하기 위한 테이블**
 
@@ -588,7 +588,7 @@ products | purchase_count | 상품 구매 수량
 
 ## product_purchases
 
-<img width="587" alt="image" src="https://github.com/user-attachments/assets/f9f59b49-2832-4915-b158-b7f66da90999" />
+<img width="597" alt="image" src="https://github.com/user-attachments/assets/e21e78cc-58ea-46db-bbb1-2c3f22478ad8" />
 
 **사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블**
 
@@ -631,7 +631,7 @@ products | purchase_count | 상품 구매 수량
 
 ## posts
 
-<img width="598" alt="image" src="https://github.com/user-attachments/assets/3927e581-975c-40b4-b0fe-e9dda49a89bb" />
+<img width="620" alt="image" src="https://github.com/user-attachments/assets/92b53308-40c1-448c-8755-46e25ba737c0" />
 
 **커뮤니티 내에서 작성되는 게시글의 콘텐츠를 저장하는 테이블**
 
@@ -668,7 +668,7 @@ products | purchase_count | 상품 구매 수량
 
 ## post_images
 
-<img width="586" alt="image" src="https://github.com/user-attachments/assets/0de78373-d871-4738-8209-d039fa6c0da6" />
+<img width="654" alt="image" src="https://github.com/user-attachments/assets/40a84540-08df-415f-bec8-1a3e845f2177" />
 
 **게시글에 첨부된 이미지를 저장하고, 이미지 순서를 관리하기 위한 테이블**
 
@@ -741,7 +741,7 @@ products | purchase_count | 상품 구매 수량
 
 ## post_hashtags
 
-<img width="585" alt="image" src="https://github.com/user-attachments/assets/04e6ac45-b140-49ba-af85-097fa749aec5" />
+<img width="658" alt="image" src="https://github.com/user-attachments/assets/db86b5ff-7c93-45de-8138-35d5a7524e00" />
 
 **게시글과 해시태그 간 다대다 관계를 저장하는 조인 테이블로, 사용자가 작성한 해시태그 순서까지 함께 관리함**
 
@@ -776,7 +776,7 @@ products | purchase_count | 상품 구매 수량
 
 ## likes
 
-<img width="552" alt="image" src="https://github.com/user-attachments/assets/4bfd5b9d-3186-4290-8ba2-eac0b9598d65" />
+<img width="563" alt="image" src="https://github.com/user-attachments/assets/a0f71524-a7ad-4f2a-93a8-83608b933782" />
 
 **게시글에 대한 사용자의 좋아요 정보를 저장하는 테이블. 게시글의 인기도나 추천 기능 등에 활용되는 핵심 데이터로 구성됨**
 
@@ -813,7 +813,7 @@ products | purchase_count | 상품 구매 수량
 
 ## comments
 
-<img width="584" alt="image" src="https://github.com/user-attachments/assets/753cf96d-2af1-4c8f-9edd-3b55bb109444" />
+<img width="609" alt="image" src="https://github.com/user-attachments/assets/5cc51200-1462-45c4-bdb5-da65b1dca9ea" />
 
 **게시글에 작성된 댓글 및 대댓글 정보를 저장하는 테이블. parent_comment_id 필드를 통해 계층형 구조를 표현**
 

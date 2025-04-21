@@ -59,6 +59,6 @@
 
 - `ChatBot`은 사용자의 추천 요청에만 반응하고, `Feedback`, `Censor`, `Verify`는 각기 독립적으로 동작
 - 예시: 챌린지 생성 정책이 변경되어도 `LLM Censor`만 업데이트하면 되며, `ChatBot`, `Feedback`은 영향 없음
-- 자유 입력(`/freetext`)이 다양한 의도로 분기되어도, 단일 Router가 아닌 **정적 API 분기로 처리되기 때문에 확장과 테스트가 용이**
+
 
 <br>

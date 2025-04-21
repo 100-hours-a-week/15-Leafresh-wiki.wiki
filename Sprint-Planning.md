@@ -183,11 +183,11 @@
 | 4 | 1 | **GCP** 아키텍처 v1 유지보수 | 3 | @pieceofizzy, (@jchanho99) | v1에서 발생한 문제점 확인 및 픽스 |
 | 4 | 2 | **GCP** 아키텍처 v1 장애 대응방안 확인 및 정리 | 3 | @jchanho99, (@pieceofizzy) | 장애 대응 방안 정리 |
 | 5 | 1 | **로컬** 개발 환경 컨테이너화 | 2 | @pieceofizzy, (@jchanho99) | 로컬에서 앱 실행 및 테스트하기 위한 컨테이너 환경 구축 |
-| 5 | 2 | **인프라** 아키텍처 v2 콘솔 테스트 | 3 | @pieceofizzy, (@jchanho99) | 빅뱅 배포에서 컨테이너로 전환 |
+| 5 | 2 | **GCP** 아키텍처 v2 콘솔 테스트 | 3 | @pieceofizzy, (@jchanho99) | 빅뱅 배포에서 컨테이너로 전환 |
 | 5 | 3 | **GCP** 아키텍처 v2 작동 테스트  | 2 | @jchanho99, (@pieceofizzy) | 로컬에서 앱 실행 및 테스트하기 위한 컨테이너 환경 구축 |
 | 6 | 1 | **GCP** 아키텍처 v2 유지보수 | 3 | @jchanho99, (@pieceofizzy) | v2에서 발생한 문제점 확인 및 픽스 (통신 및 트래픽 안정화) |
 | 6 | 2 | **GCP** 아키텍처 v2 장애 대응방안 확인 및 정리 | 3 | @jchanho99, (@pieceofizzy) | 장애 대응 방안 정리 |
-| 7 | 1 | **인프라** 아키텍처 v3 콘솔 테스트 (AWS EKS) | 4 | @jchanho99, (@pieceofizzy) | 확장성과 배포 자동화를 위한 K8s 적용 <br> Terraform을 이용해 GCP &rarr; AWS 전환 |
+| 7 | 1 | **GCP** 아키텍처 v3 콘솔 테스트 (AWS EKS) | 4 | @jchanho99, (@pieceofizzy) | 확장성과 배포 자동화를 위한 K8s 적용 <br> Terraform을 이용해 GCP &rarr; AWS 전환 |
 | 7 | 2 | **AWS** 배포 환경 구분 및 비밀관리 구성 | 4 | @pieceofizzy, (@jchanho99) | 보안 및 환경 안정성 확보 |
 | 7 | 3 | **AWS** CloudWatch + Fluent Bit 로그 파이프라인 구성 및 Prometheus + Grafana 사용량 확인 구성 | 2 | @jchanho99, (@pieceofizzy) | 통합 로그 시스템 구축으로 실시간 에러 추적 및 알림 체계 확보 <br> 모니터링 시스템 구축으로 사용량 확인 |
 | 7 | 4 | **AWS** 아키텍처 v3 작동 테스트 | 2 | @jchanho99, (@pieceofizzy) | EKS 작동 여부 확인 |

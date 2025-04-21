@@ -276,12 +276,19 @@ application/json
 }
 </pre>
 
-설명 (전체 필수)
-- memberId : `Integer`
-- challengeId : `Integer`
-- challengeName : `String`
-- startDate : `Date`
-- endDate : `Date`
+설명
+- 필수 항목
+     - memberId : `Integer`
+     - challengeId : `Integer`
+     - challengeName : `String`
+     - startDate : `Date`
+     - endDate : `Date`
+     - table : `Dict[]`
+- 선택 항목 (table 안에 내용에 대해서)
+     - challengeId : `Integer`
+     - challengeName : `String`
+     - startDate : `Date`
+     - endDate: `Date`
 
 응답 예시
 <pre>
@@ -331,10 +338,14 @@ application/json
 </pre>
 
 설명
-- (필수) memberId : `Integer`
-- (선택) challengeId : `Integer`
-- (선택) challengeName : `String`
-- (선택) success : `Boolean` (true/false)
+- 필수 항목
+     - memberId : `Integer`
+     - personalChallenges : `Dict[]`
+     - groupChallenges : `Dict[]`
+- 선택 항목 (personalChallenges & groupChallenges에 대해서)
+     - challengeId : `Integer`
+     - challengeName : `String`
+     - success : `Boolean` (true/false)
 
 응답 예시
 <pre>

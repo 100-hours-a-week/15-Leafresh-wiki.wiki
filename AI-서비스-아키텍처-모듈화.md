@@ -18,7 +18,7 @@
 | **Database** | 사용자, 챌린지, 인증 결과 저장 | 영속성 및 조회 기능 담당 |
 | **Output Guardrails** | 출력 포맷 및 유해성 검증                | 응답 JSON 포맷 확인, 필터링 및 Fallback 처리 |
 | **Context Construction** | Query Rewriting + RAG Retrieval    | freetext 입력을 구조화하고 관련 문서 검색 후 포함 |
-| **ChromaDB** | 벡터 임베딩 기반 문서 저장소 | 유사 질문 대응, 대화 문맥 강화, <br />챗봇의 응답 정확도 향상을 위해 사용
+| **VectorDB** | 벡터 임베딩 기반 문서 저장소 | 유사 질문 대응, 대화 문맥 강화, <br />챗봇의 응답 정확도 향상을 위해 사용
 
 ### 1-2. Output Guardrails 분류
 

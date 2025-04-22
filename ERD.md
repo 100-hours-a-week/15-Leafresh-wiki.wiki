@@ -846,3 +846,43 @@ products | purchase_count | 상품 구매 수량
 6. 삭제일 인덱스 설정
     - Soft Delete된 데이터를 효율적으로 조회/필터링하기 위해 `deleted_at` 컬럼에 인덱스를 설정함
     - WHERE 조건에 자주 사용되는 컬럼에 인덱스를 부여함으로써 조회 성능을 개선함
+
+---
+# 알림 도메인
+
+## notifications
+
+<img width="628" alt="image" src="https://github.com/user-attachments/assets/c2eb16df-5651-43b1-8107-3a0f53c1b34b" />
+
+**알림 정보를 저장하는 테이블. 사용자의 개인 챌린지 / 단체 챌린지 진행 상황에 따라 생성되며, 각 알림의 제목·내용·읽음 여부 등을 기록함**
+
+### 테이블 설명
+- 개인 챌린지 또는 단체 챌린지와 관련된 알림 데이터를 저장함
+- 알림 대상은 특정 사용자(member_id)이며, 어떤 챌린지(type, challenge_id)에 대한 알림인지 구분할 수 있음
+- 알림은 제목(title)과 본문(content)을 포함하며, 사용자 UI에서 카드 또는 팝업 형태로 노출됨
+- 읽음 여부는 status 필드(BOOLEAN)로 관리되며, 읽지 않은 알림만 카운트하여 배지에 반영 가능함
+- 생성일(created_at)을 기준으로 최신 알림을 정렬하여 UI에 보여줌
+
+### 설계 근거 및 고려 사항
+1. 컬럼 구성 및 순서
+    - 외래키(member_id, challenge_id) → 알림 구분 필드(type) → 제목/내용 → 상태 → 타임스탬프 순으로 구성함
+    - 알림이 어떤 챌린지에 속하는지 명시하기 위해 type과 challenge_id를 함께 구성함
+    - type 컬럼은 PERSONAL, GROUP 등 챌린지 유형을 구분하며, 챌린지 테이블이 분리된 구조를 유연하게 지원함
+2. FK 설정
+    - member_id는 members 테이블을 참조하며, 수신 대상을 명확하게 지정함
+    - challenge_id는 type에 따라 personal_challenge / group_challenge 중 어느 테이블을 참조할지는 비즈니스 로직으로 분기 처리함 (FK 설정은 생략함)
+3. ENUM-like 필드 설정 (type)
+    - ENUM 대신 VARCHAR(30)을 사용하여 챌린지 유형의 유연한 확장 가능성을 확보함
+    - 신규 챌린지 유형(예: EVENT, ADMIN_NOTICE 등)이 생길 경우 추가적인 DDL 수정 없이 확장 가능함
+4. 읽음 여부 관리
+    - status는 BOOLEAN 타입으로 알림 읽음 여부를 단순하게 표현함
+    - 미확인 알림 개수를 효율적으로 카운트하거나 뱃지 등에 표시하는 데 활용 가능함
+5. Soft Delete 미적용 이유
+    - 알림은 일반적으로 삭제보다는 만료 또는 아카이브 처리되는 성격이 강함
+    - 불필요한 복잡도 증가를 방지하기 위해 deleted_at 컬럼은 포함하지 않음
+    - 향후 데이터 보존 정책에 따라 아카이브 테이블로 분리 가능성은 고려함
+
+### 향후 확장성
+- type 컬럼의 값에 SYSTEM, PROMOTION, EVENT 등 다양한 알림 종류 추가 가능
+- 챌린지 외에도 상품 교환, 포인트 적립 등 다양한 기능 알림으로 확장 가능
+- 알림 우선순위(priority), 만료일(expired_at) 등 추가 필드를 통해 알림 정책 정교화 가능

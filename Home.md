@@ -13,6 +13,7 @@
 - [기술 스택](#기술-스택)
 - [개발 일정](#개발-일정)
 - [아키텍처 구조](#아키텍처-구조)
+- [ERD] (#ERD)
 - [API 명세서](#API-명세서)
 - [링크 정리](#Link)
 - [하위 위키 보기](#하위-위키-보기)
@@ -76,6 +77,9 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 ## 아키텍처 구조
 > [인프라 아키텍처 v1](https://drive.google.com/file/d/1SXzzXrDeQIwihlRfmJkigSHT2YcapG-9/view?usp=drive_link)
 <br>
+
+## ERD
+- [ERD Cloud](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
 
 ## 전체 API 명세서
 - [Google Sheet](https://docs.google.com/spreadsheets/d/1fjbgLy26XgWpwD8rlYY179Z9ogdjVgC2CzIwbFQ2C8g/edit?gid=1123836525#gid=1123836525)

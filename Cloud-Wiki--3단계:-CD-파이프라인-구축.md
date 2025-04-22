@@ -2,7 +2,6 @@
 
 ![CD 파이프라인 흐름도](https://github.com/user-attachments/assets/cc584e8f-b052-46bf-9600-c3d3fb0abde4)
 
-* Dev, Stage, Prod VPC를 생성했다고 가정함.
 <br>
 
 ## 📄 CD 설계 설명서

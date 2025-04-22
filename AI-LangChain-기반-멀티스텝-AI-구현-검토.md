@@ -319,7 +319,7 @@ graph LR
 | **임베딩 모델**          | 자체 임베딩 모델 or sentence-transformers 등 | Vector DB에 넣기 위한 텍스트 벡터화 처리 | HuggingFace 모델 등 자유롭게 교체 가능    |
 | **LLM (자체 모델)**     | Mistral 7B, Zephyr, Gemma, etc.      | 사용자의 요청 + 검색 결과를 바탕으로 응답 생성 | FastAPI 등 통해 자체 호스팅 중          |
 | **LangChain 체인 구성** | RetrievalQA 등                        | 검색 + 생성 흐름을 연결              | LLM 호출 전, 후 과정 포함              |
-| **응답 검증**           | Guardrails, Pydantic, 또는 커스텀 로직      | JSON 포맷 확인, 금칙어 필터링 등       | 정형 포맷(title/description) 응답 보장 |
+| **응답 검증**           | Guardrails      | JSON 포맷 확인, 금칙어 필터링 등       | 정형 포맷(title/description) 응답 보장 |
 
 <br>
 

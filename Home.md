@@ -80,6 +80,7 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 
 ## ERD
 - [ERD Cloud](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
+- [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/ERD)
 <br>
 
 ## 전체 API 명세서

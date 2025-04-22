@@ -50,8 +50,122 @@ Cloud Storage (AWS S3) | - 사용자가 업로드한 인증 이미지를 저장�
 <br>
 
 ### 1.3. 실제 구현 코드 (예시)
+<pre>
+아래는 LangChain의 `MultiPromptChain`을 기반으로, 개인/단체 챌린지 유형에 따라 적절한 프롬프트를 자동으로 선택하고,
+vLLM으로 응답을 생성하는 흐름을 단순화하여 나타낸 코드 예시입니다.
+</pre>
 
+✅ (MVP) Vertex AI SDK - Gemini-1.5-Pro
+> LangChain에서 직접 Vertex AI를 지원하지 않아서 Custom LLM Wrapper를 만들어서 사용 가능
 
+- Gemini 1.5 기준 CustomLLM 연동 예시 구조
+
+```Python
+from langchain_core.language_models import LLM
+from typing import List
+from vertexai.preview.generative_models import GenerativeModel
+
+class GeminiLLM(LLM):
+    def __init__(self, model_name="gemini-1.5-pro", temperature=0.2):
+        self.model = GenerativeModel(model_name)
+        self.temperature = temperature
+        self.image_url = None  # 이미지 바인딩용
+
+    def _call(self, prompt: str, stop: List[str] = None) -> str:
+        parts = [prompt]
+        if self.image_url:
+            parts.append(
+                Part.from_uri(self.image_url, mime_type="image/jpeg")
+            )
+        response = self.model.generate_content(parts)
+        return response.text
+
+    @property
+    def _llm_type(self) -> str:
+        return "vertex-gemini"
+
+    def bind_image(self, image_url: str):
+        self.image_url = image_url
+        return self
+```
+
+✅ (자체 서빙) LLaVA-13B (vLLM) 전환
+> LLaVA-13B는 멀티모달 모델로 LangChain에서 직접 지원하지 않기 때문에, Custom LLM Wrapper를 구현하여 LangChain에 연동 가능
+
+- LLaVA-13B 기준 CustomLLM 연동 예시 구조
+
+```Python
+class LLaVACustomLLM(LLM):
+    def _call(self, prompt: str, stop: List[str] = None) -> str:
+        import requests
+        response = requests.post(
+            "http://your-vllm-api/predict",
+            json={"prompt": prompt, "image_url": self.image_url}
+        )
+        return response.json()["result"]
+
+    @property
+    def _llm_type(self) -> str:
+        return "llava-custom"
+
+    def bind_image(self, image_url: str):
+        self.image_url = image_url
+        return self
+```
+
+✅ 프롬프트 정의 + 체인 구성 + 실행 과정 예시 
+
+```Python
+from langchain.prompts import PromptTemplate
+from langchain.chains.router import MultiPromptChain
+
+# 개인 챌린지 템플릿
+personal_template = PromptTemplate.from_template("""
+[개인 챌린지] {challenge_name}  
+이미지 설명: {caption}  
+→ 이 이미지가 해당 챌린지를 충족하는지 판단해주세요.
+""")
+
+# 단체 챌린지 템플릿
+group_template = PromptTemplate.from_template("""
+[단체 챌린지] 카테고리: {category}  
+사용자 목표: {user_goal}  
+이미지 설명: {caption}  
+→ 위 조건을 만족하는지 판단하고, 간단한 이유와 함께 '적합/부적합'으로 답변해주세요.
+""")
+
+# 프롬프트 분기
+prompt_infos = [
+    {
+        "name": "personal",
+        "description": "개인 챌린지",
+        "prompt_template": personal_template
+    },
+    {
+        "name": "group",
+        "description": "단체 챌린지",
+        "prompt_template": group_template
+    }
+]
+
+# LLM 연결
+llm = GeminiLLM()       # Gemini-1.5-Pro API의 경우
+llm = LLaVACustomLLM()  # LLaVA-13B 모델의 경우
+
+# 체인 구성
+multi_chain = MultiPromptChain.from_prompts(llm=llm, prompt_infos=prompt_infos)
+
+# 실행
+response = multi_chain.run({
+    "challenge_name": "텀블러 사용",
+    "category": "친환경 소비",
+    "user_goal": "텀블러에 음료를 받아오는 사진",
+    "caption": "텀블러를 손에 들고 있는 모습"
+})
+print(response)
+```
+
+<br>
 
 ### 1.4. 체인을 도입한 이유 및 서비스 연관성
 
@@ -60,10 +174,12 @@ Cloud Storage (AWS S3) | - 사용자가 업로드한 인증 이미지를 저장�
 
 <br>
 <br>
+<br>
 
 ## 2️⃣ 사용자 맞춤형 챌린지 추천 챗봇
 
 
+<br>
 <br>
 <br>
 
@@ -72,10 +188,12 @@ Cloud Storage (AWS S3) | - 사용자가 업로드한 인증 이미지를 저장�
 
 <br>
 <br>
+<br>
 
 ## 4️⃣ 사용자 참여 기반 주간 피드백 생성 모델
 
 
+<br>
 <br>
 <br>
 

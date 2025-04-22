@@ -117,17 +117,6 @@
 
 ### 📖 스크립트 부분 별 설명
 
-#### 트리거 조건
-```yaml
-name: (각 스택 이름) CI
-
-on:                                                            # CI 파일이 작동하는 조건: PR / push
-  push:
-    branches: [ "develop", "stage", "main" ]
-  pull_request:
-    branches: [ "develop", "stage", "main" ]
-```
-
 
 ---
 

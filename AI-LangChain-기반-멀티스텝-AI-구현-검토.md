@@ -55,7 +55,7 @@ Cloud Storage (AWS S3) | - 사용자가 업로드한 인증 이미지를 저장�
 vLLM으로 응답을 생성하는 흐름을 단순화하여 나타낸 코드 예시입니다.
 </pre>
 
-✅ (MVP) Vertex AI SDK - Gemini-1.5-Pro
+1.3.1. (MVP) Vertex AI SDK - Gemini-1.5-Pro
 > LangChain에서 직접 Vertex AI를 지원하지 않아서 Custom LLM Wrapper를 만들어서 사용 가능
 
 - Gemini 1.5 기준 CustomLLM 연동 예시 구조
@@ -89,7 +89,7 @@ class GeminiLLM(LLM):
         return self
 ```
 
-✅ (자체 서빙) LLaVA-13B (vLLM) 전환
+1.3.2. (자체 서빙) LLaVA-13B (vLLM) 전환
 > LLaVA-13B는 멀티모달 모델로 LangChain에서 직접 지원하지 않기 때문에, Custom LLM Wrapper를 구현하여 LangChain에 연동 가능
 
 - LLaVA-13B 기준 CustomLLM 연동 예시 구조
@@ -113,7 +113,7 @@ class LLaVACustomLLM(LLM):
         return self
 ```
 
-✅ 프롬프트 정의 + 체인 구성 + 실행 과정 예시 
+1.3.3. 프롬프트 정의 + 체인 구성 + 실행 과정 예시 
 
 ```Python
 from langchain.prompts import PromptTemplate
@@ -177,11 +177,11 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 이를 해결하기 위해 LangChain의 `MultiPromptChain`을 기반으로 멀티스텝 체인 구조를 설계 및 도입하였다.  
 해당 구조는 다음과 같은 장점을 가진다:
 
-- ✳️ 프롬프트 자동 분기 처리  
+- 1) 프롬프트 자동 분기 처리  
      - 개인/단체 유형에 따라 사전 정의된 프롬프트 템플릿을 자동으로 선택하여 구성  
-- 🔁 프롬프트 재사용성과 구조 확장성 확보  
+- 2) 프롬프트 재사용성과 구조 확장성 확보  
      - 새로운 챌린지 유형이 추가되더라도 템플릿만 추가하면 손쉽게 대응 가능  
-- 🎯 답변 정확도 향상 
+- 3) 답변 정확도 향상 
      - 각 챌린지 유형에 최적화된 프롬프트 제공으로 모델 응답의 명확성과 정밀도 개선  
 
 이처럼 멀티스텝 체인 구조는 Leafresh의 핵심 서비스 기능인 이미지 인증 자동화에 있어 일관된 품질과 관리 효율성을 제공하며,  

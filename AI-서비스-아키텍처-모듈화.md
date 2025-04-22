@@ -1,6 +1,6 @@
 ## 아키텍처
 
-<img width="850" alt="Image" src="https://github.com/user-attachments/assets/a3b3e0f2-50f4-4158-a1c9-381783263444" />
+<img width="850" alt="Image" src="https://github.com/user-attachments/assets/b90f8add-7e5f-46ea-bf69-cb9603f87dff" />
 
 
 <br>

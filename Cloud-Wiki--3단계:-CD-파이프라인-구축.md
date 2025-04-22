@@ -1,3 +1,6 @@
+## 🖼️ CD 파이프라인 흐름도
+![CD_pipeline_flow](https://github.com/user-attachments/assets/d9829c69-339d-436f-99e4-b048b2892962)
+
 
 ## 📄 CD 설계 설명서
 

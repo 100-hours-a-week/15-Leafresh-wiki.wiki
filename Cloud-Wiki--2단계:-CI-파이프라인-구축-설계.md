@@ -4,6 +4,8 @@
 * FE, BE, AI, CL 레포지토리 모두 동일함
 <br>
 
+---
+
 ## 📄 CI 설계 문서
 
 ### 🧰 선정한 CI Tool & 사유
@@ -14,7 +16,7 @@
 > 또한 별도의 프로그램 설치 없이 GitHub PR 또는 Push 시 자동으로 실행 가능함.   
 > Marketplace에서 제공하는 플러그인이 많아 확장성이 높음.
 
----
+<br>
 
 ### ⚔️ 다른 CI tools과의 차별점
 | 항목 | GitHub Actions | Jenkins | GitLab CI/CD |
@@ -27,7 +29,7 @@
 | 퍼블릭 저장소 비용 | 무료 | 인프라에 따라 비용 발생  | 무료 |
 | CI/CD 설정 난이도 | 쉬움 | 복잡함 | 쉬움 |
 
----
+<br>
 
 ### 🎯 우리가 생각한 CI의 필요성
 
@@ -42,7 +44,7 @@
 - CI를 사용함으로써 코드 통합 및 확인이 신속하게 이루어짐 &rarr; 업데이트 주기 단축
 - PR 또는 Push 발생 시 자동 실행 → 버그 조기 탐지
 
----
+<br>
 
 ### 🚀 빅뱅 배포 방식에서 CI 도입 시 기대 효과
 
@@ -61,7 +63,7 @@
 5. **알림 연동**
    - Discord Webhook으로 성공/실패 알림 실시간 전송
 
----
+<br>
 
 ### 🔒 환경 변수 & Secrets
 | 이름 | 종류 | 사용 이유 |
@@ -76,14 +78,13 @@
 | `TOTAL` | 환경 변수 | FE, AI CI에서 coverage를 계산하기 위한 환경 변수 |
 | `COVERAGE_FILE` | 환경 변수 | AI CI에서 coverage report의 존재 여부를 확인하기 위한 환경 변수 |
 
----
+<br>
 
 ### 🌴 브랜치 전략
 
 #### 다이어그램
 ![image](https://github.com/user-attachments/assets/e6e6488c-c4d9-4b8d-bca0-b718be76b169)
 
----
 
 #### 설명
 | 브랜치명 | 사용 이유 | merge 전략 |
@@ -97,6 +98,8 @@
 
 <br>
 
+---
+
 ## 🧱 CI 구성 스크립트
 
 ### ✔️ CI 시 진행되는 작업들
@@ -106,14 +109,12 @@
 |`Setup`|실행 환경을 구성|각 스택 별 기본 프로그램을 설치하기 위해|`전체`|
 |`Dependencies`|코드 실행에 필요한 dependencies 설치|복사한 코드를 실행하기 위해|`전체`|
 |`Lint`|코드 정적 분석|코드 스타일과 포맷을 점검하기 위해|`DEV`|
-|`Unit Test`|어플리케이션 동작 여부 확인|정상적으로 작동하는 지 확인하기 위해|`STAGE`|
-|`Coverage`|코드가 테스트를 통과한 정도|구조적으로 코드가 정상적으로 구성되었는지 확인하기 위해|`STAGE`|
-|`Coverage Report`|테스트 결과를 artifacts로 업로드|CI 진행 시 발생한 문제점 확인을 위해|`STAGE`|
+|`Coverage`|코드가 테스트를 통과한 정도|구조적으로 코드가 정상적으로 구성되었는지 확인하기 위해|`DEV`|
 |`Integration Test`|어플리케이션 동작 여부 확인|정상적으로 작동하는 지 확인하기 위해|`PROD`|
 |`Build`|코드 빌드|배포 시 지연 시간을 단축하기 위해|`PROD`|
 |`Upload Builds`|빌드 파일을 artiifacts로 업로드|CD 진행 시 빠르게 진행하기 위해|`PROD`|
 
----
+<br>
 
 ### 📖 스크립트 부분 별 설명
 #### 트리거 조건
@@ -122,9 +123,9 @@ name: (각 스택 이름) CI
 
 on:                                                            # CI 파일이 작동하는 조건: PR / push
   push:
-    branches: [ "develop", "stage" ]
+    branches: [ "develop" ]
   pull_request:
-    branches: [ "develop", "stage", "main" ]
+    branches: [ "develop", "main" ]
 ```
 
 ---
@@ -178,40 +179,6 @@ jobs:
         run: ./gradlew checkstyleMain
 ```
 
-#### BE STAGE - PR or Push: Unit Test + Coverage
-```yaml
-  test-coverage:
-    name: Unit Test & Coverage (stage only)
-    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
-    needs: common-checks
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
-    steps:
-      - name: Run tests with coverage and threshold
-        run: |
-          ./gradlew test jacocoTestReport
-
-          MISSED=$(grep -oPm1 "(?<=missed=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
-          COVERED=$(grep -oPm1 "(?<=covered=\")\d+" build/reports/jacoco/test/jacocoTestReport.xml)
-          TOTAL=$((MISSED + COVERED))
-          RATE=$(echo "scale=2; 100 * $COVERED / $TOTAL" | bc)
-          echo "Test coverage: $RATE%"
-
-          if (( $(echo "$RATE < 95" | bc -l) )); then
-            echo "Coverage $RATE% is below the required 95% threshold"
-            exit 1
-          fi
-
-      - name: Upload test reports
-        uses: actions/upload-artifact@v3
-        with:
-          name: be-test-report
-          path: |
-            build/reports/tests/test/
-            build/reports/jacoco/test/html/
-```
 
 #### BE PROD - PR: Integration Test
 ```yaml
@@ -245,23 +212,6 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: be-build-dev
-          path: build/libs/
-
-  build-stage:
-    name: Build (stage only)
-    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
-    needs: [common-checks, test-coverage]
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
-    steps:
-      - name: Build
-        run: ./gradlew build
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v3
-        with:
-          name: be-build-stage
           path: build/libs/
 
   build-prod:
@@ -325,42 +275,6 @@ jobs:
         run: npm run lint
 ```
 
-#### FE STAGE - PR or Push: Unit Test + Coverage + report
-```yaml
-  test-coverage:
-    name: Unit Test & Coverage (stage only)
-    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
-    needs: common-checks
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./frontend
-    steps:
-      - name: Run tests with coverage and threshold
-        run: |
-          npm run test -- --coverage --watchAll=false
-
-          COVERAGE_FILE=coverage/lcov-report/index.html
-          if [ ! -f "$COVERAGE_FILE" ]; then
-            echo "Coverage report not found!"
-            exit 1
-          fi
-
-          TOTAL=$(grep -A 1 "All files" coverage/lcov-report/index.html | grep -Eo '[0-9]+(?=%)' | head -n 1)
-          echo "Test coverage: $TOTAL%"
-
-          if [ "$TOTAL" -lt 95 ]; then
-            echo "Coverage $TOTAL% is below the required 95% threshold"
-            exit 1
-          fi
-
-      - name: Upload test reports
-        uses: actions/upload-artifact@v3
-        with:
-          name: fe-test-report
-          path: coverage/
-```
-
 #### FE PROD - PR: Integration Test
 ```yaml
   integration-test:
@@ -393,23 +307,6 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: fe-build-dev
-          path: .next/
-
-  build-stage:
-    name: Build (stage only)
-    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
-    needs: [common-checks, test-coverage]
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./frontend
-    steps:
-      - name: Build
-        run: npm run build
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v3
-        with:
-          name: fe-build-stage
           path: .next/
 
   build-prod:
@@ -474,42 +371,6 @@ jobs:
           flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 ```
 
-#### AI STAGE - PR or Push: Unit Test + Coverage
-```yaml
-  test-coverage:
-    name: Unit Test & Coverage (stage only)
-    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
-    needs: common-checks
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./ai
-    steps:
-      - name: Run pytest with coverage
-        run: |
-          pytest --cov=./ --cov-report=html
-
-          COVERAGE_FILE=htmlcov/index.html
-          if [ ! -f "$COVERAGE_FILE" ]; then
-            echo "Coverage report not found!"
-            exit 1
-          fi
-
-          TOTAL=$(grep -oP '>\d+%' htmlcov/index.html | grep -oP '\d+' | head -n 1)
-          echo "Test coverage: $TOTAL%"
-
-          if [ "$TOTAL" -lt 95 ]; then
-            echo "Coverage $TOTAL% is below the required 95% threshold"
-            exit 1
-          fi
-
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v3
-        with:
-          name: ai-test-report
-          path: htmlcov/
-```
-
 #### AI PROD - PR: Integration Test
 ```yaml
   integration-test:
@@ -560,23 +421,6 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: ai-build-dev
-          path: ./app/__pycache__/
-
-  build-stage:
-    name: Build (stage only)
-    if: github.ref == 'refs/heads/stage' || github.base_ref == 'stage'
-    needs: [common-checks, test-coverage]
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./ai
-    steps:
-      - name: Compile Python
-        run: python -m compileall ./app
-      - name: Upload
-        uses: actions/upload-artifact@v3
-        with:
-          name: ai-build-stage
           path: ./app/__pycache__/
 
   build-prod:

@@ -1,4 +1,5 @@
 ## 🖼️ Kubeadm 클러스터 아키텍처
+![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/7eed5587-abfa-490e-87f1-1bf98807cfdd)
 
 
 <br>

@@ -21,6 +21,16 @@
 - 이를 위해 LangChain의 `MultiPromptChain`을 활용하여 챌린지 유형에 따라 프롬프트를 자동으로 연결
 - 이후, LLaVA-13B 모델을 통해 `이미지 -> 캡션 -> 판별 응답 생성`을 하나의 체인으로 처리하도록 구성
 
+```mermaid
+graph LR
+    A[인증 이미지 제출] --> B[LLaVA-13B 모델로 캡션 추출] 
+    B --> C[챌린지 유형 확인]
+    C --> D[LangChain : MultiPromptChain]
+    D --> E[선택된 프롬프트에 이미지 캡션 삽입]
+    E --> F[LLM이 조건 충족 여부 판단 및 응답 생성]
+```
+
+
 ### 1.2. 
 
 

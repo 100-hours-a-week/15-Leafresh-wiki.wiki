@@ -1,12 +1,102 @@
-> RAG는...
+> RAG는 Retrieval-Augmented Generation의 줄임말로,한마디로 “검색을 활용해서 더 똑똑하게 대답하는 생성형 AI” 방식이다.
+> 이를 통해 사용자에게 보다 일관성 및 근거 있는 답변을 제공할 수 있다.
 
 <br>
-
 
 ## 사용자 맞춤형 챌린지 추천 챗봇
 
+### 1. 팀 서비스 개요 및 외부 지식 활용 필요성 분석
+> 해당 프로젝트에서 기획한 서비스는 사용자 맞춤형 친환경 챌린지 추천 챗봇으로, 두 가지 입력 방식이 존재한다.
+
+1. `/recommendation/form` -> 정형 입력 기반(환경, 직군, 카테고리)
+2. `/recommendation/message` -> 자유 자연어 입력 기반
+
+#### 1.1. 외부 데이터 필요성 판단
+  - `/recommendation/form`: 사전 정의된 챌린지 카테고리로 추천이 이뤄지므로 내부 프롬프트 기반 LLM 응답으로 충분하다고 판단
+  - `/recommendation/message`: 사용자 의도가 다양하고 모호한 경우가 많으며, 기존 프롬프트 기반 응답만으로는 정확한 매칭이 어렵다고 판단
+  -  따라서 `/recommendation/message` 경로에는 RAG 구조 도입이 필요함.
+<br>
+### 2. RAG 전체 데이터 흐름도 
+
+```mermaid
+graph LR
+  A[사용자 자유 입력] --> B[LangChain Query 전처리]
+  B --> C[Vector DB 유사 문서 검색 (Qdrant)]
+  C --> D[Context + 사용자 입력 조합 → 프롬프트 구성]
+  D --> E[LLM 호출 (Mistral)]
+  E --> F[응답 반환 (챌린지 JSON)]
+```
+<br>
+
+### 3. 외부 지식 소스: Qdrant 벡터 DB
+
+항목 | 설명
+-- | --
+소스 | .json 또는 .txt 파일 기반의 챌린지 설명 문서
+저장 구조 | title, description 필드와 함께 문서를 SentenceTransformer로 임베딩
+선택 이유 | 빠른 검색 속도, 필터링 가능, Docker 기반 로컬 운영 가능, LangChain과의 호환성 뛰어남
+- 운영 난이도는 다른 VectorDB에 비해 어려운 편(직접 배포 필요)
+- 다른 DB에 대해선
 
 <br>
+
+### 4. 검색 구현 및 모델 통합
+
+#### 4.1. 임베딩 생성 및 인덱싱
+```python
+embedding_fn = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
+vectorstore = Qdrant(
+  collection_name="challenge-collection",
+  embedding_function=embedding_fn,
+  url="http://localhost:6333"
+)
+```
+#### 4.2. LangChain 통합
+
+```python
+prompt = PromptTemplate(
+  input_variables=["context", "question"],
+  template="""
+문서:
+{context}
+요청:
+{question}
+→ 챌린지를 JSON으로 3개 추천해줘
+"""
+)
+llm = MistralLLM()
+qa_chain = RetrievalQA.from_chain_type(llm=llm, retriever=vectorstore.as_retriever(), chain_type_kwargs={"prompt": prompt})
+```
+#### 4.3. 쿼리 예시
+```markdown
+사용자 입력: "회사에서 앉아만 있으니 환경을 위해 뭘 하면 좋을까요?"
+→ 관련 키워드: 실내, 스트레칭, 자전거 출근
+```
+
+<br>
+
+### 5. RAG 전후 효과 및 검증
+
+
+항목 | Before (LLM 단독) | After (RAG 적용)
+-- | -- | --
+정확도 | 중립적, 종종 모호한 챌린지 제안 | 사용자 맥락에 맞는 구체적 챌린지 제안
+일관성 | 프롬프트 패턴 외 답변 흔들림 | 문서 기반 context로 안정적 생성
+대응력 | 새로운 키워드 처리 어려움 | 벡터 기반 의미 유사 질의 대응 가능
+
+
+<br>
+
+### 6. 서비스 목적과의 정합성
+> 친환경 챌린지 추천 서비스의 목표는 사용자 맞춤성과 실용성 확보로 이용자수 확보이다.
+
+요소 | 설명
+-- | --
+최신 챌린지 반영 | 문서 업데이트 시 벡터 재임베딩으로 최신화 가능
+사용자 상황 반영 | 지역, 직무, 관심사 기반의 문서 유사도 기반 매칭
+프롬프트 단순화 | LLM이 직접 추론하기보다, 문서 기반 생성으로 효율성 향상
+
+ 
 <br>
 
 ## 추가 항목

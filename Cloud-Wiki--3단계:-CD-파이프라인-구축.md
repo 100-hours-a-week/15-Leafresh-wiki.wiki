@@ -61,9 +61,13 @@
 
 **롤백**    
 - 포트를 8081로 변경 후, iptables로 REDIRECT 명령어 적용.
-```
-kill $(lsof -t -i:8082) || true    # 추후 rollback.sh에 추가 예정
-sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}    # CD yml에서 일부 발췌
+- [1단계 빅뱅 배포](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki--1%EB%8B%A8%EA%B3%84:-Big-Bang-%EB%B0%A9%EC%8B%9D-%EC%88%98%EC%9E%91%EC%97%85-%EB%B0%B0%ED%8F%AC-%EC%84%A4%EA%B3%84#%EC%88%98%EB%8F%99-%EB%A1%A4%EB%B0%B1-%EC%A0%84%EB%9E%B5)에 기재된 롤백 전략을 스크립트화 하여 적용
+```bash
+# 1단계 빅뱅 배포 wiki - 롤백 전략 중 일부 발췌
+kill $(lsof -t -i:8082) || true
+
+# CD yml에서 일부 발췌
+sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}
 ```
 
 #### 4. Blue-Green 배포 적용 시 장단점

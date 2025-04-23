@@ -197,7 +197,7 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 graph LR
     A["사용자 입력 (자연어 챌린지 희망 내용 + 지역/직군)"] --> B["임베딩 수행 (SentenceTransformer 등)"]
     B --> C["Qdrant 벡터 DB 검색 (임베딩 유사도 기반 검색)"]
-    c --> D["LangChain 프롬프트 템플릿 적용"]
+    C --> D["LangChain 프롬프트 템플릿 적용"]
     D --> E["LLM 입력 생성 (Context + 사용자 질문 포함)"]
     E --> F["Mistral LLM 응답 생성 (챌린지 추천 JSON 생성)"]
     F --> G["Output Guardrails 필터링 (비속어/형식 오류 제거 등)"]

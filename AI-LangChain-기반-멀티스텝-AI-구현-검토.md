@@ -197,93 +197,9 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 
 ## 2️⃣ 사용자 맞춤형 챌린지 추천 챗봇
 
-## 2.1. /ai/chatbot/select-category
+## 2.1. /ai/chatbot/freetext
 
-### 2.1.1. LangChain 기반 AI 추론 흐름
-
-```mermaid
-graph LR
-    A["사용자 입력\n(거주 환경, 직군, 카테고리)"] --> B["프롬프트 템플릿 생성"]
-    B --> C["LLM 호출\n(카테고리 기반 추천)"]
-    C --> D["추천 결과 생성\n(3개 챌린지)"]
-    D --> E["Output Guardrails 필터링"]
-    E --> F["최종 응답 반환"]
-```
-
- - 다이어그램 설명
-
- | **A** | 사용자가 /select-category에 요청 전송              |
- | ----- | ----------------------------------------- |
- |   **B**   | 입력값을 기반으로 미리 설계된 프롬프트 템플릿을 구성             |
- |   **C**   | 해당 템플릿을 LLM에게 전달하여 추천을 생성                 |
- |   **D**   | 추천된 챌린지 리스트 (예: 텀블러 사용, 장바구니 지참 등)가 생성    |
- |   **E**   | Output Guardrails를 통해 무의미하거나 부적절한 응답을 필터링 |
- |   **F**   | 최종적으로 클라이언트에 JSON 형식으로 응답을 전달             |
-
-<br>
-
-### 2.1.2. 체인 내에서 사용된 도구나 외부 리소스
-
-| 구성 요소             | 도구/리소스                               | 사용 방식                                       | 설명 |
-|----------------------|--------------------------------------------|------------------------------------------------|------|
-| 프롬프트 템플릿 구성 | `f-string` 기반 문자열 처리                | 사용자 입력값을 직접 문자열에 삽입             | 예: `"도시 환경의 사무직 사용자가 제로웨이스트를 실천할 때..."` |
-| LLM 호출             | Gemini API (`get_llm_response()` 함수)     | 구성된 프롬프트를 Gemini 모델에 전달            | 정형 입력 기반으로 챌린지를 자연어로 생성 |
-| 출력 필터링          | `re.search + json.loads` (Python 표준 처리) | Gemini 응답에서 JSON 블록을 추출, 파싱 후 반환 | JSON 형식 아닐 경우 fallback 처리 가능 |
-| 외부 검색 및 도구     | 없음                                        | 사용하지 않음                                  | 정형 입력 기반이므로 RAG, 벡터 검색 불필요 |
-
-### 2.1.3. 실제 구현한 코드의 일부
-
-```python
-%%writefile chatbot_app_Mistral.py
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from llm_model_Mistral_7B_Instruct_v3 import get_llm_response
-import json
-
-app = FastAPI()
-
-class CategoryRequest(BaseModel):
-    userId: int
-    category: str
-    location: str
-    work_type: str
-
-@app.post("/chatbot/select-category")
-def select_category(req: CategoryRequest):
-    prompt = f"""
-    {req.location} 환경에 있는 {req.work_type} 사용자가 {req.category}를 실천할 때,
-    절대적으로 환경에 도움되는 챌린지를 아래 JSON 형식으로 3가지 추천해줘.
-
-    **오직 순수한 JSON만 출력하세요. 마크다운 코드블럭(````json`)이나 설명 없이, 아래 형식을 그대로 사용하세요.**
-
-    {{
-        "status": 200,
-        "message": "성공!",
-        "data": {{
-            "recommand": "설명 텍스트",
-            "challenges": [
-                {{"title": "...", "description": "..."}}
-            ]
-        }}
-    }}
-    """
-    return get_llm_response(prompt)
-```
-<br>
-
-### 2.1.4. 체인을 도입하지 않은 이유
-
-1. 해당 LLM은 선호 카테고리에 따라 정형화된 챌린지 목록만 추천하면 되는 구조임
-   - 이 Task는 복잡한 추론이 아닌 정해진 범위 내에서 생성되므로 별도 문서 검색(RAG) 또는 다단계 체인의 이점이 없음
-   - 체인을 구성하면 부가 처리 단계가 추가되어 불필요한 지연이 발생할 수 있음
-2. 단순 프롬프트 기반 설계만으로도 충분한 성능 확보 가능
-3. Output_Guardrails만으로도 응답 품질과 안전성 관리가 가능하다고 판단
-
-<br>
-
-## 2.2. /ai/chatbot/freetext
-
-### 2.2.1. LangChain 기반 AI 추론 흐름:
+### 2.1.1. LangChain 기반 AI 추론 흐름:
 
 ```mermaid
 graph LR
@@ -310,7 +226,7 @@ graph LR
 
 <br>
 
-### 2.2.2. 체인 내에서 사용된 도구나 외부 리소스
+### 2.1.2. 체인 내에서 사용된 도구나 외부 리소스
 
 | **구성 요소**           | **도구/리소스**                           | **사용 방식**                   | **설명**                         |
 | ------------------- | ------------------------------------ | --------------------------- | ------------------------------ |
@@ -323,7 +239,7 @@ graph LR
 
 <br>
 
-### 2.2.3. 실제 구현한 코드의 일부
+### 2.1.3. 실제 구현한 코드의 일부
 
 ```python
 %%writefile chatbot_app_Mistral.py
@@ -460,7 +376,7 @@ __all__ = ["qa_chain"]
 
 <br>
 
-### 2.2.4. LangChain을 도입한 이유 
+### 2.1.4. LangChain을 도입한 이유 
 
 1. 자유 입력에 대한 이해력 강화(Query Rewriting + Context Construction)
    - 사용자의 입력은 자연어 형태로 다양하게 들어오며, 키워드만으로는 정확한 의도 파악이 어려움

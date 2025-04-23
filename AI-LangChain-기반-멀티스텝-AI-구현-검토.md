@@ -198,9 +198,9 @@ graph LR
     A["사용자 입력 (자연어 챌린지 희망 내용 + 지역/직군)"] --> B["임베딩 수행 (SentenceTransformer 등)"]
     B --> C["Qdrant 벡터 DB 검색 (임베딩 유사도 기반 검색)"]
     c --> D["LangChain 프롬프트 템플릿 적용"]
-    E --> F["LLM 입력 생성 (Context + 사용자 질문 포함)"]
-    F --> G["Mistral LLM 응답 생성 (챌린지 추천 JSON 생성)"]
-    G --> H["Output Guardrails 필터링 (비속어/형식 오류 제거 등)"]
+    D --> E["LLM 입력 생성 (Context + 사용자 질문 포함)"]
+    E --> F["Mistral LLM 응답 생성 (챌린지 추천 JSON 생성)"]
+    F --> G["Output Guardrails 필터링 (비속어/형식 오류 제거 등)"]
 ```
 
 2.1.2. 다이어그램 설명

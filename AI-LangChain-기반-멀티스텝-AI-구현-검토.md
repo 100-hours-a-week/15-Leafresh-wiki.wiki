@@ -211,9 +211,9 @@ graph LR
 | **임베딩 수행** | 입력 문장을 SentenceTransformer 등을 사용해 벡터로 변환합니다. |
 | **Qdrant 벡터 검색** | 변환된 벡터를 Qdrant에 쿼리하여 유사한 챌린지 문서를 검색합니다. |
 | **LangChain 프롬프트 구성** | LangChain의 PromptTemplate을 사용해 context와 질문을 통합 프롬프트로 구성합니다. |
+| **LLM 입력 생성** | 사용자 입력과 검색된 context를 하나의 LLM 입력 프롬프트로 완성합니다. |
 | **LLM 응답 생성** | Mistral LLM이 context 기반으로 챌린지를 추천하고 JSON 형식으로 응답을 생성합니다. |
 | **Output Guardrails** | 비속어, 형식 오류 등 부적절한 응답을 필터링하거나 수정합니다. |
-
 
 <br>
 

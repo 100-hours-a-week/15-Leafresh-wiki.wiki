@@ -111,8 +111,8 @@
 |`Lint`|코드 정적 분석|코드 스타일과 포맷을 점검하기 위해|`DEV`|
 |`Test & Coverage`|코드가 테스트를 통과한 정도|구조적으로 코드가 정상적으로 구성되었는지 확인하기 위해|`DEV`|
 |`Integration Test`|어플리케이션 동작 여부 확인|정상적으로 작동하는 지 확인하기 위해|`PROD`|
-|`Build`|코드 빌드|배포 시 지연 시간을 단축하기 위해|`PROD`|
-|`Upload Builds`|빌드 파일을 artiifacts로 업로드|CD 진행 시 빠르게 진행하기 위해|`PROD`|
+|`Build`|코드 빌드|배포 시 지연 시간을 단축하기 위해|`DEV`, `PROD`|
+|`Upload Builds`|빌드 파일을 artiifacts로 업로드|CD 진행 시 빠르게 진행하기 위해|`DEV`, `PROD`|
 
 <br>
 

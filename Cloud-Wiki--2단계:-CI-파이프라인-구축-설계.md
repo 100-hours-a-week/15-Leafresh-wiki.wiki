@@ -207,7 +207,10 @@ jobs:
         working-directory: ./backend
     steps:
       - name: Run integration tests
-        run: ./gradlew integrationTest
+        run: |
+          ./gradlew integrationTest
+          curl -X GET http://localhost:8080/api/challenges/events
+          curl -X GET http://localhost:8080/api/challenges/personal
 ```
 
 #### BE: Build
@@ -429,7 +432,7 @@ jobs:
         working-directory: ./ai
     steps:
       - name: Integration Test Placeholder
-        run: echo "Run integration tests here..."
+        run: curl -X POST https://1bab-34-143-143-126.ngrok-free.app/
 
   build:
     name: Build (main only PR)

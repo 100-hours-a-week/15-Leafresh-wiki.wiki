@@ -57,11 +57,14 @@
 #### 3. Blue-Green 헬스 체크 & 롤백 테스트
 **헬스 체크**    
 - `curl http://localhost:8082/health` 명령어를 5회동안 반복.
-- 실패 시 8082 포트를 적용하지 않고, 그대로 8081 포트를 적용.
+- 성공 시 포트를 8082로 변경.
 
 **롤백**    
 - 포트를 8081로 변경 후, iptables로 REDIRECT 명령어 적용.
-- `sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}`
+```
+kill $(lsof -t -i:8082) || true    # 추후 rollback.sh에 추가 예정
+sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}    # CD yml에서 일부 발췌
+```
 
 #### 4. Blue-Green 배포 적용 시 장단점
 |유형|설명|

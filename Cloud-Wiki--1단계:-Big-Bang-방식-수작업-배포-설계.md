@@ -558,26 +558,30 @@ tail -n 10 ~/leafresh/logs/ai_$timestamp.log
 
 # 수동 롤백 전략 
 
-> 배포 이후 서비스 장애, 기능 오류, 예상치 못한 동작 등이 발생했을 때 **코드와 데이터 상태를 이전으로 되돌리는 절차**
-
 ### 1. 프론트엔드 롤백 
 
 ```bash
  # 프론트엔드 프로젝트 디렉토리로 이동
 cd ~/leafresh/frontend
 
+# 안정된 커밋 해시 변수로 선언 
+export FE_COMMIT="안정된 커밋 해시 번호" 
+
 # 이전 커밋 확인
 git log
 
 # 안정된 커밋으로 롤백
-git checkout <안정 커밋 해시>
+git checkout $FE_COMMIT
 
 # 종속 패키지 설치
 npm install
+
 # 앱 빌드
 npm run build
+
 # 기존 실행 중인 프로세스 종료 (있으면 종료)
 pkill -f "npm start"
+
 # 앱 재실행 (로그 저장)
 nohup npm start > ~/leafresh/logs/frontend_rollback.log 2>&1 &
 
@@ -589,15 +593,22 @@ nohup npm start > ~/leafresh/logs/frontend_rollback.log 2>&1 &
 ```bash
 # 백엔드 프로젝트 디렉토리로 이동
 cd ~/leafresh/backend
+
+# 안정된 커밋 해시 변수로 선언 
+export BE_COMMIT="안정된 커밋 해시 번호" 
+
 # 이전 커밋 확인                       
 git log
+
 # 해당 커밋으로 코드 롤백                                     
-git checkout <안정 커밋 해시>
+git checkout $BE_COMMIT
              
 # Spring Boot 프로젝트 빌드 (JAR 파일 생성)
 ./gradlew build
+
 # 기존 실행 중이던 백엔드 앱 종료                             
 pkill -f "java -jar" || true
+
 # 앱 재실행                
 nohup java -jar build/libs/*.jar > ~/leafresh/logs/backend_rollback.log 2>&1 &  
 
@@ -609,13 +620,19 @@ nohup java -jar build/libs/*.jar > ~/leafresh/logs/backend_rollback.log 2>&1 &
 ```bash
 # AI 서버 디렉토리로 이동
 cd ~/leafresh/ai
+
+# 안정된 커밋 해시 변수로 선언 
+export AI_COMMIT="안정된 커밋 해시 번호" 
+
 # 이전 커밋 확인                            
 git log
+
 # 해당 커밋으로 코드 롤백                                     
-git checkout <안정 커밋 해시>
+git checkout $AI_COMMIT
 
 # Python 가상환경 활성화              
 source ~/.pyenv/versions/3.12.0/bin/activate
+
 # 기존 실행 중인 FastAPI 서버 종료
 pkill -f "uvicorn" || true
 # 앱 재실행                  
@@ -629,6 +646,7 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ~/leafresh/logs/ai_rollback.
 ```bash
 # MySQL 백업 파일이 저장된 경로로 이동
 cd ~/leafresh/logs
+
 # 최신 백업 파일 목록 확인 (날짜 순 정렬)                          
 ls -lt mysql_backup_*.sql                   
 
@@ -643,11 +661,11 @@ sudo mysql -u root -p < mysql_backup_<백업날짜>.sql
 ```bash
 # 현재 커밋을 "안정된 상태"로 태그 지정
 git tag mvp1-stable
+
 # 원격 저장소에도 태그 푸시                        
 git push origin mvp1-stable                 
 
-# 나중에 롤백 시
-# 태그 기준으로 롤백 가능 (해시 외우지 않아도 됨)
+# 나중에 롤백 시 태그 기준으로 롤백 가능 
 git checkout mvp1-stable                    
 ```
 <br>
@@ -699,12 +717,12 @@ Leafresh MVP 1차는 단일 인스턴스 환경에서 수동 배포를 수행하
 
 이에 따라 **사용자 접속률이 가장 낮은 심야 시간대**를 선택하여 다운타임으로 인한 사용자 불편을 최소화하고자 함 
 
-- **점검 시간**: 오전 3시 00분 ~ 3시 10분  
+- **점검 시간**: 오전 1시 00분 ~ 3시 10분  
 - **최대 중단 시간**: 약 5분 이내  
 - **사유**: 시스템 전체 배포 및 환경 재시작  
 - **대상 기능**: 인증 요청, 챌린지 참여, 마이페이지 접근 등 전체 기능 일시 제한  
 
-해당 시간은 **새벽 3시**로,  
+해당 시간은 **새벽 1시**로,  
 주중 사용자 활동이 가장 적은 시간대에 해당.  
 이는 다운타임으로 인한 실제 서비스 영향도를 최소화하고, 안정적인 배포와 운영을 위한 최적의 시점으로 판단함
 

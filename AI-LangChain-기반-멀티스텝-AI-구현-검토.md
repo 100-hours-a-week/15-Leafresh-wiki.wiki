@@ -203,52 +203,64 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 
 ```mermaid
 graph LR
-    A["사용자 입력\n(자연어 챌린지 희망 내용 + 지역/직군)"] --> B["Query 재구성 또는 전처리\n(LangChain PromptTemplate)"]
-    B --> C["Vector DB 검색\n(챌린지 임베딩 유사도 기반)"]
-    C --> D["관련 문서 Context 반환"]
-    D --> E["LLM 입력 생성\n(사용자 요청 + 검색된 문서)"]
-    E --> F["LLM 응답 생성\n(개인화 챌린지 추천)"]
-    F --> G["Output Guardrails 필터링"]
-    G --> H["최종 응답 반환"]
-```
+    A["사용자 입력\n(자연어 챌린지 희망 내용 + 지역/직군)"] --> B["임베딩 수행\n(SentenceTransformer 등)"]
+    B --> C["Qdrant 벡터 DB 검색\n(임베딩 유사도 기반 검색)"]
+    C --> D["관련 문서 Context 반환\n(챌린지 설명, 추천 문서 등)"]
+    D --> E["LangChain 프롬프트 템플릿 적용"]
+    E --> F["LLM 입력 생성\n(Context + 사용자 질문 포함)"]
+    F --> G["Mistral LLM 응답 생성\n(챌린지 추천 JSON 생성)"]
+    G --> H["Output Guardrails 필터링\n(비속어/형식 오류 제거 등)"]
+    H --> I["FastAPI 응답 반환\n(JSON 구조로 프론트 전달)"]
+````
+-  다이어그램 설명
 
- -  다이어그램 설명
-
- | **A** | 사용자가 자연어로 자유롭게 입력 (예: “요즘 자전거 타기 재밌어서 출퇴근에 활용하고 싶어요”) |
- | ----- | ----------------------------------------------------- |
- | **B** | LangChain이 입력을 전처리 또는 Query Rewriting (예: 요약, 키워드 추출) |
- | **C** | Vector DB에서 챌린지 벡터를 기반으로 유사한 문서 검색                    |
- | **D** | 검색된 챌린지 관련 문서를 Context로 구성                            |
- | **E** | LLM에 사용자 입력 + 검색 Context를 함께 전달                       |
- | **F** | LLM이 개인화된 챌린지를 생성 및 추천                                |
- | **G** | 부적절하거나 무관한 응답 필터링 (Output Guardrails)                 |
- | **H** | 프론트로 JSON 응답 반환 (title/description 쌍)                 |
-
-<br>
-
-### 2.1.2. 체인 내에서 사용된 도구나 외부 리소스
-
-| **구성 요소**           | **도구/리소스**                           | **사용 방식**                   | **설명**                         |
-| ------------------- | ------------------------------------ | --------------------------- | ------------------------------ |
-| **프롬프트 템플릿 구성**     | LangChain.PromptTemplate             | 사용자 입력을 템플릿화                | 자체 모델에 전달할 프롬프트 형식 고정          |
-| **문서 검색 (벡터 검색)**   | VectorEB (예정)                        | 사용자 입력 임베딩 → 유사 문서 검색       | 사용자의 맥락과 유사한 챌린지 사례 검색         |
-| **임베딩 모델**          | 자체 임베딩 모델 or sentence-transformers 등 | Vector DB에 넣기 위한 텍스트 벡터화 처리 | HuggingFace 모델 등 자유롭게 교체 가능    |
-| **LLM (자체 모델)**     | Mistral 7B, Zephyr, Gemma, etc.      | 사용자의 요청 + 검색 결과를 바탕으로 응답 생성 | FastAPI 등 통해 자체 호스팅 중          |
-| **LangChain 체인 구성** | RetrievalQA 등                        | 검색 + 생성 흐름을 연결              | LLM 호출 전, 후 과정 포함              |
-| **응답 검증**           | Guardrails      | JSON 포맷 확인, 금칙어 필터링 등       | 정형 포맷(title/description) 응답 보장 |
+| 단계 | 설명 |
+|------|------|
+| **A. 사용자 입력** | 사용자가 자연어로 챌린지 요청을 입력합니다.<br>예: “플라스틱을 줄이는 생활습관을 실천하고 싶어요” |
+| **B. 임베딩 수행** | 입력 문장을 SentenceTransformer 등을 사용해 벡터로 변환합니다. |
+| **C. Qdrant 벡터 검색** | 변환된 벡터를 Qdrant에 쿼리하여 유사한 챌린지 문서를 검색합니다. |
+| **D. 관련 문서 Context 반환** | 검색된 문서를 LLM에 전달할 수 있도록 Context 형태로 구성합니다. |
+| **E. LangChain 프롬프트 구성** | LangChain의 PromptTemplate을 사용해 context와 질문을 통합 프롬프트로 구성합니다. |
+| **F. LLM 응답 생성** | Mistral LLM이 context 기반으로 챌린지를 추천하고 JSON 형식으로 응답을 생성합니다. |
+| **G. Output Guardrails** | 비속어, 형식 오류 등 부적절한 응답을 필터링하거나 수정합니다. |
+| **H. FastAPI 응답 반환** | 최종 응답을 프론트엔드에 JSON 형식(title/description 쌍)으로 반환합니다. |
 
 <br>
 
-### 2.1.3. 실제 구현한 코드의 일부
+### 2.2 사용된 외부 리소스 및 도구
+
+| **구성 요소**           | **도구 / 리소스**                                | **사용 방식**                                  | **설명**                                              |
+|------------------------|--------------------------------------------------|------------------------------------------------|-------------------------------------------------------|
+| **프롬프트 템플릿 구성** | `LangChain.PromptTemplate`                       | 사용자 입력을 프롬프트 템플릿으로 구성                   | LLM에 전달할 형식화된 질의 생성                                    |
+| **문서 검색 (벡터 검색)** | `Qdrant`                | 사용자 입력 → 임베딩 → 벡터 유사도 기반 문서 검색        | 사용자의 맥락과 가장 유사한 챌린지 문서 검색                          |
+| **임베딩 모델**          | `SentenceTransformer`, 자체 모델 등               | 텍스트 → 벡터로 변환 (Vector DB 저장용)            | HuggingFace 기반 또는 사용자 정의 모델 사용 가능                     |
+| **LLM (자체 모델)**     | `Mistral 7B` 등               | 사용자 입력 + 검색 Context를 기반으로 응답 생성        | FastAPI 등으로 서빙되는 자체 모델 활용                               |
+| **LangChain 체인 구성** | `RetrievalQA`, `ConversationalRetrievalChain` 등 | 검색(Retriever) + 생성(LLM) 단계를 연결             | 문서 검색부터 LLM 호출까지 체이닝 구조 구성                          |
+| **응답 검증 (출력 필터)**| `Guardrails`, 커스텀 필터                        | JSON 구조 검증, 금칙어 필터링, 형식 오류 제거           | 프론트로 반환되는 응답의 안정성 확보 (title/description 보장)       |
+
+<br>
+
+## 2.3. 실제 구현 코드(예시)
+ - 설정된 구조는 LangChain의 RetrievalQA 체인 기반이며 “문서 검색(Retrieval) → 응답 생성(LLM)“을 연결한 구조입니다.
+
+#### 2.3.1 (자체서빙) Mistral-7B-Instruct-v0.3 전환
 
 ```python
 %%writefile chatbot_app_Mistral.py
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from rag_chain import qa_chain
 from llm_model_Mistral_7B_Instruct_v3 import get_llm_response
 import json
 
 app = FastAPI()
+
+class CategoryRequest(BaseModel):
+    userId: int
+    category: str
+    location: str
+    work_type: str
 
 class FreeTextRequest(BaseModel):
     userId: int
@@ -256,85 +268,138 @@ class FreeTextRequest(BaseModel):
     work_type: str
     user_message: str
 
+@app.post("/chatbot/select-category")
+def select_category(req: CategoryRequest):
+    prompt = f"""
+    {req.location} 환경에 있는 {req.work_type} 사용자가 {req.category}를 실천할 때,
+    절대적으로 환경에 도움되는 챌린지를 아래 JSON 형식으로 3가지 추천해줘.
+
+    **오직 순수한 JSON만 출력하세요. 마크다운 코드블럭(```json)이나 설명 없이, 아래 형식을 그대로 사용하세요.**
+
+    {{
+        "status": 200,
+        "message": "성공!",
+        "data": {{
+            "recommand": "설명 텍스트",
+            "challenges": [
+                {{"title": "...", "description": "..."}}
+            ]
+        }}
+    }}
+    """
+    return get_llm_response(prompt)
+```
+
+<br> 
+
+#### 2.3.2 프롬프트 정의 + 체인 구성 
+
+```python
 @app.post("/chatbot/freetext")
 def free_text(req: FreeTextRequest):
-
-    #  🔍 환경 키워드 필터링
     ENV_KEYWORDS = [
         "환경", "지구", "에코", "제로웨이스트", "탄소", "분리수거", "플라스틱", "텀블러", "기후", "친환경",
         "일회용", "미세먼지", "재활용", "자원", "대중교통", "도보", "비건", "탄소중립", "그린", "에너지", "쓰래기"
     ]
-
+    
     if req.user_message is None:
         raise HTTPException(status_code=400, detail="user_message는 필수입니다.")
     if not isinstance(req.user_message, str) or len(req.user_message.strip()) < 5:
         raise HTTPException(status_code=422, detail="user_message는 문자열이어야 하며, 최소한의 의미를 가져야 합니다.")
     if not any(keyword in req.user_message for keyword in ENV_KEYWORDS)
         return {
-            "status" : 403,
-            "message" : "저는 친환경 챌린지를 추천해드리는 Leafresh 챗봇이에요! 환경 관련 질문을 해주시면 더 잘 도와드릴 수 있어요.",
-            "data" : None
+            "status": 403,
+            "message": "저는 친환경 챌린지를 추천해드리는 Leafresh 챗봇이에요! 환경 관련 질문을 해주시면 더 잘 도와드릴 수 있어요.",
+            "data": None
         }
 
     prompt = (
-    f"{req.location} 환경에서 {req.work_type} 사용자가 '{req.user_message}'라고 했을 때 "
-    "환경에 도움되는 챌린지를 아래 JSON 형식으로만 출력하세요. "
-    "**절대 설명이나 코드블럭 없이 순수 JSON만 출력하세요.**\n\n"
-    "{\n"
-    "  \"status\": 200,\n"
-    "  \"message\": \"성공!\",\n"
-    "  \"data\": {\n"
-    "    \"recommand\": \"...\",\n"
-    "    \"challenges\": [\n"
-    "      {\"title\": \"...\", \"description\": \"...\"}\n"
-    "    ]\n"
-    "  }\n"
-    "}"
+        f"{req.location} 환경에서 {req.work_type} 사용자가 '{req.user_message}'라고 했을 때 "
+        "JSON 외에 어떤 설명도 하지 마세요 (ex. 코드블럭, 마크다운 등 금지)"
+        "title과 description 필드는 각각 30자 이내로 간결하게 작성하세요."
+        "절대 설명이나 코드블럭 없이 순수 JSON만 출력하세요."
+        "반드시 환경에 도움되는 의미 있는 챌린지를 아래 JSON 형식으로만 출력하세요."
+        "{\n"
+        "  \"status\": 200,\n"
+        "  \"message\": \"성공!\",\n"
+        "  \"data\": {\n"
+        "    \"recommand\": \"...\",\n"
+        "    \"challenges\": [\n"
+        "      {\"title\": \"...\", \"description\": \"...\"}\n"
+        "    ]\n"
+        "  }\n"
+        "}"
     )
     return get_llm_response(prompt)
+
+@app.post("/chatbot/freetext-rag")
+def freetext_rag(req: FreeTextRequest):
+    result = qa_chain.run(req.user_message)
+    try:
+        return json.loads(result)
+    except:
+        return {
+            "status": 500,
+            "message": "❌ Mistral RAG 응답 파싱 실패",
+            "data": None
+        }
 ```
+
+<br>
+
+#### 2.3.3 RetrievalQA 체인설정: Qdrant 검색기 + LangChain 프롬프트 + LLM 연결
+
 ```python
-%%writefile langchain_rag_chain.py
+%%writefile rag_chain.py
+
 from langchain.prompts import PromptTemplate
 from langchain.chains import RetrievalQA
-from langchain.vectorstores import Chroma
+from langchain_community.vectorstores import Qdrant
 from langchain.embeddings import SentenceTransformerEmbeddings
+from llm_model_Mistral_7B_Instruct_v3 import get_llm_response
 from langchain.llms.base import LLM
-from vertexai.generative_models import GenerativeModel
-from google.oauth2 import service_account
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+import torch
 
-# Gemini LLM 래퍼 클래스
-def init_gemini_llm(credentials_path, project, location, model_name):
-    class GeminiLLM(LLM):
-        def __init__(self):
-            credentials = service_account.Credentials.from_service_account_file(credentials_path)
-            vertexai.init(project=project, location=location, credentials=credentials)
-            self.model = GenerativeModel(model_name)
+class MistralLLM(LLM):
+    def __init__(self, model_id="mistralai/Mistral-7B-Instruct-v0.3"):
+        bnb_config = BitsAndBytesConfig(
+            load_in_8bit=True,
+            llm_int8_enable_fp32_cpu_offload=True
+        )
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            quantization_config=bnb_config,
+            device_map="auto",
+            trust_remote_code=True
+        )
+        if self.tokenizer.pad_token is None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
 
-        def _call(self, prompt, stop=None):
-            response = self.model.generate_content(prompt)
-            return getattr(response, "text", "")
+    def _call(self, prompt, stop=None):
+        inputs = self.tokenizer(prompt, return_tensors="pt", padding=True)
+        inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
+        outputs = self.model.generate(
+            **inputs,
+            max_new_tokens=300,
+            temperature=0.7,
+            do_sample=True
+        )
+        return self.tokenizer.decode(outputs[0], skip_special_tokens=True)
 
-        @property
-        def _llm_type(self):
-            return "gemini-vertex"
+    @property
+    def _llm_type(self):
+        return "mistral-local"
 
-    return GeminiLLM()
-
-# 환경 설정
-CREDENTIALS_PATH = "/content/kakao-project-457106-b926aa186fc4.json"
-PROJECT = "kakao-project-457106"
-LOCATION = "us-central1"
-MODEL_NAME = "gemini-1.5-flash"
-
-llm = init_gemini_llm(CREDENTIALS_PATH, PROJECT, LOCATION, MODEL_NAME)
-
-# 벡터 DB 설정 (Chroma 기반)
 embedding_fn = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
-vectorstore = Chroma(persist_directory="./chroma_db", embedding_function=embedding_fn)
-retriever = vectorstore.as_retriever()
+vectorstore = Qdrant(
+    collection_name="challenge-collection",
+    embedding_function=embedding_fn,
+    url="http://localhost:6333"
+)
+retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
-# 프롬프트 템플릿
 prompt = PromptTemplate(
     input_variables=["context", "question"],
     template="""
@@ -362,21 +427,20 @@ prompt = PromptTemplate(
 """
 )
 
-# LangChain 체인 정의
+llm = MistralLLM()
 qa_chain = RetrievalQA.from_chain_type(
     llm=llm,
     retriever=retriever,
     chain_type_kwargs={"prompt": prompt}
 )
 
-# 외부에서 import할 수 있게 export
 __all__ = ["qa_chain"]
 
 ```
 
 <br>
 
-### 2.1.4. LangChain을 도입한 이유 
+### 2.4. LangChain을 도입한 이유 
 
 1. 자유 입력에 대한 이해력 강화(Query Rewriting + Context Construction)
    - 사용자의 입력은 자연어 형태로 다양하게 들어오며, 키워드만으로는 정확한 의도 파악이 어려움

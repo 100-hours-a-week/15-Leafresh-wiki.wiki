@@ -90,9 +90,8 @@
 #### 설명
 | 브랜치명 | 사용 이유 | merge 전략 |
 |---------------------|--------------------------------------|-------------------------|
-| `feature` | 각 스택 별 기능 설계 시 사용 | `feature` &rarr; `develop` |
+| `feature` | 각 스택 별 기능 설계 시 사용 | `feature` &rarr; `develop`<br>`feature` &rarr; `stage` |
 | `develop` | DEV 환경에 올릴 때 사용 | `develop` &rarr; `stage` |
-| `bug` | stage 환경에서 발생한 오류 수정 | `bug` &rarr; `stage` |
 | `stage` | PROD 환경에 릴리즈 하기 전 실제와 유사한 네트워크에서 테스트하기 위해 사용 | `stage` &rarr; `main`, 반드시 PR을 거친 후 적용 |
 | `hotfix` | PROD 환경에서 심각한 오류가 발생했을 때 사용 | `hotfix` &rarr; `main`, 반드시 PR을 거친 후 적용 |
 | `main` | PROD 환경에 올릴 때 사용 | - |

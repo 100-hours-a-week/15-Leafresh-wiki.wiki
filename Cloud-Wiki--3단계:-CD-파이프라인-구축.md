@@ -46,15 +46,16 @@
   &rarr; CD를 도입함으로써 얻는 만족감과 신뢰도가 높을 것이라 판단함.
 
 #### 2. Blue-Green 배포 조건 및 진행 순서
-- 현재 사용자가 연결되어 있는 서버를 Blue, 업데이트된 서버를 Green이라 명칭함.
+- **배포 조건**
+  - 현재 사용자가 연결되어 있는 서버를 Blue, 업데이트된 서버를 Green이라 명칭함.
   - 현재 구동 중인 서버는 `blue` 디렉토리 내에서 구동 중임.
 
 - **진행 순서**
-1. CI까지 통과한 경우, 각 환경에 맞는 빌드 파일을 같은 GCE 환경에 다운로드.
-2. `green` 디렉토리에 빌드 파일을 설치.
-3. `green` 디렉토리의 헬스 체크 진행.
-4. 헬스 체크를 통과한 경우, 기존에 배포되던 도메인의 링크를 Green으로 전환함. 
-5. 서비스를 재시작해 변경 사항 적용.
+  1. CI까지 통과한 경우, 각 환경에 맞는 빌드 파일을 같은 GCE 환경에 다운로드.
+  2. `green` 디렉토리에 빌드 파일을 설치.
+  3. `green` 디렉토리의 헬스 체크 진행.
+  4. 헬스 체크를 통과한 경우, 기존에 배포되던 도메인의 링크를 Green으로 전환함. 
+  5. 서비스를 재시작해 변경 사항 적용.
 
 #### 3. Blue-Green 헬스 체크 & 롤백 테스트
 **헬스 체크**    
@@ -63,14 +64,15 @@
 
 **롤백**    
 - 포트를 8081로 변경 후, iptables로 REDIRECT 명령어 적용.
-- [1단계 빅뱅 배포](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki--1%EB%8B%A8%EA%B3%84:-Big-Bang-%EB%B0%A9%EC%8B%9D-%EC%88%98%EC%9E%91%EC%97%85-%EB%B0%B0%ED%8F%AC-%EC%84%A4%EA%B3%84#%EC%88%98%EB%8F%99-%EB%A1%A4%EB%B0%B1-%EC%A0%84%EB%9E%B5)에 기재된 롤백 전략을 스크립트화 하여 적용
-```bash
-# 1단계 빅뱅 배포 wiki - 롤백 전략 중 일부 발췌
-kill $(lsof -t -i:8082) || true
+- [1단계 빅뱅 배포](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki--1%EB%8B%A8%EA%B3%84:-Big-Bang-%EB%B0%A9%EC%8B%9D-%EC%88%98%EC%9E%91%EC%97%85-%EB%B0%B0%ED%8F%AC-%EC%84%A4%EA%B3%84#%EC%88%98%EB%8F%99-%EB%A1%A4%EB%B0%B1-%EC%A0%84%EB%9E%B5)에 기재된 롤백 전략을 스크립트화 하여 적용.
 
-# CD yml에서 일부 발췌
-sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}
-```
+  ```bash
+  # 1단계 빅뱅 배포 wiki - 롤백 전략 중 일부 발췌
+  kill $(lsof -t -i:8082) || true
+  
+  # CD yml에서 일부 발췌
+  sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port ${{ steps.port.outputs.old_port }}
+  ```
 
 #### 4. Blue-Green 배포 적용 시 장단점
 |유형|설명|

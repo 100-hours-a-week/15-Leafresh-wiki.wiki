@@ -179,6 +179,21 @@ jobs:
         run: ./gradlew checkstyleMain
 ```
 
+#### BE DEV - PR or Push: Unit Test
+```yaml
+  unit:
+    name: Unit Test (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Running Test
+        run: ./gradlew test
+```
+
 
 #### BE PROD - PR: Integration Test
 ```yaml
@@ -275,6 +290,21 @@ jobs:
         run: npm run lint
 ```
 
+#### FE DEV - PR or Push: Unit Test
+```yaml
+  unit:
+    name: Unit Test (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Run Jest
+        run: npm run test
+```
+
 #### FE PROD - PR: Integration Test
 ```yaml
   integration-test:
@@ -369,6 +399,22 @@ jobs:
       - name: Run Flake8
         run: |
           flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+```
+
+#### AI DEV - PR or Push: Unit Test
+```yaml
+  unit:
+    name: Unit Test (develop only)
+    if: github.ref == 'refs/heads/develop' || github.base_ref == 'develop'
+    needs: common-checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ai
+    steps:
+      - name: Run pytest
+        run: |
+          pytest
 ```
 
 #### AI PROD - PR: Integration Test

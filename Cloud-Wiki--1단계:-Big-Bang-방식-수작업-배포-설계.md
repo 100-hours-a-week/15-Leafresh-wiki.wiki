@@ -106,7 +106,7 @@
 
 ### 인프라 구성 요약 
 
-- ** Nginx(Reverse Proxy) Frontend(Next.js), Backend(Java 21, Spring Boot), AI 모델, MySQL DB**는 모두 **하나의 GCE 인스턴스**에 통합되어 구동됨.
+- **Nginx(Reverse Proxy) Frontend(Next.js), Backend(Java 21, Spring Boot), AI 모델, MySQL DB**는 모두 **하나의 GCE 인스턴스**에 통합되어 구동됨.
 - 해당 인스턴스는 **단일 VPC 내 퍼블릭 서브넷**에 위치하며, **외부 IP**를 보유하여 인터넷과 직접 통신 가능함.
 - **내부 구성요소 간 통신**은 동일 인스턴스 내에서 이루어지며, 별도의 네트워크 설정 없이 효율적으로 동작함.
 - **Cloud DNS**를 통해 사용자는 도메인 기반으로 서비스(Frontend)에 접근 가능함.

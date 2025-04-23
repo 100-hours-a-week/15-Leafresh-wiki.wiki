@@ -1,12 +1,4 @@
-> LangChain은 LLM을 단순한 응답 생성 도구가 아닌, <br> 복합적인 작업을 수행하는 시스템의 핵심 구성 요소로 활용할 수 있도록 돕는 프레임워크입니다. <br> LLM을 중심으로 다양한 프롬프트, 외부 도구 등을 연결하여, 멀티스텝 형태의 AI 흐름을 구성하는 것이 LangChain의 주된 역할입니다.<br><br> 본 문서에서는 Leafresh 서비스 내에 존재하는 4개의 AI 기능별로 LangChain 기반 멀티스텝 구조 도입의 타당성을 검토하고, <br>어떤 구조가 적합하며 실제로 어떻게 구현 가능한지를 분석합니다.
-
-<br>
-
-## 🌿 목차 
-1. [챌린지 이미지 인증 모델](#1️⃣-챌린지-이미지-인증-모델)
-2. [사용자 맞춤형 챌린지 추천 챗봇](#2️⃣-사용자-맞춤형-챌린지-추천-챗봇)
-3. [무분별한 챌린지 생성 검열 모델](#3️⃣-무분별한-챌린지-생성-검열-모델)
-4. [사용자 참여 기반 주간 피드백 생성 모델](#4️⃣-사용자-참여-기반-주간-피드백-생성-모델)
+> LangChain은 LLM을 단순한 응답 생성 도구가 아닌, <br> 복합적인 작업을 수행하는 시스템의 핵심 구성 요소로 활용할 수 있도록 돕는 프레임워크입니다. <br> LLM을 중심으로 다양한 프롬프트, 외부 도구 등을 연결하여, 멀티스텝 형태의 AI 흐름을 구성하는 것이 LangChain의 주된 역할입니다.<br><br> 본 문서에서는 Leafresh 서비스 내에 존재하는 4개의 AI 모델 중 2개의 모델에 대해서 <br> LangChain 구조를 도입하여 타당성을 검토하고, 실제로 어떻게 구현 가능한지 분석합니다.
 
 <br>
 <br>
@@ -197,37 +189,38 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 
 ## 2️⃣ 사용자 맞춤형 챌린지 추천 챗봇
 
-## 2.1. /ai/chatbot/freetext
+### 2.1. /ai/chatbot/freetext
 
-### 2.1.1. LangChain 기반 AI 추론 흐름:
+2.1.1. LangChain 기반 AI 추론 흐름
 
 ```mermaid
 graph LR
-    A["사용자 입력\n(자연어 챌린지 희망 내용 + 지역/직군)"] --> B["임베딩 수행\n(SentenceTransformer 등)"]
-    B --> C["Qdrant 벡터 DB 검색\n(임베딩 유사도 기반 검색)"]
-    C --> D["관련 문서 Context 반환\n(챌린지 설명, 추천 문서 등)"]
+    A["사용자 입력 (자연어 챌린지 희망 내용 + 지역/직군)"] --> B["임베딩 수행 (SentenceTransformer 등)"]
+    B --> C["Qdrant 벡터 DB 검색 (임베딩 유사도 기반 검색)"]
+    C --> D["관련 문서 Context 반환 (챌린지 설명, 추천 문서 등)"]
     D --> E["LangChain 프롬프트 템플릿 적용"]
-    E --> F["LLM 입력 생성\n(Context + 사용자 질문 포함)"]
-    F --> G["Mistral LLM 응답 생성\n(챌린지 추천 JSON 생성)"]
-    G --> H["Output Guardrails 필터링\n(비속어/형식 오류 제거 등)"]
-    H --> I["FastAPI 응답 반환\n(JSON 구조로 프론트 전달)"]
-````
--  다이어그램 설명
+    E --> F["LLM 입력 생성 (Context + 사용자 질문 포함)"]
+    F --> G["Mistral LLM 응답 생성 (챌린지 추천 JSON 생성)"]
+    G --> H["Output Guardrails 필터링 (비속어/형식 오류 제거 등)"]
+    H --> I["FastAPI 응답 반환 (JSON 구조로 프론트 전달)"]
+```
+
+2.1.2. 다이어그램 설명
 
 | 단계 | 설명 |
 |------|------|
-| **A. 사용자 입력** | 사용자가 자연어로 챌린지 요청을 입력합니다.<br>예: “플라스틱을 줄이는 생활습관을 실천하고 싶어요” |
-| **B. 임베딩 수행** | 입력 문장을 SentenceTransformer 등을 사용해 벡터로 변환합니다. |
-| **C. Qdrant 벡터 검색** | 변환된 벡터를 Qdrant에 쿼리하여 유사한 챌린지 문서를 검색합니다. |
-| **D. 관련 문서 Context 반환** | 검색된 문서를 LLM에 전달할 수 있도록 Context 형태로 구성합니다. |
-| **E. LangChain 프롬프트 구성** | LangChain의 PromptTemplate을 사용해 context와 질문을 통합 프롬프트로 구성합니다. |
-| **F. LLM 응답 생성** | Mistral LLM이 context 기반으로 챌린지를 추천하고 JSON 형식으로 응답을 생성합니다. |
-| **G. Output Guardrails** | 비속어, 형식 오류 등 부적절한 응답을 필터링하거나 수정합니다. |
-| **H. FastAPI 응답 반환** | 최종 응답을 프론트엔드에 JSON 형식(title/description 쌍)으로 반환합니다. |
+| **사용자 입력** | 사용자가 자연어로 챌린지 요청을 입력합니다.<br>예: “플라스틱을 줄이는 생활습관을 실천하고 싶어요” |
+| **임베딩 수행** | 입력 문장을 SentenceTransformer 등을 사용해 벡터로 변환합니다. |
+| **Qdrant 벡터 검색** | 변환된 벡터를 Qdrant에 쿼리하여 유사한 챌린지 문서를 검색합니다. |
+| **관련 문서 Context 반환** | 검색된 문서를 LLM에 전달할 수 있도록 Context 형태로 구성합니다. |
+| **LangChain 프롬프트 구성** | LangChain의 PromptTemplate을 사용해 context와 질문을 통합 프롬프트로 구성합니다. |
+| **LLM 응답 생성** | Mistral LLM이 context 기반으로 챌린지를 추천하고 JSON 형식으로 응답을 생성합니다. |
+| **Output Guardrails** | 비속어, 형식 오류 등 부적절한 응답을 필터링하거나 수정합니다. |
+| **FastAPI 응답 반환** | 최종 응답을 프론트엔드에 JSON 형식(title/description 쌍)으로 반환합니다. |
 
 <br>
 
-### 2.2 사용된 외부 리소스 및 도구
+### 2.2. 사용된 외부 리소스 및 도구
 
 | **구성 요소**           | **도구 / 리소스**                                | **사용 방식**                                  | **설명**                                              |
 |------------------------|--------------------------------------------------|------------------------------------------------|-------------------------------------------------------|
@@ -236,14 +229,14 @@ graph LR
 | **임베딩 모델**          | `SentenceTransformer`, 자체 모델 등               | 텍스트 → 벡터로 변환 (Vector DB 저장용)            | HuggingFace 기반 또는 사용자 정의 모델 사용 가능                     |
 | **LLM (자체 모델)**     | `Mistral 7B` 등               | 사용자 입력 + 검색 Context를 기반으로 응답 생성        | FastAPI 등으로 서빙되는 자체 모델 활용                               |
 | **LangChain 체인 구성** | `RetrievalQA`, `ConversationalRetrievalChain` 등 | 검색(Retriever) + 생성(LLM) 단계를 연결             | 문서 검색부터 LLM 호출까지 체이닝 구조 구성                          |
-| **응답 검증 (출력 필터)**| `Guardrails`, 커스텀 필터                        | JSON 구조 검증, 금칙어 필터링, 형식 오류 제거           | 프론트로 반환되는 응답의 안정성 확보 (title/description 보장)       |
+| **응답 검증 (출력 필터)**| `Guardrails`                       | JSON 구조 검증, 금칙어 필터링, 형식 오류 제거           | 프론트로 반환되는 응답의 안정성 확보 (title/description 보장)       |
 
 <br>
 
-## 2.3. 실제 구현 코드(예시)
+### 2.3. 실제 구현 코드 (예시)
  - 설정된 구조는 LangChain의 RetrievalQA 체인 기반이며 “문서 검색(Retrieval) → 응답 생성(LLM)“을 연결한 구조입니다.
 
-#### 2.3.1 (자체서빙) Mistral-7B-Instruct-v0.3 전환
+2.3.1. (자체서빙) Mistral-7B-Instruct-v0.3 전환
 
 ```python
 %%writefile chatbot_app_Mistral.py
@@ -292,7 +285,7 @@ def select_category(req: CategoryRequest):
 
 <br> 
 
-#### 2.3.2 프롬프트 정의 + 체인 구성 
+2.3.2. 프롬프트 정의 + 체인 구성 
 
 ```python
 @app.post("/chatbot/freetext")
@@ -347,7 +340,7 @@ def freetext_rag(req: FreeTextRequest):
 
 <br>
 
-#### 2.3.3 RetrievalQA 체인설정: Qdrant 검색기 + LangChain 프롬프트 + LLM 연결
+2.3.3. RetrievalQA 체인설정: Qdrant 검색기 + LangChain 프롬프트 + LLM 연결
 
 ```python
 %%writefile rag_chain.py
@@ -434,8 +427,7 @@ qa_chain = RetrievalQA.from_chain_type(
     chain_type_kwargs={"prompt": prompt}
 )
 
-__all__ = ["qa_chain"]
-
+__all__ = ["qa_chain"] 
 ```
 
 <br>
@@ -445,26 +437,18 @@ __all__ = ["qa_chain"]
 1. 자유 입력에 대한 이해력 강화(Query Rewriting + Context Construction)
    - 사용자의 입력은 자연어 형태로 다양하게 들어오며, 키워드만으로는 정확한 의도 파악이 어려움
    - LangChain의 PromptTemplate, LLMChain, ConversationChain 등을 활용하여 입력을 재구성(Query Rewriting) 하거나 문맥(Context)을 명확히 구성함으로써 더 정밀한 LLM 추론 가능
+
 2. RAG 구조에서 Retreival 단계 자동화
    - VectorDB에서 유사 챙인지를 검색하는 RAG(Retrieval-Augmented Generation) 패턴은 단순한 LLM 호출만으로는 불가능함
    - LangChain의 Retrieval1QA, VectorStoreRetriever, load_aq_chain 등을 활용해 사용자의 요청과 가장 관련 높은 챌린지 문서를 VectorDB에서 찾아냄
 
 3. 멀티스텝 체인 구성으로 확장성 확보
-
     - LangChain을 사용하면, 챌린지 추천 외에도 인증사진 해석 결과 보정 등 다른 모듈과 체인 방식으로 확장 가능
     - 체인 기반 설계로 기능 추가 시 **모듈 간 의존도 낮고**, 유지보수 용이
 4. LLM결과 일관성 확보 및 Guardrails 통합 용이
     - LLM 응답이 편향되거나 무관할 수 있는 경우를 대비 LangChain에 Guardrails 로직을 포함시켜 불건전 & 무의미 & 반복 추천 방지 가능  
-<br>
-
-## 3️⃣ 무분별한 챌린지 생성 검열 모델
 
 
-<br>
-<br>
-<br>
-
-## 4️⃣ 사용자 참여 기반 주간 피드백 생성 모델
 
 
 <br>

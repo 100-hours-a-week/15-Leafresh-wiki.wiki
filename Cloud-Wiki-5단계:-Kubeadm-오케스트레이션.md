@@ -1,8 +1,9 @@
 ## 🖼️ Kubeadm 클러스터 아키텍처
-![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/7eed5587-abfa-490e-87f1-1bf98807cfdd)
-
+![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/c26322ff-0388-4a4a-893a-66ab10febba5)
 
 <br>
+
+---
 
 ## 📄 오케스트레이션 설계 설명
 ### Docker 운영에서의 한계
@@ -15,7 +16,7 @@
 **3. 운영 반자동화(?)**
 - CI/CD와 컨테이너화를 적용해 빅뱅 배포에서의 수동 배포 방식을 일부 벗어나긴 했으나, 컨테이너를 직접 올려야 한다는 것에서 완벽한 자동화라고 칭하기 어려움. 
 
----
+<br>
 
 ### Kubeadm 도입 시 관점별 장점 및 단점
 #### 평가자 관점
@@ -33,7 +34,6 @@
 &rarr; 파드 단위로 배포 및 모니터링, 상태 확인 가능    
 &rarr; 실시간으로 운영자 관점에서 수정 가능
 
-<br>
 
 #### 실무자 관점
 **1. 원하는 기능만 적용 가능**
@@ -51,7 +51,6 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 **4. 노드별 리소스 제어**
 - 보안 인증, 감사 로그 확인 등 다양한 리소스를 노드 별로 제어 가능함.
 
-<br>
 
 #### 단점
 **1. AWS ECS, EKS 대비 초기 설정의 복잡도 높음**
@@ -65,14 +64,18 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 <br>
 
+---
+
 ## ☸️ 설정 명세
 ### 주요 설정
 
----
+<br>
 
 ### 환경변수 & 매개변수
 
 
 <br>
+
+---
 
 ## ⛵ 시나리오 예시

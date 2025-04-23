@@ -377,6 +377,86 @@ def free_text(req: FreeTextRequest):
     )
     return get_llm_response(prompt)
 ```
+```python
+%%writefile langchain_rag_chain.py
+from langchain.prompts import PromptTemplate
+from langchain.chains import RetrievalQA
+from langchain.vectorstores import Chroma
+from langchain.embeddings import SentenceTransformerEmbeddings
+from langchain.llms.base import LLM
+from vertexai.generative_models import GenerativeModel
+from google.oauth2 import service_account
+
+# Gemini LLM 래퍼 클래스
+def init_gemini_llm(credentials_path, project, location, model_name):
+    class GeminiLLM(LLM):
+        def __init__(self):
+            credentials = service_account.Credentials.from_service_account_file(credentials_path)
+            vertexai.init(project=project, location=location, credentials=credentials)
+            self.model = GenerativeModel(model_name)
+
+        def _call(self, prompt, stop=None):
+            response = self.model.generate_content(prompt)
+            return getattr(response, "text", "")
+
+        @property
+        def _llm_type(self):
+            return "gemini-vertex"
+
+    return GeminiLLM()
+
+# 환경 설정
+CREDENTIALS_PATH = "/content/kakao-project-457106-b926aa186fc4.json"
+PROJECT = "kakao-project-457106"
+LOCATION = "us-central1"
+MODEL_NAME = "gemini-1.5-flash"
+
+llm = init_gemini_llm(CREDENTIALS_PATH, PROJECT, LOCATION, MODEL_NAME)
+
+# 벡터 DB 설정 (Chroma 기반)
+embedding_fn = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
+vectorstore = Chroma(persist_directory="./chroma_db", embedding_function=embedding_fn)
+retriever = vectorstore.as_retriever()
+
+# 프롬프트 템플릿
+prompt = PromptTemplate(
+    input_variables=["context", "question"],
+    template="""
+다음 문서를 참고하여 사용자 요청에 맞는 친환경 챌린지를 JSON 형식으로 3개 추천해주세요.
+
+문서:
+{context}
+
+요청:
+{question}
+
+아래 포맷을 그대로 지켜서 JSON만 출력하세요:
+{
+  "status": 200,
+  "message": "성공!",
+  "data": {
+    "recommand": "...",
+    "challenges": [
+      {"title": "...", "description": "..."},
+      {"title": "...", "description": "..."},
+      {"title": "...", "description": "..."}
+    ]
+  }
+}
+"""
+)
+
+# LangChain 체인 정의
+qa_chain = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=retriever,
+    chain_type_kwargs={"prompt": prompt}
+)
+
+# 외부에서 import할 수 있게 export
+__all__ = ["qa_chain"]
+
+```
 
 <br>
 

@@ -197,12 +197,10 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 graph LR
     A["사용자 입력 (자연어 챌린지 희망 내용 + 지역/직군)"] --> B["임베딩 수행 (SentenceTransformer 등)"]
     B --> C["Qdrant 벡터 DB 검색 (임베딩 유사도 기반 검색)"]
-    C --> D["관련 문서 Context 반환 (챌린지 설명, 추천 문서 등)"]
-    D --> E["LangChain 프롬프트 템플릿 적용"]
+    c --> D["LangChain 프롬프트 템플릿 적용"]
     E --> F["LLM 입력 생성 (Context + 사용자 질문 포함)"]
     F --> G["Mistral LLM 응답 생성 (챌린지 추천 JSON 생성)"]
     G --> H["Output Guardrails 필터링 (비속어/형식 오류 제거 등)"]
-    H --> I["FastAPI 응답 반환 (JSON 구조로 프론트 전달)"]
 ```
 
 2.1.2. 다이어그램 설명
@@ -212,11 +210,10 @@ graph LR
 | **사용자 입력** | 사용자가 자연어로 챌린지 요청을 입력합니다.<br>예: “플라스틱을 줄이는 생활습관을 실천하고 싶어요” |
 | **임베딩 수행** | 입력 문장을 SentenceTransformer 등을 사용해 벡터로 변환합니다. |
 | **Qdrant 벡터 검색** | 변환된 벡터를 Qdrant에 쿼리하여 유사한 챌린지 문서를 검색합니다. |
-| **관련 문서 Context 반환** | 검색된 문서를 LLM에 전달할 수 있도록 Context 형태로 구성합니다. |
 | **LangChain 프롬프트 구성** | LangChain의 PromptTemplate을 사용해 context와 질문을 통합 프롬프트로 구성합니다. |
 | **LLM 응답 생성** | Mistral LLM이 context 기반으로 챌린지를 추천하고 JSON 형식으로 응답을 생성합니다. |
 | **Output Guardrails** | 비속어, 형식 오류 등 부적절한 응답을 필터링하거나 수정합니다. |
-| **FastAPI 응답 반환** | 최종 응답을 프론트엔드에 JSON 형식(title/description 쌍)으로 반환합니다. |
+
 
 <br>
 

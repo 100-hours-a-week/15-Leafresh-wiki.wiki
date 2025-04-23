@@ -1,5 +1,6 @@
-## 🖼️ CD 파이프라인 흐름도
-![CD_pipeline_flow](https://github.com/user-attachments/assets/d9829c69-339d-436f-99e4-b048b2892962)
+## 🖼️ CD 파이프
+![andrea.jeon(전찬호)-leafresh-cd](https://github.com/user-attachments/assets/e1b81237-f319-4c14-adae-84134efc9eba)
+
 
 <br>
 
@@ -26,7 +27,6 @@
 3. 비용 면에서의 이점     
   &rarr; Public Repo에서 실행하는 Actions는 무료로 사용 가능.    
   &rarr; 초기 빅뱅 배포 시 비용을 절약할 수 있음.
-4. 
 
 
 ---

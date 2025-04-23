@@ -83,7 +83,8 @@
 ### 🌴 브랜치 전략
 
 #### 다이어그램
-![image](https://github.com/user-attachments/assets/e6e6488c-c4d9-4b8d-bca0-b718be76b169)
+![andrea.jeon(전찬호)-leafresh-branch](https://github.com/user-attachments/assets/beaf9394-6c1e-441b-8254-d2952836e41c)
+
 
 
 #### 설명

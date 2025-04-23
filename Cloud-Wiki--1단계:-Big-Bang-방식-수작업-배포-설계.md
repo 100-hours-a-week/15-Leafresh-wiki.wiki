@@ -99,16 +99,14 @@
 # 빅뱅 배포 아키텍처 다이어그램
 
 <br>
-<img width="650" alt="스크린샷 2025-04-18 오후 5 25 58" src="https://github.com/user-attachments/assets/c2bc8d07-7f3f-4c4a-94ba-d6857604df0d" />
-
-
+<img width="649" alt="BB Deploy (F)" src="https://github.com/user-attachments/assets/5aa94a8e-6e4e-443b-987f-5a1a402a7d3e" />
 
 
 <br>
 
 ### 인프라 구성 요약 
 
-- **Frontend(Next.js), Backend(Java 21, Spring Boot), AI 모델, MySQL DB**는 모두 **하나의 GCE 인스턴스**에 통합되어 구동됨.
+- ** Nginx(Reverse Proxy) Frontend(Next.js), Backend(Java 21, Spring Boot), AI 모델, MySQL DB**는 모두 **하나의 GCE 인스턴스**에 통합되어 구동됨.
 - 해당 인스턴스는 **단일 VPC 내 퍼블릭 서브넷**에 위치하며, **외부 IP**를 보유하여 인터넷과 직접 통신 가능함.
 - **내부 구성요소 간 통신**은 동일 인스턴스 내에서 이루어지며, 별도의 네트워크 설정 없이 효율적으로 동작함.
 - **Cloud DNS**를 통해 사용자는 도메인 기반으로 서비스(Frontend)에 접근 가능함.
@@ -187,8 +185,25 @@
 ```bash
 sudo apt update && sudo apt upgrade -y
 ```
+### 2. Nginx 설치 및 기본 설정
 
-### 2. 프론트엔드 환경 세팅  
+```bash
+
+# Nginx 설치
+sudo apt install -y nginx
+
+# Nginx 서비스 실행 및 부팅 시 자동 시작 설정
+sudo systemctl start nginx
+sudo systemctl enable nginx
+
+# 방화벽 설정 (HTTP 허용, 선택 사항)
+sudo ufw allow 'Nginx HTTP'
+
+# 상태 확인
+sudo systemctl status nginx
+```
+
+### 3. 프론트엔드 환경 세팅  
 
 ```bash
 
@@ -201,7 +216,7 @@ node -v
 npm -v
 ```
 
-### 3. 백엔드 환경 세팅
+### 4. 백엔드 환경 세팅
 ```bash
 
 # Java 21 (OpenJDK) 설치
@@ -217,7 +232,7 @@ java -version
 javac -version
 ```
 
-### 4. AI 환경 세팅 
+### 5. AI 환경 세팅 
 
 ```bash
 
@@ -250,7 +265,7 @@ pip --version
 ```
 ---
 
-### 5. DB 환경 구성 
+### 6. DB 환경 구성 
 
 ```bash
 # MySQL 서버 설치
@@ -279,6 +294,11 @@ sudo mysql -u root -p
 
 **권한 설정**:
 - AI 서버 서비스 계정에 `Storage Object Viewer` 역할 부여
+
+**수명 주기 설정**:
+- 객체 생성 후 1일 경과 
+- prefix: temp/
+- 작업: 삭제
 
 ---
 
@@ -323,7 +343,7 @@ sudo mysql -u root -p
 # 수동 인프라 구축 및 환경 설정 가이드 (MVP 1차)
 
 인프라 구성과 환경 설정이 완료되면, GCE 인스턴스(`leafresh-core`)에 접속하여  
-프론트엔드, 백엔드, AI 서버를 GitHub에서 가져와 실행하는 수동 배포 작업을 수행합니다.
+프론트엔드, 백엔드, AI 서버를 GitHub에서 가져와 실행하는 수동 배포 작업 수행.
 
 <br>
 
@@ -415,11 +435,34 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ~/leafresh/logs/ai_$timestam
 ```
 <br>
 
+### 6. Nginx 설정 및 적용
+```bash
+# 설정 파일 열기
+sudo nano /etc/nginx/sites-available/default
 
-### 6. 실행 상태 및 로그 확인
+# 예시 설정
+location / {
+    proxy_pass http://localhost:3000;
+}
+
+location /api {
+    proxy_pass http://localhost:8080;
+}
+
+location /ai {
+    proxy_pass http://localhost:8000;
+}
+
+# 문법 체크 및 적용
+sudo nginx -t
+sudo systemctl reload nginx
+```
+<br> 
+
+### 7. 실행 상태 및 로그 확인
 
 ```bash
-# 현재 열려 있는 포트 확인 (3000 / 8080 / 8000 확인용)
+# 현재 열려 있는 포트 확인 
 sudo lsof -i -P -n | grep LISTEN
 
 # 실행 중인 프로세스 확인 (node, java, uvicorn 등)
@@ -433,7 +476,7 @@ tail -n 10 ~/leafresh/logs/ai_$timestamp.log
 
 <br>
 
-### 7. 최종 확인 체크리스트
+### 8. 최종 확인 체크리스트
 
 | 서비스      | 주소                                      | 확인 여부 |
 |-------------|-------------------------------------------|-----------|
@@ -448,7 +491,7 @@ tail -n 10 ~/leafresh/logs/ai_$timestamp.log
 # 서비스 연동 점검 체크리스트
 
 > 수동 배포가 완료된 이후, 모든 구성 요소(Frontend, Backend, AI, DB, Cloud Pub/Sub, GCS, Vertex AI 등)가  
-> 실제로 유기적으로 연결되어 작동하는지를 **기능 흐름 중심**으로 점검합니다.
+> 실제로 유기적으로 연결되어 작동하는지를 **기능 흐름 중심**으로 점검
 
 ---
 
@@ -622,6 +665,7 @@ git checkout mvp1-stable
 | DB 정합성 확인            | `sudo mysql -u root -p` 접속 후 SELECT 쿼리 수행          | ☐    |
 | 서비스 전체 흐름 테스트   | 프론트에서 인증 요청 → AI 응답 → DB 저장까지 확인         | ☐    |
 | 로그 확인 (Rollback 로그) | `tail -f ~/leafresh/logs/*_rollback.log` 로 오류 없는지 확인 | ☐    |
+| Nginx 설정 정상 여부 | `sudo nginx -t` -> OK 출력 `etc/nginx/...`설정 확인 | ☐    |
 
 ---
 

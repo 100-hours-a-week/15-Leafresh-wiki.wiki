@@ -1,12 +1,5 @@
-## 🖼️ Kubeadm 클러스터 아키텍처
-![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/dd54d246-7993-4f38-b243-7359ace3fcfa)
-
-<br>
-
----
-
-## 📖 kubeadm 도입 이유
-### Docker 운영에서의 한계
+# 📖 kubeadm 도입 이유
+## Docker 운영에서의 한계
 **1. 확장성의 부족**
 - 한 대의 서버에서만 컨테이너를 운영하여, CPU와 RAM 등 자원 할당의 한계가 있음.
 
@@ -18,8 +11,8 @@
 
 <br>
 
-### Kubeadm 도입 시 관점별 장점 및 단점
-#### 평가자 관점
+## Kubeadm 도입 시 관점별 장점 및 단점
+### 평가자 관점
 **1. 최소 클러스터 작동**
 - "Kubeadm은 실행 가능한 최소 클러스터를 시작하고 실행하는 데 필요한 작업을 수행하는 도구"라고 [공식 문서](https://kubernetes.io/ko/docs/reference/setup-tools/kubeadm/)에서 정의함.   
 &rarr; Docker에서 감당하기 어려웠던 트래픽을 Kubeadm에서는 노드 단위로 분산 처리가 가능함. 
@@ -35,7 +28,7 @@
 &rarr; 실시간으로 운영자 관점에서 수정 가능
 
 
-#### 실무자 관점
+### 실무자 관점
 **1. 원하는 기능만 적용 가능**
 - K8s 기본 구조를 유지하면서, 클러스터 버전과 로그 정책 등 다양한 요소를 직접 관리 가능함.   
 &rarr; kubeadm을 가볍게 유지하면서 서비스 제공 가능
@@ -52,7 +45,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 - 보안 인증, 감사 로그 확인 등 다양한 리소스를 노드 별로 제어 가능함.
 
 
-#### 단점
+### 단점
 **1. AWS ECS, EKS 대비 초기 설정의 복잡도 높음**
 - EKS 등 AWS에서 완전관리 해주는 것보다, 직접 기능을 적용해야 하는 복잡도가 상대적으로 높음.
 
@@ -66,19 +59,26 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 ---
 
-## 📄 오케스트레이션 설계 설명
-### 클러스터 구성 사항
-
-| 항목 | 결정 내용 | 근거 |
-| -- | -- | --|
-| 노드 수 | 1 Master, 3 Worker | - 테스트/운영 환경 기준 수평 확장 고려 |
-| 노드 역할 | Master: 컨트롤 노드 <br>Worker: 실질적인 서비스 배포 노드 | - 안정적으로 운영 가능한 아키텍처 적용 |
-| 노드 통신 | 외부와 통신: `ClusterIP + Ingress` <br> 내부에서 통신: `ClusterIP + Internal DNS` | - 외부: 도메인 기반 라우팅 가능 <br>- 내부: 서비스 간 내부 호출 |
-| 서비스 별 리플리카 수 | FE: 2, BE: 3, AI: 1 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 <br>- AI가 1개인 이유: GPU 연결 시 1개의 Pod에만 연결 가능 (CUDA Driver 문제) |
+# 🖼️ Kubeadm 클러스터 아키텍처
+![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/dd54d246-7993-4f38-b243-7359ace3fcfa)
 
 <br>
 
-### CNI 네트워크 선택: Calico
+---
+
+
+# 📄 오케스트레이션 설계 설명
+## 클러스터 구성 사항
+  | 항목 | 결정 내용 | 근거 |
+  | -- | -- | --|
+  | 노드 수 | 1 Master, 3 Worker | - 테스트/운영 환경 기준 수평 확장 고려 |
+  | 노드 역할 | Master: 컨트롤 노드 <br>Worker: 실질적인 서비스 배포 노드 | - 안정적으로 운영 가능한 아키텍처 적용 |
+  | 노드 통신 | 외부와 통신: `ClusterIP + Ingress` <br> 내부에서 통신: `ClusterIP + Internal DNS` | - 외부: 도메인 기반 라우팅 가능 <br>- 내부: 서비스 간 내부 호출 |
+  | 서비스 별 리플리카 수 | FE: 2, BE: 3, AI: 1 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 <br>- AI가 1개인 이유: GPU 연결 시 1개의 Pod에만 연결 가능 (CUDA Driver 문제) |
+
+<br>
+
+## CNI 네트워크 선택: Calico
 - Calico vs. Flannel
 
   | 항목                     | Calico                                                  | Flannel                                   |
@@ -97,8 +97,10 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 <br>
 
-### 서비스 워크로드 및 전략 & 세부 구성
-- 서비스 워크로드 및 전략
+## 서비스 워크로드 및 전략 & 세부 구성
+### 서비스 요소 및 전략 요약
+***
+
   | 요소 | 전략 |
   | -- | -- |
   | 워크로드 | Deployment |
@@ -107,12 +109,41 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | 롤링 업데이트 | RollingUpdate 전략 |
   | 복구 전략 | restartPolicy: Always <br>readinessProbe, livenessProbe |
 
-- 각 전략별 세부 구성 및 이유
+### 워크로드: Deployment
+  | 항목 | Deployment | StatefulSet | DaemonSet |
+  | -- | -- | -- | -- |
+  | 주요 목적 | **무상태 앱**, 웹 서버, **API 서버** 등 | 상태를 유지해야 하는 앱 | 에이전트/로그 수집기 등 |
+  | Pod 이름 | 랜덤 | 고정 | 고정 |
+  | 스토리지 | HostPath, PVC | 각 Pod 당 PVC | HostPath, PVC |
+  | 순서 보장 | 없음 | 순차 자동 생성 | Node 당 1개씩 순차 자동 생성 |
+  | 롤링 업데이트 | 가능 (기본 기능) | 가능하지만 순차적으로 업데이트됨 (주의 필요) | 전체 Node에 순차적 적용 (리소스 적으면 빠름) |
+  | 재시작 정책 | 새로 생성 (명칭 변경) | 새로 생성 (명칭 동일) | Node 재기동 시 재시작 |
+  | 사용 스택 | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Prometheus Node Exporter: 상태 모니터링 <br>Calico: CNI |
 
+  &rarr; **BE, FE, AI 서버가 상태를 유지할 필요가 없고, 롤링 업데이트가 가능한 Deployment 선택!**
+
+### 확장 방식 (스케일 전략): HPA + Cluster AutoScaler
+  | 확장 방식 | 방식 (부하가 걸렸을 때) | 장점 | 단점 |
+  | -- | -- | -- | -- |
+  | HPA | Pod 수 조절 | 자동화, 메트릭 기반 정밀 조절 | Pod 리소스 할당량 고정 |
+  | VPA | Pod의 리소스 조절 | 리소스 최적화에 유리 | 재시작 필요 <br>→ 중단에 민감한 서비스에 불리 |
+  | Cluster AutoScaler | Node 수 조절 | 인프라 자원 최적화 | Pod 스케일 아웃을 먼저 유도해야 효과 있음 |
+  | Manual Scaling | 수동으로 Pod 수 조절 <br>(`kubectl scale`) | 제어가 명확 | 자동화 부족, 실시간 대응 불가 |
+
+  - **HPA로 일정량의 Pod의 리소스 이상을 사용할 때 1차 스케일 아웃,**    
+  - **스케일 아웃된 Pod 이상으로 부하가 올 때 Cluster AutoScaler로 2차 스케일 아웃**
+
+### 스토리지 설정: PV
+- 챌린지 생성 및 인증 시 이미지를 저장해야 하며, 이를 Backend를 거쳐 통신하기 때문에 필수적으로 사용해야 함.
+- 사진 데이터 뿐만 아니라 세션, Redis, Qdrant의 벡터 데이터 또한 저장해야 하기 때문에 PV를 적용함.
+
+### 수정 권한 전략: 
+
+<br>
 
 ---
 
-## ☸️ 설정 명세 (왜? / 어떻게? / 얼마나?)
+# ☸️ 설정 명세 (왜? / 어떻게? / 얼마나?)
 
 <br>
 
@@ -120,15 +151,15 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 <br>
 
-### 워크로드 전략 (디플로이먼트 / 스테이트풀셋, 장애 시 대응 방안)
+## 워크로드 전략 (디플로이먼트 / 스테이트풀셋, 장애 시 대응 방안)
 
 <br>
 
-### 배포 단위
+## 배포 단위
 
 <br>
 
-### 기존 도커 이미지 배포에서 argoCD 등 적용 작업
+## 기존 도커 이미지 배포에서 argoCD 등 적용 작업
 
 
 
@@ -136,4 +167,4 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 ---
 
-## 👨‍💻 실행 코드 명세
+# 👨‍💻 실행 코드 명세

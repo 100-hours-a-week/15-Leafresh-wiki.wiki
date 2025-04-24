@@ -21,21 +21,20 @@
 
 ```mermaid
 graph LR
-    A[challenge_docs.txt 챌린지 문서 원본] --> B[embed_init.py로 임베딩 생성]
-    B --> C[Qdrant 저장 collection_name=challenge-collection]
-    C --> D[사용자 입력 (자유 텍스트)]
-    D --> E[LangChain: qa_chain.run함수]
-[Qdrant에서 관련 문서 검색]
-    E --> F[PromptTemplate로 context + question 조합]
-    F --> G[Mistral LLM 호출 → 응답 생성]
-    G --> H[JSON 응답 반환]
+    A["challenge_docs.txt - 챌린지 문서 원본"] --> B["embed_init.py로 임베딩 생성"]
+    B --> C["Qdrant 저장 (collection: challenge-collection)"]
+    C --> D["사용자 입력 (자유 텍스트)"]
+    D --> E["LangChain: qa_chain.run()"]
+    E --> F["Qdrant에서 관련 문서 검색"]
+    F --> G["PromptTemplate로 context + question 조합"]
+    G --> H["Mistral LLM 호출 → 응답 생성"]
+    H --> I["JSON 응답 반환"]
 ```
-
 
 #### 2.1. 각 노드의 의미
 
 | 단계 | 구성 요소 | 설명 |
-|-----|-----------|------|
+|----|-----------|------|
 | A | `challenge_docs.txt` | 벡터화할 원문 문서 텍스트 파일 |
 | B | `embed_init.py` | 문서를 임베딩하여 Qdrant에 저장 |
 | C | `Qdrant (벡터 DB)` | 임베딩된 데이터를 저장하는 벡터 DB (collection_name="challenge-collection") |

@@ -86,8 +86,52 @@ vectorstore = Qdrant(
 <br>
 
 #### 4.2. LangChain 통합
+>일부 코드를 발췌하였음
 
 ```python
+%%writefile rag_chain.py
+
+from langchain.prompts import PromptTemplate
+from langchain.chains import RetrievalQA
+from qdrant_client import QdrantClient
+from langchain_community.vectorstores import Qdrant
+from langchain.embeddings import SentenceTransformerEmbeddings
+from llm_model_Mistral_7B_Instruct_v3 import get_llm_response
+from langchain.llms.base import LLM
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+import torch
+
+class MistralLLM(LLM):
+    def __init__(self, model_id="mistralai/Mistral-7B-Instruct-v0.3"):
+        bnb_config = BitsAndBytesConfig(
+            load_in_8bit=True,
+            llm_int8_enable_fp32_cpu_offload=True
+        )
+        self._tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self._model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            quantization_config=bnb_config,
+            device_map="auto",
+            trust_remote_code=True
+        )
+        if self._tokenizer.pad_token is None:
+            self._tokenizer.pad_token = self._tokenizer.eos_token
+
+    def _call(self, prompt, stop=None):
+        inputs = self._tokenizer(prompt, return_tensors="pt", padding=True)
+        inputs = {k: v.to(self._model.device) for k, v in inputs.items()}
+        outputs = self._model.generate(
+            **inputs,
+            max_new_tokens=300,
+            temperature=0.7,
+            do_sample=True
+        )
+        return self._tokenizer.decode(outputs[0], skip_special_tokens=True)
+
+    @property
+    def _llm_type(self):
+        return "mistral-local"
+
 vectorstore = Qdrant(
     client=client,
     collection_name="challenge-collection",

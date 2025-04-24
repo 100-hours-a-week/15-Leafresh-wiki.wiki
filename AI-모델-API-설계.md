@@ -367,11 +367,11 @@ application/json
 설명
 - 필수 항목
      - memberId : `Integer`
+- 선택 항목 
      - personalChallenges : `List<>`
           - id : `Integer`
           - title : `String`
           - isSuccess : `Boolean`
-- 선택 항목 
      - groupChallenges : `List<>`
           - id : `Integer`
           - title : `String`

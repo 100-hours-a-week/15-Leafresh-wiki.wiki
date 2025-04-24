@@ -470,7 +470,7 @@ products | purchase_count | 상품 구매 수량
     - `deleted_at` 컬럼에 `idx_group_challenge_participants_deleted` 인덱스를 부여함으로써 Soft Delete된 데이터를 효율적으로 조회하거나 제외할 수 있도록 설계함
     - Soft Delete 처리 기준이 되는 컬럼인 만큼 조회 성능 확보를 위한 인덱싱이 중요함
 
-# 향후 확장성
+### 향후 확장성
 - Soft Delete 기반 설계로 인해 활동 리포트 등의 기능에도 안정적으로 활용할 수 있음
 
 ## group_challenge_verifications

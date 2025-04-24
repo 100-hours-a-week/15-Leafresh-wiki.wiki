@@ -22,14 +22,15 @@
 ```mermaid
 graph LR
     A[challenge_docs.txt 챌린지 문서 원본] --> B[embed_init.py로 임베딩 생성]
-    B --> C[Qdrant 저장 collection_name="challenge-collection"]
-    C --> D[LangChain: qa_chain.run()]
-    D --> E[Qdrant에서 관련 문서 검색]
+    B --> C[Qdrant 저장 collection_name=challenge-collection]
+    C --> D[사용자 입력 (자유 텍스트)]
+    D --> E[LangChain: qa_chain.run함수]
+[Qdrant에서 관련 문서 검색]
     E --> F[PromptTemplate로 context + question 조합]
     F --> G[Mistral LLM 호출 → 응답 생성]
     G --> H[JSON 응답 반환]
 ```
-[사용자 입력 (자유 텍스트)]
+
 
 #### 2.1. 각 노드의 의미
 

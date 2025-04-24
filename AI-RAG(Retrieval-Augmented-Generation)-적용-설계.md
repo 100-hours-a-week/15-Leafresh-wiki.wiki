@@ -73,18 +73,50 @@ vectorstore = Qdrant(
 #### 4.2. LangChain 통합
 
 ```python
-prompt = PromptTemplate(
-  input_variables=["context", "question"],
-  template="""
-문서:
-{context}
-요청:
-{question}
-→ 챌린지를 JSON으로 3개 추천해줘
-"""
+vectorstore = Qdrant(
+    client=client,
+    collection_name="challenge-collection",
+    embedding_function=embedding_fn
 )
+retriever = vectorstore.as_retriever(search_kwargs={"k": 3}) # 참고할 문서 검색 개수
+
+prompt = PromptTemplate(
+    input_variables=["context", "question"],
+    template="""
+    {context}
+
+    사용자 요청:
+    {question}
+
+    조건:
+    - JSON 외 다른 설명 없이 출력
+    - title과 description은 30자 이내
+    - 아래 형식만 유지
+
+    {
+    "status": 200,
+    "message": "성공!",
+    "data": {
+            "recommand": "...",
+            "challenges": [
+            {"title": "...", "description": "..."},
+            {"title": "...", "description": "..."},
+            {"title": "...", "description": "..."}
+            ]
+            }
+    }
+    """
+)
+
 llm = MistralLLM()
-qa_chain = RetrievalQA.from_chain_type(llm=llm, retriever=vectorstore.as_retriever(), chain_type_kwargs={"prompt": prompt})
+qa_chain = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=retriever,
+    chain_type_kwargs={"prompt": prompt}
+)
+
+__all__ = ["qa_chain"]
+
 ```
 #### 4.3. 쿼리 예시
 ```markdown
@@ -94,7 +126,7 @@ qa_chain = RetrievalQA.from_chain_type(llm=llm, retriever=vectorstore.as_retriev
 
 <br>
 
-### 5. RAG 전후 효과 및 검증
+### 5. RAG 적용 전후의 예상 효과
 
 
 항목 | Before (LLM 단독) | After (RAG 적용)

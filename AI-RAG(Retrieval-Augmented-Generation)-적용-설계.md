@@ -21,8 +21,8 @@
 
 ```mermaid
 graph LR
-    A[challenge_docs.txt (챌린지 문서 원본)] --> B[embed_init.py로 임베딩 생성]
-    B --> C[Qdrant 저장 (collection_name="challenge-collection")]
+    A[challenge_docs.txt 챌린지 문서 원본] --> B[embed_init.py로 임베딩 생성]
+    B --> C[Qdrant 저장 collection_name="challenge-collection"]
     C --> D[LangChain: qa_chain.run()]
     D --> E[Qdrant에서 관련 문서 검색]
     E --> F[PromptTemplate로 context + question 조합]

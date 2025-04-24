@@ -74,12 +74,11 @@ Leafresh는 인증 정보를 **HttpOnly + Secure 쿠키** 기반으로 전달하
 Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 ```
 
-> `HttpOnly`: JavaScript에서 쿠키 접근 차단 → XSS 방어
-`Secure`: HTTPS에서만 쿠키 전송
-`SameSite=Strict`: CSRF 공격 방지
-`Path=/`: 전체 경로에 쿠키 유효
-모든 요청에는 쿠키가 자동 포함되므로, 프론트엔드에서는 withCredentials: true 설정필요
-> 
+- `HttpOnly`: JavaScript에서 쿠키 접근 차단 → XSS 방어
+- `Secure`: HTTPS에서만 쿠키 전송
+- `SameSite=Strict`: CSRF 공격 방지
+- `Path=/`: 전체 경로에 쿠키 유효
+- 모든 요청에는 쿠키가 자동 포함되므로, 프론트엔드에서는 withCredentials: true 설정필요
 
 ### 4.2 공통 성공 응답
 
@@ -93,10 +92,9 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 }
 ```
 
-> `status`: HTTP 상태 코드
-`message`: 사용자에게 표시할 수 있는 응답 메시지
-`data`: 실제 리턴할 리소스 또는 결과 값
-> 
+- `status`: HTTP 상태 코드
+- `message`: 사용자에게 표시할 수 있는 응답 메시지
+- `data`: 실제 리턴할 리소스 또는 결과 값
 
 ### 4.3 공통 에러 응답
 
@@ -108,10 +106,9 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 }
 ```
 
-> `status`: HTTP 상태 코드
-`message`: 에러 메시지 (사용자 노출 가능 문구)
-`data`: 항상 `null` (프론트에서는 에러 처리 전용으로 활용)
-> 
+- `status`: HTTP 상태 코드
+- `message`: 에러 메시지 (사용자 노출 가능 문구)
+- `data`: 항상 `null` (프론트에서는 에러 처리 전용으로 활용)
 
 ---
 

@@ -263,13 +263,12 @@ application/json
 
 {
    "memberId" : 12345,
-   "challengeId" : 123,                    // 생성 예정인 challengeId에 대해서
-   "challengeName" : "비건 식단",
+   "challengeName" : "비건 식단",      // 생성 예정인 챌린지 이름
    "startDate" : "2025-04-20",
    "endDate" : "2025-04-27"
-   "table" : [
-      { "challengeId" : 200, "challengeName" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
-      { "challengeId" : 201, "challengeName" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
+   "challenge" : [
+      { "id" : 200, "name" : "플로깅", "startDate" : "2025-01-01", "endDate" : "2025-06-30" },
+      { "id" : 201, "name" : "비건 식단", "startDate" : "2025-01-01", "endDate" : "2025-06-30" }
       // (생략) 챌린지 이름, 시작날짜, 끝날짜 전체
       // 과거 챌린지에 대한 내용은 받지 않음 -> 현재 & 미래에 대해서만
    ]
@@ -279,14 +278,13 @@ application/json
 설명
 - 필수 항목
      - memberId : `Integer`
-     - challengeId : `Integer`
      - challengeName : `String`
      - startDate : `Date`
      - endDate : `Date`
-     - table : `Dict[]`
-- 선택 항목 (table 안에 내용에 대해서)
-     - challengeId : `Integer`
-     - challengeName : `String`
+     - challenge : `List<>`
+- 선택 항목 (challenge 안에 내용에 대해서)
+     - id : `Integer`
+     - name : `String`
      - startDate : `Date`
      - endDate: `Date`
 
@@ -296,12 +294,7 @@ application/json
    "status": 200,
    "message": "챌린지 생성이 가능합니다.",
    "data": {
-      "result" : true,                   // Boolean > true : 생성 가능 , false : 생성 불가능
-      "memberId" : 12345,
-      "challengeId" : 123,
-      "challengeName" : "비건 식단",
-      "startDate" : "2025-04-20",
-      "endDate" : "2025-04-27"
+      "result" : true                   // Boolean > true : 생성 가능 , false : 생성 불가능
    }
 }
 </pre>
@@ -324,15 +317,49 @@ n | Note | Method | Endpoint | Role
 application/json
 
 {
-   "memberId" : 12345,
-   "personalChallenges" : [
-      { "challengeId" : 100, "challengeName" : "텀블러 사용", "success" : true},
-      { "challengeId" : 101, "challengeName" : "멀티탭 코드 뽑기", "success" : false}
-   ],
-   "groupChallenges" : [
-      { "challengeId" : 200, "challengeName" : "플로깅", "success" : true},
-      { "challengeId" : 201, "challengeName" : "비건 식단", "success" : false}
-   ]
+  "memberId": 0,
+  "personalChallenges": [
+    {
+      "id": 0,
+      "title": "string",
+      "isSuccess": true
+    },
+    {
+      "id": 0,
+      "title": "string",
+      "isSuccess": false
+    }
+  ],
+  "groupChallenges": [
+    {
+      "id": 0,
+      "title": "string",
+      "startDate": "2025-04-01T00:00:00",
+      "endDate": "2025-04-30T23:59:59",
+      "submissions": [
+        {
+          "isSuccess": true,
+          "submittedAt": "2025-04-24T09:00:00"
+        },
+        {
+          "isSuccess": false,
+          "submittedAt": "2025-04-23T10:15:00"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "string",
+      "startDate": "2025-05-01T00:00:00",
+      "endDate": "2025-05-31T23:59:59",
+      "submissions": [
+        {
+          "isSuccess": true,
+          "submittedAt": "2025-05-05T14:20:00"
+        }
+      ]
+    }
+  ]
 }
 // 개인 챌린지 전체와 참여하고 있는 단체 챌린지 전체에 대해서 받아야 할 것으로 예상됨
 </pre>
@@ -340,12 +367,19 @@ application/json
 설명
 - 필수 항목
      - memberId : `Integer`
-     - personalChallenges : `Dict[]`
-     - groupChallenges : `Dict[]`
-- 선택 항목 (personalChallenges & groupChallenges에 대해서)
-     - challengeId : `Integer`
-     - challengeName : `String`
-     - success : `Boolean` (true/false)
+     - personalChallenges : `List<>`
+          - id : `Integer`
+          - title : `String`
+          - isSuccess : `Boolean`
+- 선택 항목 
+     - groupChallenges : `List<>`
+          - id : `Integer`
+          - title : `String`
+          - startDate : `Date`
+          - endDate : `Date`
+          - submissions : `List<>`
+               - isSuccess : `Boolean` (true/false)
+               - submittedAt : `Date`
 
 응답 예시
 <pre>

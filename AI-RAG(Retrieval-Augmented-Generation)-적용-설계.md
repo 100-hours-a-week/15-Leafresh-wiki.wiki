@@ -1,5 +1,6 @@
 > RAG는 Retrieval-Augmented Generation의 줄임말로,한마디로 “검색을 활용한 생성형 AI” 방식이다.
-> 이를 통해 사용자에게 보다 일관성 및 근거 있는 답변을 제공할 수 있다.
+> 이를 통해 사용자에게 보다 일관성 및 근거 있는 답변을 제공할 수 있다. 
+> 따라서 본 서비스는 사용자의 지역, 직무, 관심사에 따라 맞춤형 친환경 챌린지를 추천하기 위해 RAG(Retrieval-Augmented Generation) 구조를 도입하였다.
 
 <br>
 
@@ -14,36 +15,28 @@
 #### 1.1. 외부 데이터 필요성 판단
   - `/ai/chatbot/recommendation/fom`: 사전 정의된 챌린지 카테고리로 추천이 이뤄지므로 내부 프롬프트 기반 LLM 응답으로 충분하다고 판단
   - `/ai/chatbot/recommendation/message`: 사용자 의도가 다양하고 모호한 경우가 많으며, 기존 프롬프트 기반 응답만으로는 정확한 매칭이 어렵다고 판단
-  -  따라서 `/ai/chatbot/recommendation/message` 경로에는 RAG 구조 도입이 필요함.
+    -  따라서 해당 경로에는 RAG 구조 도입이 필요함
 <br>
 
 ### 2. RAG 전체 데이터 흐름도 
 
 ```mermaid
 graph LR
-    A["challenge_docs.txt - 챌린지 문서 원본"] --> B["embed_init.py로 임베딩 생성"]
-    B --> C["Qdrant 저장 (collection: challenge-collection)"]
-    C --> D["사용자 입력 (자유 텍스트)"]
-    D --> E["LangChain: qa_chain.run()"]
-    E --> F["Qdrant에서 관련 문서 검색"]
-    F --> G["PromptTemplate로 context + question 조합"]
-    G --> H["Mistral LLM 호출 → 응답 생성"]
-    H --> I["JSON 응답 반환"]
+  A["challenge_docs.txt → embed_init.py 임베딩"] --> B["Qdrant 저장"]
+  B --> C["사용자 입력 수신"]
+  C --> D["qa_chain.run() → 문서 검색 + 프롬프트 조립"]
+  D --> E["Mistral LLM 호출 → JSON 응답 반환"]
 ```
 
 #### 2.1. 각 노드의 의미
 
-| 단계 | 구성 요소 | 설명 |
-|----|-----------|------|
-| A | `challenge_docs.txt` | 벡터화할 원문 문서 텍스트 파일 |
-| B | `embed_init.py` | 문서를 임베딩하여 Qdrant에 저장 |
-| C | `Qdrant (벡터 DB)` | 임베딩된 데이터를 저장하는 벡터 DB (collection_name="challenge-collection") |
-| D | 사용자 입력 | 사용자 자연어 입력 (예: "도보 출퇴근 챌린지 하고 싶어요") |
-| E | `qa_chain.run()` | LangChain 체인 실행 – RAG 프로세스 시작 |
-| F | Qdrant 검색 | 사용자 입력과 유사한 문서를 벡터 유사도로 검색 |
-| G | `PromptTemplate` 조립 | 검색된 context + 사용자 입력을 하나의 프롬프트로 구성 |
-| H | Mistral LLM 호출 | 구성된 프롬프트를 Mistral LLM에 전달하여 응답 생성 |
-| I | JSON 출력 반환 | 챌린지 추천 결과를 JSON 형식으로 반환 |
+| 단계 | 구성요소 | 설명 |
+|------|-----------|------|
+| A | `embed_init.py` + `Qdrant` | 문서 임베딩 생성 및 벡터 DB(Qdrant)에 저장 |
+| B | `Qdrant Vector DB` | 문서 벡터 저장 완료 (collection: challenge-collection) |
+| C | FastAPI + 사용자 입력 | 사용자의 자유 텍스트 입력 수신 |
+| D | `LangChain` (`qa_chain.run()`) | 사용자 질문 기반으로 문서 검색 + 프롬프트 조합 |
+| E | `Mistral LLM` (자체 호스팅) | 조합된 프롬프트로 응답 생성 → JSON 반환 |
 
 <br>
 

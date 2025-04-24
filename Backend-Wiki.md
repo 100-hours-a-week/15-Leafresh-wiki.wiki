@@ -120,6 +120,7 @@ deploy |
 ## ERD
 - [ERD Cloud](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
 - [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/ERD)
+
 <br />
 
 ## API 명세서
@@ -133,6 +134,8 @@ deploy |
 
 ## 기술 검토 및 선정
 - [보러가기]()
+
+<br />
 
 ## 배포 환경 및 CI/CD 파이프라인
 > 관련 구성 및 파이프라인 설명 작성

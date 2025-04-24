@@ -1,5 +1,5 @@
-> RAG는 Retrieval-Augmented Generation의 줄임말로,한마디로 “검색을 활용한 생성형 AI” 방식이다.
-> 이를 통해 사용자에게 보다 일관성 및 근거 있는 답변을 제공할 수 있다. 
+> RAG는 Retrieval-Augmented Generation의 줄임말로,한마디로 “검색을 활용한 생성형 AI” 방식이다. <br>
+> 이를 통해 사용자에게 보다 일관성 및 근거 있는 답변을 제공할 수 있다. <br>
 > 따라서 본 서비스는 사용자의 지역, 직무, 관심사에 따라 맞춤형 친환경 챌린지를 추천하기 위해 RAG(Retrieval-Augmented Generation) 구조를 도입하였다.
 
 <br>

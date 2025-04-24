@@ -127,13 +127,13 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 | 항목 | 방식 |
 | --- | --- |
 | **TLS** | TLS 1.2 이상 강제 적용 |
-| **인증** | JWT 기반 인증, **HttpOnly + Secure 쿠키**에 Access Token 저장 |
+| **인증** | JWT 기반 인증, HttpOnly + Secure 쿠키에 Access Token 저장 |
 | **Refresh Token** | DB에 저장, HttpOnly 쿠키와 매칭하여 검증 |
 | **로그아웃** | Redis 블랙리스트 + Bloom Filter로 Access Token 무효화 |
 | **CSRF 방어** | 쿠키 인증 + `SameSite=Strict` 설정으로 CSRF 방지 |
 | **CORS** | 허용 도메인 명시 + `Access-Control-Allow-Credentials: true` 설정 |
 | **CSP (Content Security Policy)** | 외부 스크립트 차단: `default-src 'self'` 등으로 설정 |
-| **운영 알림** | 보안 이벤트 발생 시 **Discord Webhook**으로 실시간 알림 전송 |
+| **운영 알림** | 보안 이벤트 발생 시 Discord Webhook으로 실시간 알림 전송 |
 
 ---
 
@@ -163,9 +163,15 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 | 항목 | 내용 |
 | --- | --- |
-| 로깅 | 요청마다 Correlation ID 부여, JSON 포맷 |
-| 모니터링 도구 | Prometheus + Grafana |
-| 알림 도구 | **Discord Webhook** 사용하여 운영 알림 전달 |
+| **로깅** | GCP Cloud Logging(Google Cloud Ops Agent) 기반의 구조화 로그 수집 및 분석<br>- 모든 요청에 Correlation ID 부여<br>- JSON 기반 로그 포맷 채택 |
+| **모니터링 도구** | Prometheus + Grafana를 사용하여 시스템 지표 실시간 모니터링 |
+| **알림 도구** | Discord Webhook을 통해 운영 이벤트 실시간 전송 (에러, 경고, 성능 임계 등) |
+
+- Cloud Logging (GCP) → 애플리케이션 로그 및 Spring Boot 로그 수집
+- Ops Agent → 로그/메트릭을 GCP로 전송
+- Prometheus → 애플리케이션 및 인프라 지표 수집 (e.g. CPU, Redis 통계 등)
+- Grafana → Prometheus 기반 시각화 대시보드
+- Discord Webhook → 알림 전송
 
 ---
 

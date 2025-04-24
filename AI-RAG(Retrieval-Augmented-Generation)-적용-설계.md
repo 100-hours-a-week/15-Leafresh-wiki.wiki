@@ -54,22 +54,37 @@ graph LR
 소스 | .json 또는 .txt 파일 기반의 챌린지 설명 문서
 저장 구조 | title, description 필드와 함께 문서를 SentenceTransformer로 임베딩
 선택 이유 | 빠른 검색 속도, 필터링 가능, Docker 기반 로컬 운영 가능, LangChain과의 호환성 뛰어남
-- 운영 난이도는 다른 VectorDB에 비해 어려운 편(직접 배포 필요)
-- 다른 DB에 대해선
+
 
 <br>
 
 ### 4. 검색 구현 및 모델 통합
 
 #### 4.1. 임베딩 생성 및 인덱싱
+
 ```python
+from langchain.document_loaders import TextLoader
+from langchain.text_splitter import CharacterTextSplitter
+
+documents = TextLoader("challenge_docs.txt").load()
+splitter = CharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+docs = splitter.split_documents(documents)
+
 embedding_fn = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
 vectorstore = Qdrant(
   collection_name="challenge-collection",
   embedding_function=embedding_fn,
   url="http://localhost:6333"
 )
+
+
 ```
+
+- `all-MiniLM-L6-v2`: HuggingFace SentenceTransformers 기반, 약 80M 파라미터
+- 빠른 속도와 상대적으로 낮은 메모리 사용량으로 실시간 챗봇 서비스에 적합
+- Semantic Textual Similarity(SemSim) 과제에서 검증된 성능
+<br>
+
 #### 4.2. LangChain 통합
 
 ```python
@@ -118,10 +133,36 @@ qa_chain = RetrievalQA.from_chain_type(
 __all__ = ["qa_chain"]
 
 ```
+- 프롬프트 템플릿 구성 전략
+  - 입력에 따라 {context}와 {question} 변수에 값이 자동으로 삽입되는 구조
+  - 해당 템플릿은 출력 형식을 강제하여 LLM이 JSON 외 다른 형식을 출력하지 않도록 유도
+>LangChain의 RetrievalQA 체인은 사용자 질문을 받아 Qdrant 벡터DB로부터 의미적으로 유사한 문서(Context)를 검색한 후, 사전 정의된 PromptTemplate에 삽입하여 LLM에 전달합한다. 이 프롬프트는 JSON 형식으로만 출력되도록 강제하며, 출력 품질을 제어한다. 벡터 검색은 all-MiniLM-L6-v2 SentenceTransformer를 기반으로 하며, top-3 유사 문서를 검색하도록 설정되어 있다
+- 추후 메타데이터 필터링이 필요하다면 아래와 같이 확장 가능함
+
+```py
+search_kwargs = {
+    "k": 3,
+    "filter": {"location": "도시", "category": "제로웨이스트"}
+}
+````
+<br>
+
 #### 4.3. 쿼리 예시
 ```markdown
-사용자 입력: "회사에서 앉아만 있으니 환경을 위해 뭘 하면 좋을까요?"
-→ 관련 키워드: 실내, 스트레칭, 자전거 출근
+사용자 입력:
+"회사에서 앉아만 있으니 환경을 위해 뭘 하면 좋을까요?"
+
+→ LangChain 내부 흐름:
+1. 입력 문장 임베딩 수행 (SentenceTransformer)
+2. Qdrant에서 의미 유사 문서 검색 (Top-3)
+3. 검색된 문서 예시:
+    - "실내에서 할 수 있는 친환경 활동 목록"
+    - "사무직 직군을 위한 탄소 줄이기 습관"
+    - "자전거 및 대중교통 출퇴근 장려 캠페인"
+
+→ PromptTemplate 조합:
+context = 검색된 문서 요약
+question = "회사에서 앉아만 있으니 환경을 위해 뭘 하면 좋을까요?"
 ```
 
 <br>

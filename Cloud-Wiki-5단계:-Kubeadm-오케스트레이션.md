@@ -97,10 +97,8 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 <br>
 
-## 서비스 워크로드 및 전략 & 세부 구성
+## 서비스 워크로드 및 전략 & 구성
 ### 서비스 요소 및 전략 요약
-***
-
   | 요소 | 전략 |
   | -- | -- |
   | 워크로드 | Deployment |
@@ -110,6 +108,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | 복구 전략 | restartPolicy: Always <br>readinessProbe, livenessProbe |
 
 ### 워크로드: Deployment
+  &rarr; **BE, FE, AI 서버가 상태를 유지할 필요가 없고, 롤링 업데이트가 가능한 Deployment 선택!**   
   | 항목 | Deployment | StatefulSet | DaemonSet |
   | -- | -- | -- | -- |
   | 주요 목적 | **무상태 앱**, 웹 서버, **API 서버** 등 | 상태를 유지해야 하는 앱 | 에이전트/로그 수집기 등 |
@@ -120,9 +119,11 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | 재시작 정책 | 새로 생성 (명칭 변경) | 새로 생성 (명칭 동일) | Node 재기동 시 재시작 |
   | 사용 스택 | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Prometheus Node Exporter: 상태 모니터링 <br>Calico: CNI |
 
-  &rarr; **BE, FE, AI 서버가 상태를 유지할 필요가 없고, 롤링 업데이트가 가능한 Deployment 선택!**
 
 ### 확장 방식 (스케일 전략): HPA + Cluster AutoScaler
+  - **HPA로 일정량의 Pod의 리소스 이상을 사용할 때 1차 스케일 아웃,**    
+  - **스케일 아웃된 Pod 이상으로 부하가 올 때 Cluster AutoScaler로 2차 스케일 아웃**    
+
   | 확장 방식 | 방식 (부하가 걸렸을 때) | 장점 | 단점 |
   | -- | -- | -- | -- |
   | HPA | Pod 수 조절 | 자동화, 메트릭 기반 정밀 조절 | Pod 리소스 할당량 고정 |
@@ -130,36 +131,34 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | Cluster AutoScaler | Node 수 조절 | 인프라 자원 최적화 | Pod 스케일 아웃을 먼저 유도해야 효과 있음 |
   | Manual Scaling | 수동으로 Pod 수 조절 <br>(`kubectl scale`) | 제어가 명확 | 자동화 부족, 실시간 대응 불가 |
 
-  - **HPA로 일정량의 Pod의 리소스 이상을 사용할 때 1차 스케일 아웃,**    
-  - **스케일 아웃된 Pod 이상으로 부하가 올 때 Cluster AutoScaler로 2차 스케일 아웃**
 
 ### 스토리지 설정: PV
 - 챌린지 생성 및 인증 시 이미지를 저장해야 하며, 이를 Backend를 거쳐 통신하기 때문에 필수적으로 사용해야 함.
 - 사진 데이터 뿐만 아니라 세션, Redis, Qdrant의 벡터 데이터 또한 저장해야 하기 때문에 PV를 적용함.
 
 ### 수정 권한 전략: 
+- 보안성 유지 차원으로 각 스택 (FE, BE, AI)만 관리 가능하도록 RoleBind를 적용
+- ClusterRoleBind는 스택 관리자가 아닌 인프라 관리자 (@jchanho99, @pieceofizzy) 만 할당
 
 <br>
 
 ---
 
-# ☸️ 설정 명세 (왜? / 어떻게? / 얼마나?)
-
-<br>
-
+## ☸️ 설정 명세 (왜? / 어떻게? / 얼마나?)
 ### 스케일 전략
 
-<br>
-
-## 워크로드 전략 (디플로이먼트 / 스테이트풀셋, 장애 시 대응 방안)
 
 <br>
 
-## 배포 단위
+### 워크로드 전략 (디플로이먼트 / 스테이트풀셋, 장애 시 대응 방안)
 
 <br>
 
-## 기존 도커 이미지 배포에서 argoCD 등 적용 작업
+### 배포 단위
+
+<br>
+
+### 기존 도커 이미지 배포에서 argoCD 등 적용 작업
 
 
 

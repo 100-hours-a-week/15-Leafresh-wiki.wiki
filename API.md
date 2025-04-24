@@ -82,7 +82,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ### 4.2 공통 성공 응답
 
-```json
+```
 {
   "status": 200,
   "message": /* 성공 메세지 */,
@@ -98,7 +98,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ### 4.3 공통 에러 응답
 
-```json
+```
 {
   "status": 4XX or 5XX,
   "message": /* 실패 메세지 */,

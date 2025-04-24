@@ -8,13 +8,13 @@
 ### 1. 팀 서비스 개요 및 외부 지식 활용 필요성 분석
 > 해당 프로젝트에서 기획한 서비스는 사용자 맞춤형 친환경 챌린지 추천 챗봇으로, 두 가지 입력 방식이 존재한다.
 
-1. `/recommendation/form` -> 정형 입력 기반(환경, 직군, 카테고리)
-2. `/recommendation/message` -> 자유 자연어 입력 기반
+1. `/ai/chatbot/recommendation/fom` -> 정형 입력 기반(환경, 직군, 카테고리)
+2. `/ai/chatbot/recommendation/message` -> 자유 자연어 입력 기반
 
 #### 1.1. 외부 데이터 필요성 판단
-  - `/recommendation/form`: 사전 정의된 챌린지 카테고리로 추천이 이뤄지므로 내부 프롬프트 기반 LLM 응답으로 충분하다고 판단
-  - `/recommendation/message`: 사용자 의도가 다양하고 모호한 경우가 많으며, 기존 프롬프트 기반 응답만으로는 정확한 매칭이 어렵다고 판단
-  -  따라서 `/recommendation/message` 경로에는 RAG 구조 도입이 필요함.
+  - `/ai/chatbot/recommendation/fom`: 사전 정의된 챌린지 카테고리로 추천이 이뤄지므로 내부 프롬프트 기반 LLM 응답으로 충분하다고 판단
+  - `/ai/chatbot/recommendation/message`: 사용자 의도가 다양하고 모호한 경우가 많으며, 기존 프롬프트 기반 응답만으로는 정확한 매칭이 어렵다고 판단
+  -  따라서 `/ai/chatbot/recommendation/message` 경로에는 RAG 구조 도입이 필요함.
 <br>
 
 ### 2. RAG 전체 데이터 흐름도 

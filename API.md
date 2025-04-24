@@ -2,9 +2,9 @@ API 설계
 =
 [Leafresh API 설계 바로가기](https://docs.google.com/spreadsheets/d/1fjbgLy26XgWpwD8rlYY179Z9ogdjVgC2CzIwbFQ2C8g/edit?usp=sharing)
 
-## 1. REST 핵심 원칙
+# 1. REST 핵심 원칙
 
-### 1.1 Uniform Interface (일관된 인터페이스)
+## 1.1 Uniform Interface (일관된 인터페이스)
 
 - **명사 기반 URI**
     - 리소스는 도메인 개념 그대로 표현: `/posts`, `/challenges/group/{challengeId}/verifications`
@@ -19,7 +19,7 @@ API 설계
     - `GET`에서 좋아요 증가 같은 부작용 로직 절대 금지
     - `DELETE`는 멱등성 보장 → 여러 번 호출해도 동일한 상태 유지
 
-### 1.2 Stateless (무상태성)
+## 1.2 Stateless (무상태성)
 
 - **요청은 항상 완결된 컨텍스트 포함**
     - `Authorization` 헤더에 토큰, `Accept-Language`, `X-Leafresh-Version` 등 필수 정보 포함
@@ -29,7 +29,7 @@ API 설계
 
 ---
 
-## 2. URI 설계
+# 2. URI 설계
 
 | 설계 요소 | 규칙 및 예시 | 이유 및 고려사항 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ API 설계
 
 ---
 
-## 3. HTTP 메서드 및 상태 코드
+# 3. HTTP 메서드 및 상태 코드
 
 | 메서드 | 용도 | 상태 코드 | 예시 |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ API 설계
 | PATCH | 부분 리소스 수정 | 200, 204, 400, 401, 403, 500 | `PATCH /api/members/nickname` |
 | DELETE | 삭제 | 204, 401, 403, 404, 500 | `DELETE /api/posts/{postId}` |
 
-### 상태 코드 요약
+## 상태 코드 요약
 
 - `200 OK`: 조회, 수정 결과
 - `201 Created`: 생성 성공, `Location` 헤더 포함
@@ -64,9 +64,9 @@ API 설계
 
 ---
 
-## 4. 요청/응답 모델
+# 4. 요청/응답 모델
 
-### 4.1 요청 헤더 및 인증 방식
+## 4.1 요청 헤더 및 인증 방식
 
 Leafresh는 인증 정보를 **HttpOnly + Secure 쿠키** 기반으로 전달하며, JavaScript 접근을 차단해 XSS에 강한 구조로 설계
 
@@ -80,7 +80,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 - `Path=/`: 전체 경로에 쿠키 유효
 - 모든 요청에는 쿠키가 자동 포함되므로, 프론트엔드에서는 withCredentials: true 설정필요
 
-### 4.2 공통 성공 응답
+## 4.2 공통 성공 응답
 
 ```text
 {
@@ -96,7 +96,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 - `message`: 사용자에게 표시할 수 있는 응답 메시지
 - `data`: 실제 리턴할 리소스 또는 결과 값
 
-### 4.3 공통 에러 응답
+## 4.3 공통 에러 응답
 
 ```text
 {
@@ -112,7 +112,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ---
 
-## 5. Validation & 오류 처리
+# 5. Validation & 오류 처리
 
 - **입력 검증**
     - Bean Validation (`@Valid`, `@NotNull`, `@Pattern`)으로 1차 방어
@@ -122,7 +122,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ---
 
-## 6. 보안 강화
+# 6. 보안 강화
 
 | 항목 | 방식 |
 | --- | --- |
@@ -137,7 +137,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ---
 
-## 7. 성능 최적화
+# 7. 성능 최적화
 
 - **좋아요 수 캐싱**: Redis로 캐싱 후 일정 시간마다 비동기 반영
 - **인기 게시글/챌린지 캐싱**: 조회 수/좋아요 기반 캐싱
@@ -147,7 +147,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ---
 
-## 8. 문서화 & 자동화
+# 8. 문서화 & 자동화
 
 - **Swagger 3.0** (OpenAPI)
     - `/swagger-ui.html`
@@ -159,7 +159,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ---
 
-## 9. 모니터링 & 로깅
+# 9. 모니터링 & 로깅
 
 | 항목 | 내용 |
 | --- | --- |
@@ -175,7 +175,7 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 ---
 
-## 10. 테스트 전략
+# 10. 테스트 전략
 
 | 구분 | 도구 | 설명 |
 | --- | --- | --- |

@@ -10,7 +10,7 @@
 > - [컨벤션 룰](#컨벤션-룰)
 > - [트러블 슈팅](#트러블-슈팅)
 > - [ERD](#ERD)
-> - [API](#API)
+> - [API 명세서](#API-명세서)
 > - [배포 환경 및 CI/CD 파이프라인](#배포-환경-및-CI/CD-파이프라인)
 > - [코드 품질 관리 도구](#코드-품질-관리-도구)
 
@@ -118,16 +118,21 @@ deploy |
 <br />
 
 ## ERD
-> [Leafresh ERD](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
-
+- [ERD Cloud](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
+- [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/ERD)
 <br />
 
-## API
+## API 명세서
+- [Google Sheet](https://docs.google.com/spreadsheets/d/1fjbgLy26XgWpwD8rlYY179Z9ogdjVgC2CzIwbFQ2C8g/edit?gid=1123836525#gid=1123836525)
+
 1. [API 인증 흐름](API 인증 흐름 링크)
 2. [API 응답 규격](응답 규격 링크)
 3. [에러 메세지 목록](에러 목록 링크)
 
 <br />
+
+## 기술 검토 및 선정
+- [보러가기]()
 
 ## 배포 환경 및 CI/CD 파이프라인
 > 관련 구성 및 파이프라인 설명 작성

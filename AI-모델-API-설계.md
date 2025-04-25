@@ -73,7 +73,7 @@ AI는 사용자의 챌린지 참여 이력을 바탕으로 간단한 주간 활�
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-1 | 사진 인증 : BE → AI | POST | /ai/image/verifications | 이미지 인증 요청 전송 (이미지 포함)
+1 | 사진 인증 : BE → AI | POST | /ai/image/verification | 이미지 인증 요청 전송 (이미지 포함)
 
 요청 예시
 <pre>
@@ -108,7 +108,7 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-2 | 인증 결과 : AI → BE | POST | /callback/ai/verifications/result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
+2 | 인증 결과 : AI → BE | POST | /callback/ai/image/verification/result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
 
 요청 예시
 <pre>

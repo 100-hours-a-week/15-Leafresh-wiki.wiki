@@ -10,7 +10,7 @@
 
 ## 1. 전체 시스템 아키텍처
 
-1.1. 전체 AI 아키텍처
+- 전체 AI 아키텍처
 
      <img width="850" alt="image" src="https://github.com/user-attachments/assets/6cef00ec-ad8f-40a8-b4e9-c2ee5430df0a" />
 

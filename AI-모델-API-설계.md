@@ -108,7 +108,7 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-2 | 인증 결과 : AI → BE | POST | /callback/ai/image/verification/result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
+2 | 인증 결과 : AI → BE | POST | /api/challenges/{challengeId}/image/verification/result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
 
 요청 예시
 <pre>

@@ -134,15 +134,138 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 # 3. Docker 기반 아키텍처 구성도
 <img width="672" alt="스크린샷 2025-04-24 오후 11 55 17" src="https://github.com/user-attachments/assets/ac27d89d-ed33-43b3-9cb2-1a3555fa248b" />
 
+<br>
+---
 
-# Docker 기반 컨테이너 서비스 구성 명세도
-스택별 
+## 4. Docker 기반 컨테이너 서비스 구성 명세
 
-# Docker 이미지 관리 방식
-- Dockerfile 작성
-- 태깅 규칙
-- Registry 관리 전략 
+### 1. Frontend (Next.js)
 
-# Docker 배포 전략 
-- 컨테이너 실행 방식 
+- **언어/프레임워크**: JavaScript / Next.js 13+
+- **기반 이미지**: `node:18-alpine`
+- **포트**: `3000`
+- **컨테이너 동작 방식**:
+  - `npm run build` → 정적 파일 생성
+  - Nginx 또는 Cloud Run에서 정적 파일 서빙
+- **Docker 특징**:
+  - `.dockerignore`에 `.next`, `node_modules` 포함
+  - 멀티 스테이지 빌드로 용량 최적화
+- **운영 환경**: Cloud Run
+
+### 2. Backend (Spring Boot)
+
+- **언어/프레임워크**: Java 21 / Spring Boot 3
+- **기반 이미지**: `openjdk:21-slim`
+- **포트**: `8080`
+- **컨테이너 동작 방식**:
+  - Gradle 또는 Maven으로 JAR 빌드
+  - `ENTRYPOINT ["java", "-jar", "app.jar"]`
+- **Docker 특징**:
+  - 빌드 JAR만 포함된 경량 이미지
+  - 환경변수로 DB/Redis 등 외부 연동
+- **운영 환경**: Cloud Run
+
+### 3. AI 인증 서버 (FastAPI + vLLM)
+
+- **언어/프레임워크**: Python 3.10 / FastAPI / vLLM
+- **기반 이미지**: `nvcr.io/nvidia/pytorch:23.10-py3` *(GPU 지원)*
+- **포트**: `8000`
+- **컨테이너 동작 방식**:
+  - `uvicorn main:app --host 0.0.0.0 --port 8000`
+  - vLLM 모델 로드 후 API 서빙
+- **Docker 특징**:
+  - 모델 가중치 미포함 (볼륨 마운트 또는 GCS에서 로딩)
+  - GPU 드라이버 연동 필요 (`--gpus all`)
+- **운영 환경**: GCE (GPU 인스턴스)
+
+### 4. AI 챗봇 서버 (FastAPI + 통합 모델)
+
+- **언어/프레임워크**: Python 3.10 / FastAPI
+- **기반 이미지**: `nvcr.io/nvidia/pytorch:23.10-py3`
+- **포트**: `8001`
+- **컨테이너 동작 방식**:
+  - 하나의 모델로 챗봇, 피드백, 검열 API 제공
+  - `uvicorn app:app --port 8001`
+- **Docker 특징**:
+  - Qdrant와 내부 네트워크 통신 필요
+  - 모델은 사전 로딩 (또는 Redis/Qdrant 연동)
+- **운영 환경**: GCE (GPU 인스턴스)
+
+### 5. Qdrant (벡터 DB)
+
+- **기반 이미지**: `qdrant/qdrant:latest`
+- **포트**: `6333`
+- **컨테이너 동작 방식**:
+  - `/qdrant/storage` 경로에 볼륨 마운트
+  - FastAPI 서버에서 HTTP API로 질의
+- **Docker 특징**:
+  - CPU 인스턴스에서 실행 가능
+  - 내부 네트워크 기반 통신 고려
+- **운영 환경**: GCE 
+
+### 6. MySQL
+
+- **기반 이미지**: `mysql:8.0`
+- **포트**: `3306`
+- **컨테이너 동작 방식**:
+  - `MYSQL_ROOT_PASSWORD` 등 환경 변수 설정
+  - 로컬 개발/테스트용
+- **Docker 특징**:
+  - 초기 데이터는 볼륨 또는 `init.sql` 로딩
+- **운영 환경**: 개발환경용 Docker
+
+
+### 7. Redis
+
+- **기반 이미지**: `redis:7.2`
+- **포트**: `6379`
+- **컨테이너 동작 방식**:
+  - 세션 캐시, 타임딜 메시지 큐 등 처리
+- **Docker 특징**:
+  - 백엔드와 동일 VPC 내에서 동작
+- **운영 환경**: GCE 
+
+<br>
+---
+
+## 5. Docker 이미지 관리 방식
+
+### 5.1 Dockerfile 작성 규칙
+
+- **멀티 스테이지 빌드**를 적극 활용하여 이미지 크기 최소화 및 보안 강화
+- **공식 Base Image 사용** (예: `node:18-alpine`, `openjdk:21-slim`, `python:3.10-slim`)
+- `WORKDIR`, `COPY`, `RUN`, `CMD` 순으로 작성하여 **가독성 및 유지보수 용이성** 확보
+- 환경변수는 `ARG`와 `ENV`로 명확히 구분
+- `.dockerignore`를 활용해 빌드 컨텍스트 최소화 (예: `.git`, `node_modules`, `__pycache__`)
+- 애플리케이션 실행 포트 및 `HEALTHCHECK` 명시 
+
+
+### 5.2 태깅(Tagging) 규칙
+
+- `latest`는 **로컬 개발 또는 테스트 전용**으로 사용
+- 배포용 이미지는 **명시적인 버전 태그**를 사용 
+  - 예시: `v1.0.0`, `v1.1.0`, `v1.1.1`
+- Git과 연동된 **재현 가능한 태그 정책** 적용:
+  - `prod-v{version}`: 운영 배포용
+  - `dev-{브랜치명}`: 기능 브랜치 테스트용
+  - `commit-{hash}`: 빌드 재현성 확보용
+- CI/CD 파이프라인 내에서 태그 자동 생성 및 적용
+
+
+### 5.3 이미지 레지스트리 관리 전략
+
+- **Google Artifact Registry (GAR)** 사용  
+  - 위치: `gcr.io/leafresh/{service-name}:{tag}`
+  - 서비스 단위 디렉토리 구조 적용: `frontend/`, `backend/`, `ai`
+- **Private Registry 설정**으로 외부 접근 제한
+- **IAM 기반 권한 관리**: Cloud Run, GCE, Cloud Build 등 필요한 주체에만 Pull 권한 부여
+- **자동 빌드/푸시** 연동:
+  - GitHub Actions 등 CI에서 이미지 빌드 → GAR에 푸시
+  - 브랜치/tag 조건에 따라 프로덕션/스테이징 구분
+- **보안 설정 강화**:
+  - GAR의 취약점 스캐닝(Vulnerability Scanning) 활성화
+  - 필요 시 이미지 서명(Notary v2) 적용
+
+# 6. 기술 구성 및 배포전략
+(진행중) 
 

@@ -149,7 +149,7 @@ prompt = PromptTemplate(
     "status": 200,
     "message": "성공!",
     "data": {
-            "recommand": "...",
+            "recommend": "...",
             "challenges": [
             {"title": "...", "description": "..."},
             {"title": "...", "description": "..."},

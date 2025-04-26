@@ -14,7 +14,7 @@
 - [개발 일정](#개발-일정)
 - [아키텍처 구조](#아키텍처-구조)
 - [ERD](#ERD)
-- [API 명세서](#API-명세서)
+- [API](#API)
 - [링크 정리](#Link)
 - [하위 위키 보기](#하위-위키-보기)
 
@@ -80,7 +80,7 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 
 ## ERD
 - [ERD Cloud](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
-- [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/ERD)
+- [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend:-ERD-%EC%84%A4%EA%B3%84)
 <br>
 
 ## API 명세서

@@ -37,7 +37,7 @@ API 설계
 | 복수형 컬렉션 | `/challeges/group`, `/products` | 일관성, Swagger 자동화에 유리 |
 | 계층 구조 | `/posts/{postId}/comments` | 종속 관계 명확하게 표현 |
 | 하이픈 구분 | `/s3/images/presigned-url` | snake_case, camelCase 지양 |
-| 필터/정렬 | `/posts?category=event&page=2&size=10&sort=latest` | ORM 바인딩 활용 시 SQL Injection 예방 가능 |
+| 필터/정렬 | `ex) /api/challenges/group?input="검색값"&cateogry="제로웨이스트"&cursorId=10` | ORM 바인딩 활용 시 SQL Injection 예방 가능 |
 | 특수 작업 | `/challenges/group/{challengeId}` (PATCH) | 명확한 목적 구분, PUT/PATCH 동작과 분리 |
 
 ---
@@ -49,7 +49,7 @@ API 설계
 | GET | 조회 | 200, 204, 404, 500 | `GET /api/challenges/group/{challengeId}` |
 | POST | 생성 | 200, 201, 400, 401, 403, 500 | `POST /api/comments` |
 | PUT | 전체 리소스 교체 | 200, 400, 401, 403, 404, 500 | `PUT /api/posts/{postId}/comments/{commentId}` |
-| PATCH | 부분 리소스 수정 | 200, 204, 400, 401, 403, 500 | `PATCH /api/members/nickname` |
+| PATCH | 부분 리소스 수정 | 200, 204, 400, 401, 403, 500 | `PATCH /api/members` |
 | DELETE | 삭제 | 204, 401, 403, 404, 500 | `DELETE /api/posts/{postId}` |
 
 ## 상태 코드 요약

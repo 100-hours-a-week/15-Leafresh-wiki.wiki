@@ -285,7 +285,7 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenges
 
-<img width="634" alt="image" src="https://github.com/user-attachments/assets/be9af2f8-184f-45fc-a5eb-29b11464d6f4" />
+<img width="612" alt="image" src="https://github.com/user-attachments/assets/48fb8351-cd4e-465c-913c-4093cfb8ca0c" />
 
 **요일별로 제공되는 개인 인증 챌린지의 메타 정보를 저장하는 테이블**
 

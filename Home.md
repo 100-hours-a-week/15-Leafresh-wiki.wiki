@@ -83,8 +83,9 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, etc.
 - [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend:-ERD-%EC%84%A4%EA%B3%84)
 <br>
 
-## API 명세서
+## API
 - [Google Sheet](https://docs.google.com/spreadsheets/d/1fjbgLy26XgWpwD8rlYY179Z9ogdjVgC2CzIwbFQ2C8g/edit?gid=1123836525#gid=1123836525)
+- [Best Practice 문서](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend:-API-%EC%84%A4%EA%B3%84)
 <br>
 
 ## Link

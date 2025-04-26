@@ -163,15 +163,22 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 | 항목 | 내용 |
 | --- | --- |
-| **로깅** | GCP Cloud Logging(Google Cloud Ops Agent) 기반의 구조화 로그 수집 및 분석<br>- 모든 요청에 Correlation ID 부여<br>- JSON 기반 로그 포맷 채택 |
-| **모니터링 도구** | Prometheus + Grafana를 사용하여 시스템 지표 실시간 모니터링 |
-| **알림 도구** | Discord Webhook을 통해 운영 이벤트 실시간 전송 (에러, 경고, 성능 임계 등) |
+| **로깅** | Google Cloud Ops Agent를 GCE 인스턴스에 설치하여 애플리케이션 로그를 Cloud Logging으로 전송- 모든 요청에 Correlation ID 부여- JSON 기반 구조화 로그 포맷 채택 |
+| **모니터링 도구** | Ops Agent를 통해 GCE 메트릭을 Cloud Monitoring으로 수집하고, 추가로 Prometheus + Grafana를 통해 애플리케이션 지표 시각화 |
+| **알림 도구** | Cloud Monitoring의 Alerting 기능과 Discord Webhook을 연동하여, 에러/지연/성능 이슈 발생 시 실시간 알림 전송 |
 
-- Cloud Logging (GCP) → 애플리케이션 로그 및 Spring Boot 로그 수집
-- Ops Agent → 로그/메트릭을 GCP로 전송
-- Prometheus → 애플리케이션 및 인프라 지표 수집 (e.g. CPU, Redis 통계 등)
-- Grafana → Prometheus 기반 시각화 대시보드
-- Discord Webhook → 알림 전송
+## 세부 구조 요약
+
+- **Ops Agent (GCE)**:
+    - `gcloud` 명령어로 설치
+    - 애플리케이션 로그 → **Cloud Logging**
+    - 시스템/앱 메트릭 → **Cloud Monitoring**
+- **Cloud Monitoring**:
+    - 모니터링 + **Alerting 규칙 설정**
+    - Discord Webhook 연동하여 **Slack 대체 알림 시스템 구축**
+- **Prometheus + Grafana** *(보조 시스템)*:
+    - 인프라 및 앱의 **세부 지표 수집 및 커스텀 대시보드 구성**
+    - (예: Redis 캐시 히트율, JVM 메트릭 등)
 
 ---
 

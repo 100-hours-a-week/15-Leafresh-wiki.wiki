@@ -12,8 +12,11 @@
 
 1.1. 전체 AI 아키텍처
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/6cef00ec-ad8f-40a8-b4e9-c2ee5430df0a" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/c0209e7c-83e7-4843-950a-67d72e5eab78" />
 
+1.2. 이미지 모델 세부 아키텍처
+
+1.3. 텍스트 모델 세부 아키텍처
 
 
 <br>

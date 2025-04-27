@@ -840,17 +840,13 @@ Leafresh 프로젝트는 Spring Boot 기반의 REST API 서버와 Redis, SQS 등
 | 기준 | IntelliJ IDEA (Ultimate/Community) | VS Code | Eclipse |
 | --- | --- | --- | --- |
 | 1. 개발 생산성 | 자동완성, 리팩토링, 테스트 도구 매우 강력Spring 전용 기능 풍부 | △ Java 지원은 일부 확장 필요기본은 TypeScript, Node.js 중심 | ◐ 전통적 Java IDE이나 자동완성/디버깅은 IntelliJ에 비해 느림 |
-| 2. 팀의 숙련도 / 친숙도 | Java/Spring 개발자 사이에서 사실상 표준
-Spring Boot 설정 UI 친숙 | 프론트 개발자에 친숙
-백엔드에서는 보조용으로 사용 가능 | ◐ 일부 Java 개발자에게 익숙 |
+| 2. 팀의 숙련도 / 친숙도 | Java/Spring 개발자 사이에서 사실상 표준<br>Spring Boot 설정 UI 친숙 | 프론트 개발자에 친숙<br>백엔드에서는 보조용으로 사용 가능 | ◐ 일부 Java 개발자에게 익숙 |
 | 3. 플러그인 / 확장성 | Docker, Swagger, Redis, Lombok, Key Promoter 등 다양한 플러그인 | Prettier, ESLint 등 프론트 중심 확장 강점 | ◐ 플러그인 생태계는 있음, 최신 기술 연동은 느림 |
 | 4. 협업 기능 | ◐ Code With Me로 공동 편집 지원(Live Share보단 기능 제한적) | Live Share 등 협업 강점 | 거의 없음 |
-| 5. 성능 / 자원 사용량 | △ 상대적으로 무겁지만 최신 하드웨어에서는 쾌적M1 맥 최적화 지속 개선 중 | 가볍고 빠름 | 느리고 UI 반응 속도 낮음 |
+| 5. 성능 / 자원 사용량 | △ 상대적으로 무겁지만 최신 하드웨어에서는 쾌적<br>M1 맥 최적화 지속 개선 중 | 가볍고 빠름 | 느리고 UI 반응 속도 낮음 |
 | 6. 언어/프레임워크 지원 | Spring Boot, Spring Security, JPA, Redis 등 자동설정, 코드 네비게이션 우수 | △ Java, Spring 관련 플러그인은 존재하지만 기본 지원은 약함 | ◐ 전통적 Java 프로젝트에 최적화 |
 | 7. 버전 관리 도구 연동 | GitHub, GitLab, Bitbucket 연동 우수브랜치 비교, Diff UI 우수 | Git 연동 편리 | ◐ Git 연동은 있지만 사용성은 떨어짐 |
-| 8. 라이선스 및 비용 | Ultimate 유료
-Community 무료
-학생 인증 시 Ultimate 1년 무료 사용 가능 | 무료, MIT 오픈소스 | 무료 |
+| 8. 라이선스 및 비용 | Ultimate 유료<br>Community 무료<br>학생 인증 시 Ultimate 1년 무료 사용 가능 | 무료, MIT 오픈소스 | 무료 |
 | 9. 운영 체제 호환성 | Mac / Windows / Linux 모두 최적화 지원 | 동일 | 동일 |
 
 ### 3. Leafresh에 IntelliJ가 적합한 이유

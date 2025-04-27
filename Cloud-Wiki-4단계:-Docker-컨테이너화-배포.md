@@ -134,20 +134,9 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 <br>
 
-# 🌐 전체 아키텍처 흐름 문서화
+## 1. 주요 구성 요소 및 역할
 
-## 1. 개요
-
-본 시스템은 **Google Cloud Platform(GCP)** 기반으로 구축된 **컨테이너 오케스트레이션 아키텍처**입니다.
-- **GCE(Managed Instance Group)** 기반의 컨테이너 배포
-- **GPU 인스턴스를 활용한 AI 서버 운영**
-- **Cloud Monitoring, Secret Manager, Artifact Registry 연동**
-- **Auto Scaling 및 Health Check 기반 안정성 확보**
-- **Pub/Sub, Cloud Storage를 통한 비동기 데이터 처리**
-
-## 2. 주요 구성 요소 및 역할
-
-### 2.1 네트워크 및 리소스 배치
+### 1.1 네트워크 및 리소스 배치
 
 - **VPC**  
   - `asia-northeast3 (Seoul)` 리전에 구성
@@ -163,7 +152,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - **Cloud DNS**  
   - 사용자 도메인 요청을 HTTPS Load Balancer로 연결
 
-### 2.2 인프라 오토스케일링 및 보안
+### 1.2 인프라 오토스케일링 및 보안
 
 - **Managed Instance Group (MIG)**  
   - Frontend(Next.js), Backend(Spring Boot) 인스턴스 자동 스케일링
@@ -173,7 +162,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 서비스 계정 별 최소 권한 원칙 적용
   - 컨테이너 구동 시 Secret Manager를 통해 민감정보 (DB 비밀번호, API 키 등) 안전하게 주입
 
-### 2.3 CI/CD 및 배포 흐름
+### 1.3 CI/CD 및 배포 흐름
 
 - **개발 프로세스**  
   - 개발자가 GitHub에 소스코드 Push
@@ -183,7 +172,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - Docker Image 빌드 및 Artifact Registry에 Push
   - 최신 이미지를 MIG 인스턴스에 배포
 
-### 2.4 모니터링 및 알림
+### 1.4 모니터링 및 알림
 
 - **Ops Agent**  
   - 각 GCE 인스턴스에 설치하여 메트릭 및 로그 수집
@@ -192,9 +181,9 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 서비스 메트릭 및 에러 로그 수집 및 분석
   - Cloud Monitoring Alerting 기능을 이용해 Discord로 알림 전송
 
-## 3. 서비스 Tier 및 구성 요소 상세
+## 2. 서비스 Tier 및 구성 요소 상세
 
-### 3.1 Frontend Tier (Next.js)
+### 2.1 Frontend Tier (Next.js)
 
 - **역할**: 사용자 인터페이스 제공, SSR(Server Side Rendering) 지원
 - **환경**: GCE (MIG) 기반 배포
@@ -203,7 +192,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - HTTPS Load Balancer를 통해 외부 사용자 접근 지원
   - Secret Manager를 통해 외부 API Key 등 민감 정보 관리
 
-### 3.2 Backend Tier (Spring Boot)
+### 2.2 Backend Tier (Spring Boot)
 
 - **역할**: 사용자 인증, 챌린지 로직, AI 서버 연동 처리
 - **환경**: GCE (MIG) 기반 배포
@@ -212,7 +201,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 환경변수를 통해 DB(MySQL), Redis, Pub/Sub, Storage 연동
   - Secret Manager를 통한 DB/Redis 인증 정보 관리
 
-### 3.3 AI 인증 서버 (FastAPI + vLLM)
+### 2.3 AI 인증 서버 (FastAPI + vLLM)
 
 - **역할**: 챌린지 인증 결과 생성 (LLM 기반 인퍼런스)
 - **환경**: GCE(GPU 인스턴스)
@@ -221,7 +210,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - FastAPI + vLLM 조합으로 고속 응답 제공
   - 내부 TCP Load Balancer를 통해 Backend와 통신
 
-### 3.4 AI 챗봇 서버 (FastAPI + AI Model)
+### 2.4 AI 챗봇 서버 (FastAPI + AI Model)
 
 - **역할**: 챗봇 응답 생성, 챌린지 추천 검열, 피드백 처리
 - **환경**: GCE(GPU 인스턴스)
@@ -230,7 +219,12 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - Redis, Qdrant와 내부 통신
   - GPU 리소스를 효율적으로 사용
 
-### 3.5 데이터베이스 Tier
+- **Qdrant (Vector DB)**
+  - 역할: 챌린지 추천, 챗봇 벡터 검색 기능 제공
+  - 환경: GPU 인스턴스 내 컨테이너로 배포
+  - 특징: FastAPI 기반 AI 서버와 연동
+
+### 2.5 데이터베이스 Tier
 
 - **MySQL**
   - 역할: 사용자 및 챌린지 데이터를 저장
@@ -241,11 +235,6 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 역할: 세션 캐시, 타임딜 메시지 큐 처리
   - 환경: GCE 인스턴스 내부 컨테이너로 운영
   - 특징: 빠른 응답성과 장애 복구를 위해 독립 구성
-
-- **Qdrant (Vector DB)**
-  - 역할: 챌린지 추천, 챗봇 벡터 검색 기능 제공
-  - 환경: GPU 인스턴스 내 컨테이너로 배포
-  - 특징: FastAPI 기반 AI 서버와 연동
 
 ### 3.6 비동기 데이터 처리
 
@@ -259,7 +248,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 ---
 
-## 4. Docker 기반 컨테이너 서비스 구성 명세
+## 3. Docker 기반 컨테이너 서비스 구성 명세
 
 ### 1. Frontend (Next.js)
 
@@ -356,9 +345,9 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 <br>
 
-## 5. Docker 이미지 관리 방식
+## 4. Docker 이미지 관리 방식
 
-### 5.1 Dockerfile 작성 규칙
+### 4.1 Dockerfile 작성 규칙
 
 - **멀티 스테이지 빌드**를 적극 활용하여 이미지 크기 최소화 및 보안 강화
 - **공식 Base Image 사용** (예: `node:18-alpine`, `openjdk:21-slim`, `python:3.10-slim`)
@@ -368,7 +357,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - 애플리케이션 실행 포트 및 `HEALTHCHECK` 명시 
 
 
-### 5.2 태깅(Tagging) 규칙
+### 4.2 태깅(Tagging) 규칙
 
 - `latest`는 **로컬 개발 또는 테스트 전용**으로 사용
 - 배포용 이미지는 **명시적인 버전 태그**를 사용 
@@ -380,7 +369,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - CI/CD 파이프라인 내에서 태그 자동 생성 및 적용
 
 
-### 5.3 이미지 레지스트리 관리 전략
+### 4.3 이미지 레지스트리 관리 전략
 
 - **Google Artifact Registry (GAR)** 사용  
   - 위치: `gcr.io/leafresh/{service-name}:{tag}`
@@ -394,6 +383,6 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - GAR의 취약점 스캐닝(Vulnerability Scanning) 활성화
   - 필요 시 이미지 서명(Notary v2) 적용
 
-# 6. 기술 구성 및 배포전략
+# 5. 기술 구성 및 배포전략
 (진행중) 
 

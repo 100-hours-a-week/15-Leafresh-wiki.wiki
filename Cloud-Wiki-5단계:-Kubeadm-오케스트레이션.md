@@ -60,7 +60,8 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 ---
 
 # 🖼️ Kubeadm 클러스터 아키텍처
-![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/dd54d246-7993-4f38-b243-7359ace3fcfa)
+![andrea jeon(전찬호)-leafresh-kubeadm](https://github.com/user-attachments/assets/518473aa-9708-4ebf-aec3-3707f109a610)
+
 
 <br>
 
@@ -102,7 +103,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | 요소 | 전략 |
   | -- | -- |
   | 워크로드 | Deployment |
-  | 확장 방식 | HPA + Metric Server |
+  | 확장 방식 | HPA |
   | 배포 방식 | Helm Chart &rarr; ArgoCD를 이용한 GitOps 배포 |
   | 롤링 업데이트 | RollingUpdate 전략 |
   | 복구 전략 | restartPolicy: Always <br>readinessProbe, livenessProbe |
@@ -144,26 +145,148 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 ---
 
-## ☸️ 설정 명세 (왜? / 어떻게? / 얼마나?)
-### 네트워크 구성
+# ☸️ 설정 명세 & 실행 코드 (왜? / 어떻게? / 얼마나?)
 
-<br>
+## ✅ 네트워크 구성 (CIDR, Service, Ingress)
 
-### 워크로드 전략 (디플로이먼트 / 스테이트풀셋, 장애 시 대응 방안)
-디플로이먼트
-레플리카
+### 왜?
+- 서비스 접근 제어 및 외부/내부 트래픽을 분리하여 보안성과 유연성을 강화하기 위함.
+- Pod 간 통신은 내부 DNS를 통해 연결하고, 외부 노출은 Ingress Controller를 통해 통합 관리하기 위함.
 
-<br>
+### 어떻게?
+- **Service**: `ClusterIP`로 설정하여 클러스터 내부 통신 전용 구성
+- **Ingress**: NGINX Ingress Controller를 통해 외부 트래픽 수신
+  - 경로 기반(Path-based) 라우팅 (`/`, `/api`, `/ai`)
+  - cert-manager를 통한 Let's Encrypt TLS(HTTPS) 적용
+  - 외부 IP는 AWS Route53 + Elastic IP 연결
 
-### 스케일 전략
+| 항목 | 구성 |
+|------|------|
+| Service Type | ClusterIP |
+| Ingress Controller | nginx-ingress (NodePort로 노출) |
+| TLS 인증서 | cert-manager + Let's Encrypt |
+| 외부 도메인 연결 | AWS Route53 A레코드 → EIP |
 
-<br>
-
-### 기존 도커 이미지 배포에서 argoCD 등 적용 작업
-
-
-<br>
+### 얼마나?
+- Namespace 별(DEV, STAGE, PROD) 분리 운영
+- 모든 서비스(FE, BE, AI)는 별도 Ingress 경로로 분리 매핑
 
 ---
 
-# 👨‍💻 실행 코드 명세
+## ✅ 워크로드 전략 (Deployment / StatefulSet, 장애 시 대응 방안)
+
+### 왜?
+- 무중단 배포, 자동 복구, 수평 확장이 용이한 구조를 위해 `Deployment` 리소스를 사용.
+
+### 어떻게?
+- **Deployment**로 모든 워크로드 운영
+- 장애 발생 시:
+  - `restartPolicy: Always`로 Pod 자동 재시작
+  - `readinessProbe`, `livenessProbe` 설정으로 헬스 체크 및 문제 감지
+
+| 항목 | 설정 |
+|------|------|
+| 워크로드 타입 | Deployment |
+| 장애 대응 | restartPolicy: Always, Liveness/Readiness Probe 설정 |
+| 배포 전략 | RollingUpdate 방식 (무중단 배포) |
+
+### 얼마나?
+- 초기 레플리카 수: FE(2개), BE(3개), AI(2개)
+- 필요에 따라 동적으로 HPA로 확장 가능
+
+---
+
+## ✅ 스케일 전략
+
+### 왜?
+- 트래픽 부하에 따라 Pod 수를 자동으로 조정하여 비용 효율성과 안정성을 확보하기 위함.
+
+### 어떻게?
+- **Horizontal Pod Autoscaler (HPA)** 적용
+- **Metrics Server**를 설치하여 Pod CPU 사용률 모니터링
+- CPU 사용률 70% 초과 시 Pod 수 자동 확장
+
+| 항목 | 설정 |
+|------|------|
+| 스케일 방법 | HPA (CPU 기준 스케일 아웃/인) |
+| 스케일 트리거 | CPU 70% 초과 시 Pod 증가 |
+| 모니터링 도구 | Metrics Server |
+
+### 얼마나?
+- 기본 2~3개의 Pod로 운영
+- 최대 5배 이상 확장 가능 (HPA maxReplicas 설정)
+
+---
+
+## ✅ CI / CD
+
+### 왜?
+- 자동화된 배포를 통해 빠르고 일관된 업데이트를 제공하고, 수작업 오류를 방지하기 위함.
+
+### 어떻게?
+- **CI**: GitHub Actions
+  - Helm Chart 패키징 및 GitHub Repository 자동 Push
+- **CD**: ArgoCD
+  - Helm Chart를 GitOps 방식으로 Kubernetes 클러스터에 자동 배포
+  - ArgoCD Sync 및 Health 상태 모니터링 지원
+
+| 항목 | 설정 |
+|------|------|
+| CI 도구 | GitHub Actions |
+| CD 도구 | ArgoCD |
+| 배포 방식 | Helm Chart 기반 GitOps |
+| 롤백 지원 | Helm rollback, kubectl rollout undo, ArgoCD Sync History rollback |
+
+### 얼마나?
+- DEV → STAGE → PROD 세 가지 환경에 동일한 배포 파이프라인 구성
+- 모든 변경사항은 GitOps로 관리, 수동 개입 최소화
+
+---
+
+## ✅ 롤백 전략 (Helm / kubectl / ArgoCD)
+
+### 왜?
+- 장애 발생 시 빠르게 이전 정상 상태로 복구하여 서비스 다운타임 최소화하기 위함.
+
+### 어떻게?
+- **Helm 롤백**:
+  - 이전 Helm Release revision으로 롤백
+  ```bash
+  helm list -n [namespace]
+  helm history [release-name] -n [namespace]
+  helm rollback [release-name] [revision-number] -n [namespace]
+  ```
+- **kubectl 롤백**:
+  - Deployment 수준에서 최근 정상 버전으로 롤백
+  ```bash
+  kubectl rollout history deployment/[deployment-name] -n [namespace]
+  kubectl rollout undo deployment/[deployment-name] -n [namespace]
+  ```
+- **ArgoCD 롤백**:
+  - UI에서 `App → History → Rollback` 클릭
+  - 또는 CLI로 롤백 실행
+
+### 얼마나?
+- Helm Release 기준 5개 이상의 revision 히스토리 유지
+- Deployment rollout revision도 기본 10개 이상 기록
+- ArgoCD 자동화된 rollback history 지원 (수 분 내 복구 가능)
+
+---
+
+# 📋 전체 아키텍처 요약 흐름
+
+```
+개발자 커밋 (GitHub)
+  ↓
+GitHub Actions (Helm Chart 빌드 & Push)
+  ↓
+GitHub Repository
+  ↓
+ArgoCD (Helm Chart GitOps Sync)
+  ↓
+Kubernetes 클러스터 (DEV, STAGE, PROD Namespace)
+  ↓
+Deployment → Service (ClusterIP) → Ingress Controller
+  ↓
+사용자 접근 (AWS Route53 + Elastic IP + Let's Encrypt TLS)
+```

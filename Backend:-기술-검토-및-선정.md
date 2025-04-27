@@ -363,7 +363,7 @@
 | 항목 | MySQL | Redis | PostgreSQL | MongoDB |
 | --- | --- | --- | --- | --- |
 | 운영 경험 | 성숙된 RDBMS, 운영 사례 풍부 | Redis Insight, CLI 기반 운영 경험 다수 | △ 도구 다양 | △ Compass 등 사용 |
-| 모니터링 | Prometheus, Percona, Cloud SQL | Redis Insight, Grafana 연동 (출처) | pgAdmin, Prometheus | Atlas UI, CloudWatch |
+| 모니터링 | Prometheus, Percona, Cloud SQL | Redis Insight, Grafana 연동 | pgAdmin, Prometheus | Atlas UI, CloudWatch |
 | 백업 전략 | Binary Log + 스냅샷 | RDB + AOF 방식, 스냅샷 가능 | WAL 기반 백업 | MongoDB Ops Mgr 사용 가능 |
 
 ### 9. 라이센스 및 도입 비용

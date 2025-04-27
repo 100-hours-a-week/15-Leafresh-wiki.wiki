@@ -373,7 +373,7 @@
 | 라이선스 | GPL v2 (무료) ([출처](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)) | BSD / MIT (오픈소스) | 오픈소스 | X 종량제 과금 (AWS) |
 | 상용화 지원 | Aurora MySQL, Cloud SQL 등 | Redis Enterprise 제공 | EDB, AWS RDS 지원 | AWS에서 제공 |
 
-### 결론: 왜 MySQL 8.0.41 & Redis 인가?
+### 10. 결론: 왜 MySQL 8.0.41 & Redis 인가?
 
 - 복잡한 엔티티 간 정규화 관계와 트랜잭션 중심의 Leafresh 도메인 특성에 따라 **MySQL 8.0.41은 안정적이고 확장 가능한 선택**
 - 인증 피드백, 타임딜, 좋아요 수 등 **실시간 고성능 처리 요구**에 맞춰 **Redis의 캐시 및 Pub/Sub 구조**가 적합
@@ -438,7 +438,7 @@
 | 단체 챌린지 생성 검열 | FE → BE → AI | AI → BE → FE (POST) | 단계적 흐름, 사용자 기다림 UX가 자연스러움 |
 | 피드백 요청 | FE → BE → AI | AI → BE → FE (SSE) | 처리 완료 시점 알림 UI 제공이 목적 |
 
-### 결론: SSE(Server-Sent Events) 선정 이유
+### 6. 결론: SSE(Server-Sent Events) 선정 이유
 
 - Leafresh 서비스 구조는 **단방향 서버 → 클라이언트 알림 구조가 대부분**
 - 실시간성이 필요한 피드백, 챗봇, 이미지 검증 응답 등은 **서버 이벤트 기반 응답**이 적합
@@ -987,7 +987,7 @@ Community 무료
 > Leafresh는 IntelliJ 기반 개발 환경을 사용하므로, Gradle 연동 시 자동 의존성 인식, Build 설정, 테스트 실행이 원활합니다.
 > 
 
-### 결론: Leafresh 프로젝트에 Gradle이 적합한 이유
+### 9. 결론: Leafresh 프로젝트에 Gradle이 적합한 이유
 
 - **Spring Boot + 멀티모듈** 구조에 적합한 빌드 성능과 유연성
 - **기존 경험 기반** 빠른 온보딩과 오류 대응 가능

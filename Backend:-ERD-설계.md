@@ -347,7 +347,8 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenge_verifications
 
-<img width="966" alt="image" src="https://github.com/user-attachments/assets/f59b5cee-91ca-4fa5-b01d-89ca59fc2d2b" />
+<img width="945" alt="스크린샷 2025-04-28 오전 12 55 15" src="https://github.com/user-attachments/assets/07ad49e3-1596-49e0-a2bb-19a8be7750a6" />
+
 
 **회원이 참여한 개인 챌린지에 대해 제출한 인증 데이터를 저장하는 테이블**
 
@@ -363,7 +364,7 @@ products | purchase_count | 상품 구매 수량
     - member_id, personal_challenge_id는 각각 사용자와 챌린지 메타 정보에 대한 참조로 관계 명확화
 2. AI 인증 연동 고려
     - 상태(status)는 Enum 클래스에서 관리하며, AI 검증 로직 연동 시에도 유연하게 처리 가능
-    - processed_at은 인증 결과가 결정된 시각으로, 승인 이후 추가 작업(포인트 지급, 알림 전송 등) 조건 체크에 활용
+    - verified_at은 인증 결과가 결정된 시각으로, 승인 이후 추가 작업(포인트 지급, 알림 전송 등) 조건 체크에 활용
 3. 정규화 기준 충족
     - 인증 기록은 챌린지 정의와 별개로 관리하여 중복 없이 확장 가능
     - 텍스트와 이미지 필드는 TEXT로 저장하여 유동적인 입력량 대응
@@ -518,7 +519,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_verifications
 
-<img width="876" alt="image" src="https://github.com/user-attachments/assets/12072dbc-009c-43de-8473-1d930a032004" />
+<img width="959" alt="스크린샷 2025-04-28 오전 12 54 45" src="https://github.com/user-attachments/assets/6563b46a-1f43-4b00-96b2-ce7c579a3cd9" />
 
 **단체 챌린지 참여자가 제출한 인증 정보를 저장하는 테이블. 이미지와 텍스트로 구성된 인증 콘텐츠와 상태를 관리하며, AI에 의한 승인 결과 저장 기능을 지원함**
 
@@ -526,7 +527,7 @@ products | purchase_count | 상품 구매 수량
 
 - 이 테이블은 단체 챌린지에 참여한 사용자가 특정 날짜에 제출한 인증 정보를 기록함
 - 인증은 참여 이력(participant_record_id) 기준으로 연결되며, 인증 결과는 상태(status)로 판단됨
-- 인증은 이미지와 텍스트로 구성되며, 검토 완료 시간(processed_at)을 통해 인증 승인 시점을 추적할 수 있음
+- 인증은 이미지와 텍스트로 구성되며, AI 인증 완료 시간(verified_at)을 통해 인증 승인 시점을 추적할 수 있음
 - 인증은 단순 업로드뿐 아니라 AI 기반 자동 검토 또는 관리자 수동 검토를 포함한 승인/반려 프로세스를 포함함
 - 인증 내역을 기반으로 사용자별 통계(성공률, 인증 빈도) 생성, 챌린지별 인증 성공률 시각화 등에 활용
 

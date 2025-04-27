@@ -60,7 +60,7 @@ MVP 1차에서는 통합 배포가 빠른 개발에 유리했지만, **기능 �
 
 # 2. 컨테이너화 대상 및 범위
 
-## 2.1 서비스 구성 요소
+## 2.1 빅뱅 배포 때 서비스 구성 요소
 
 Leafresh 서비스는 하나의 GCE 인스턴스에 모든 구성 요소가 통합되어 구동되는 구조.
 Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQL DB까지 단일 서버에서 함께 실행되며,  
@@ -83,56 +83,53 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - 프론트/백/AI 모델 간 **환경 격리 불가능**
 - 운영과 배포가 수작업 중심으로 진행되어 **자동화 및 유연성 부족**
 
-이 구조를 기반으로, 다음 단계에서는 각 요소를 분리하여 컨테이너화하고, **Cloud Run / GCE / Cloud SQL** 등 서비스 특성에 맞는 배포로 전환.
+이 구조를 기반으로, 다음 단계에서는 각 요소를 분리하여 컨테이너화하고, ** GCE ** 등 서비스 특성에 맞는 배포로 전환.
 
 --- 
 
 ## 2.2 컨테이너화 대상 및 범위 및 대상 선정 이유
 
 ### Frontend (Next.js)
-- 정적 페이지와 동적 렌더링 포함
+- 정적 페이지 제공과 동시에 서버 사이드 렌더링(SSR) 처리 담당 
 - 변경 주기가 잦고, 빠른 테스트와 배포가 중요한 컴포넌트
-- 컨테이너화를 통해 **버전 관리, 캐시 전략 분리, 독립 배포**가 가능
-- Cloud Run에서 운영
+- GCE에서 컨테이너화를 통해 버전 관리, 캐시 전략 분리, 독립 배포 가능
+- Managed Instance Group(MIG)을 통한 Autoscaling 및 롤링 업데이트로 안정성 확보 
 
-###  Backend (Spring Boot)
-- 사용자 인증, 챌린지 로직 등 핵심 API를 담당, 기능 변경과 AI 연동 빈번 
-- 컨테이너화를 통해 **배포 자동화, 스케일링, 장애 격리**가 가능 
-- Cloud Run에서 운영
-
+### Backend (Spring Boot)
+- 사용자 인증, 챌린지 생성 및 관리, AI 연동 등 핵심 비즈니스 로직 처리 
+- 컨테이너화를 통해 배포 자동화, 스케일링, 장애 격리 가능 
+- GCE에 직접 배포 
+- Managed Instance Group(MIG) 구성으로 트래픽 급증 대응과 장애 복구를 자동화
 
 ### AI 인증 서버 (FastAPI + vLLM)
 - LLM 기반 인증 인퍼런스를 담당하며 GPU를 활용
 - 고비용 리소스를 안정적으로 운영하고, 모델 교체를 유연하게 처리하기 위해 컨테이너화 적용  
 → GCE(GPU 인스턴스)에서 배포
 
-
 ### AI 챗봇 서버 (FastAPI + AI 모델)
 - 하나의 AI 모델로 챗봇 응답, 피드백, 챌린지 생성 검열 기능 수행 
-- FastAPI + 모델을 단일 컨테이너로 구성하여, **통합 기능을 안정적으로 운영**
+- FastAPI + 모델을 하나의 컨테이너로 구성하여 단일 관리와 리소스 최적화 
 → GCE(GPU 인스턴스)에서 배포
 
-
 ### Qdrant (벡터 DB)
-- 챗봇 및 추천 시스템에 사용되는 벡터 기반 검색 DB로, AI 서버와 분리하여 컨테이너화  
-- MVP 단계에서는 GPU 인스턴스 함께 배치
-
+- AI 챗봇 및 추천 기능에 사용되는 벡터 기반 검색 DB 
+- MVP 단계에서는 GPU 인스턴스에 챗봇 서버와 함께 배치하여 비용 절감 
+- 컨테이너화하여 향후 수평 확장이 필요한 경우 쉽게 별도 인스턴스로 분리 가능 
 
 ### MySQL
-- 백엔드가 사용하는 관계형 데이터베이스로, 사용자 및 챌린지 관련 데이터를 저장 
-- **로컬 개발의 편의성**을 위해 컨테이너화를 적용
-- Cloud SQL 같은 관리형 데이터베이스보다 저렴 
-
+- 백엔드가 사용하는 관계형 데이터베이스로, 사용자 정보 및 챌린지 기록 등 주요 비즈니스 데이터 저장  
+- 로컬 개발 및 테스트 환경 일관성을 위해 컨테이너화하여 운영 
+- Cloud SQL 같은 관리형 데이터베이스보다 저렴해 비용 절감 가능  
 
 ### Redis
 - 인증 상태 캐싱과 타임딜 메시지 큐 등 빠른 응답이 필요한 로직에 사용 
-- 실시간성이 중요한 서비스 특성상 독립 운영 필요
-- 컨테이너화를 통해 장애 격리 및 빠른 복구 가능
+- 빠른 응답성과 장애 발생 시 빠른 복구가 중요하기 때문에 GCE 내부 컨테이너로 배포
+- 컨테이너화하여 백엔드 서버와의 내부 통신 최적화
 
 <br>
 
 # 3. Docker 기반 아키텍처 구성도
-<img width="672" alt="스크린샷 2025-04-24 오후 11 55 17" src="https://github.com/user-attachments/assets/ac27d89d-ed33-43b3-9cb2-1a3555fa248b" />
+
 
 <br>
 ---
@@ -145,12 +142,16 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - **기반 이미지**: `node:18-alpine`
 - **포트**: `3000`
 - **컨테이너 동작 방식**:
-  - `npm run build` → 정적 파일 생성
-  - Nginx 또는 Cloud Run에서 정적 파일 서빙
+  - `npm run build` → 정적 파일 및 서버 번들 생성
+  - `npm run start` → Next.js 자체 서버로 서비스 제공
 - **Docker 특징**:
   - `.dockerignore`에 `.next`, `node_modules` 포함
   - 멀티 스테이지 빌드로 용량 최적화
-- **운영 환경**: Cloud Run
+- 환경변수를 통해 외부 서비스 연동
+  - API 서버 주소
+  - 외부 서비스 키 (예: 인증 API 등)
+  - Secret Manager를 통한 민감 정보 관리 
+- **운영 환경**: GCE (Managed Instance Group)
 
 ### 2. Backend (Spring Boot)
 
@@ -158,12 +159,15 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - **기반 이미지**: `openjdk:21-slim`
 - **포트**: `8080`
 - **컨테이너 동작 방식**:
-  - Gradle 또는 Maven으로 JAR 빌드
+  - Gradle로 JAR 빌드
   - `ENTRYPOINT ["java", "-jar", "app.jar"]`
 - **Docker 특징**:
-  - 빌드 JAR만 포함된 경량 이미지
-  - 환경변수로 DB/Redis 등 외부 연동
-- **운영 환경**: Cloud Run
+  - 환경변수를 통해 외부 서비스 연동
+    - MySQL (DB 연결 정보)
+    - Redis (캐시 및 메시지 큐)
+    - Cloud Pub/Sub (메시지 발행/구독)
+    - Cloud Storage (파일 업로드/다운로드)
+- **운영 환경**: GCE (Managed Instance Group)
 
 ### 3. AI 인증 서버 (FastAPI + vLLM)
 
@@ -188,7 +192,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - `uvicorn app:app --port 8001`
 - **Docker 특징**:
   - Qdrant와 내부 네트워크 통신 필요
-  - 모델은 사전 로딩 (또는 Redis/Qdrant 연동)
+  - 모델은 사전 로딩 및 Qdrant와 연동 
 - **운영 환경**: GCE (GPU 인스턴스)
 
 ### 5. Qdrant (벡터 DB)
@@ -199,7 +203,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - `/qdrant/storage` 경로에 볼륨 마운트
   - FastAPI 서버에서 HTTP API로 질의
 - **Docker 특징**:
-  - CPU 인스턴스에서 실행 가능
+  - GCE 인스턴스에서 실행 가능
   - 내부 네트워크 기반 통신 고려
 - **운영 환경**: GCE 
 
@@ -209,10 +213,10 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - **포트**: `3306`
 - **컨테이너 동작 방식**:
   - `MYSQL_ROOT_PASSWORD` 등 환경 변수 설정
-  - 로컬 개발/테스트용
-- **Docker 특징**:
   - 초기 데이터는 볼륨 또는 `init.sql` 로딩
-- **운영 환경**: 개발환경용 Docker
+- **Docker 특징**:
+  - GCE 인스턴스 내부에서 컨테이너로 운영
+- **운영 환경**: GCE
 
 
 ### 7. Redis
@@ -258,7 +262,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 위치: `gcr.io/leafresh/{service-name}:{tag}`
   - 서비스 단위 디렉토리 구조 적용: `frontend/`, `backend/`, `ai`
 - **Private Registry 설정**으로 외부 접근 제한
-- **IAM 기반 권한 관리**: Cloud Run, GCE, Cloud Build 등 필요한 주체에만 Pull 권한 부여
+- **IAM 기반 권한 관리**: GCE, Cloud Build 등 필요한 주체에만 Pull 권한 부여
 - **자동 빌드/푸시** 연동:
   - GitHub Actions 등 CI에서 이미지 빌드 → GAR에 푸시
   - 브랜치/tag 조건에 따라 프로덕션/스테이징 구분

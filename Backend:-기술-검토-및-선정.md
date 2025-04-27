@@ -1051,7 +1051,7 @@ Leafresh는 기능 단위의 REST API, 인증 로직, 챌린지 등록/검증, �
 | 정적 분석 | SonarLint / SonarQube | PR 시 정적 코드 검사 자동화 |
 | API 문서화 | Spring REST Docs | API 테스트 기반 문서 자동 생성 |
 | 성능 테스트 | JMeter, k6 | 타임딜, 인증 제출 등 트래픽 집중 API 대상 시나리오 검증 |
-| 보안 테스트 | OWASP ZAP (선택) | 기초 보안 스캔 자동화 (Snyk 대안으로 활용 가능) |
+| 보안 테스트 | OWASP ZAP *(선택)* | 기초 보안 스캔 자동화 (Snyk 대안으로 활용 가능) |
 
 ### 5. 결론: Leafresh에 적합한 테스트 도구 조합
 
@@ -1087,12 +1087,12 @@ Leafresh 프로젝트는 인증/챌린지/타임딜 등 **명세 정확도**와 
 | 도구 | 방식 | 신뢰도 평가 | 설명 |
 | --- | --- | --- | --- |
 | **Spring REST Docs** | 테스트 기반 | 매우 높음 | 실제 테스트 통과한 요청/응답을 기반으로 문서 생성 |
-| **Swagger (OpenAPI)** | 명세 기반 | 중간 ◐ | 어노테이션 기반 자동화 → DTO 변경 반영 누락 우려 |
+| **Swagger (OpenAPI)** | 명세 기반 | ◐ 중간 | 어노테이션 기반 자동화 → DTO 변경 반영 누락 우려 |
 | **Postman** | 수동/기록 기반 | 낮음 | 수동 등록 또는 실행 기록 기반 → 변경 반영 어려움 |
-| **Redoc** | Swagger Viewer | Swagger에 종속 ◐ | Swagger 명세에 따라 정확도 결정 |
-| **Stoplight** | GUI 명세 편집 | 중간 ◐ | 정확도는 사용자의 입력 품질에 따라 달라짐 |
+| **Redoc** | Swagger Viewer | ◐ Swagger에 종속 | Swagger 명세에 따라 정확도 결정 |
+| **Stoplight** | GUI 명세 편집 | ◐ 중간 | 정확도는 사용자의 입력 품질에 따라 달라짐 |
 | **Slate** | Markdown 수동 작성 | 낮음 | 동기화 어려움, 수동 유지 필요 |
-| **Apiary** | API Blueprint 기반 | 중간 ◐ | 별도 명세 기반 → 코드와 불일치 가능성 존재 |
+| **Apiary** | API Blueprint 기반 | ◐ 중간 | 별도 명세 기반 → 코드와 불일치 가능성 존재 |
 
 > Leafresh는 실제 인증 흐름, 챌린지 제출 등 테스트 통과 기반 문서의 신뢰도가 필수이므로 REST Docs가 주축입니다.
 > 

@@ -186,6 +186,11 @@ Set-Cookie: accessToken=JWT값; Path=/; HttpOnly; Secure; SameSite=Strict
 
 | 구분 | 도구 | 설명 |
 | --- | --- | --- |
-| 단위 테스트 | JUnit5, Mockito | 서비스 계층 유닛 검증 |
-| 통합 테스트 | SpringBootTest, TestContainers | DB와 통합 검증 |
-| E2E 테스트 | Postman + Newman | 프론트와 흐름 검증, CI 연동 가능 |
+| **단위 테스트** | JUnit5, Mockito | 서비스 계층의 개별 유닛 로직 검증 |
+| **통합 테스트** | SpringBootTest, TestContainers | 실제 DB와 통합된 환경에서의 서비스 및 DAO 계층 검증 |
+| **E2E 테스트** | Postman, Newman | API 흐름 단위 테스트, 프론트와 연동된 사용자 시나리오 검증, CI 연동 가능 |
+| **정적 분석** | SonarLint, SonarQube, IDE Linter | 코드 품질 점검 및 잠재적 버그 탐지, CI 연동 가능 |
+| **API 문서 검증** | Spring REST Docs, Swagger Validator | API 요청/응답의 스펙 검증 및 문서 자동화 |
+| **CI 테스트 자동화** | GitHub Actions, Jenkins | PR 생성 시 테스트 자동 실행 및 결과 알림 |
+| **성능 테스트** | Apache JMeter, k6 | 인증 요청 및 게시글 처리 등의 부하 테스트 |
+| **보안 테스트** *(선택)* | OWASP ZAP, Snyk | XSS, CSRF, 민감 정보 노출 등의 기본 보안 취약점 검사 |

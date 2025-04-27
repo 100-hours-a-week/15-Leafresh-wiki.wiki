@@ -308,7 +308,7 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenge_example_images
 
-<img width="676" alt="image" src="https://github.com/user-attachments/assets/536ccd95-0063-4149-87a1-223d2f7cae6e" />
+<img width="677" alt="image" src="https://github.com/user-attachments/assets/131a348c-75f3-4f1d-94dd-24447d2cc25e" />
 
 **개인 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블**
 

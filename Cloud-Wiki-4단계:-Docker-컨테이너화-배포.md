@@ -87,7 +87,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 --- 
 
-## 2.2 컨테이너화 대상 및 범위 및 대상 선정 이유
+## 2.2 컨테이너화 대상 범위 및 역할 
 
 ### Frontend (Next.js)
 - 정적 페이지 제공과 동시에 서버 사이드 렌더링(SSR) 처리 담당 
@@ -384,5 +384,145 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 필요 시 이미지 서명(Notary v2) 적용
 
 # 5. 기술 구성 및 배포전략
-(진행중) 
+
+배포 전략 및 기술 명세
+
+이번에는 Docker 컨테이너 기반의 이미지 빌드부터 관리, 배포, 환경변수 관리까지 기술적 전략을 상세히 설명한다.  
+각 서비스(Frontend, Backend, AI, VectorDB, DB, Cache)별 이미지 빌드 전략, 태깅 및 관리 방법, 레지스트리 활용, 그리고 환경변수 관리 기준을 개발환경과 운영환경을 명확히 구분하여 정리하였다.
+
+---
+
+## 공통 운영 전략 (모든 서비스 공통)
+
+### 이미지 태깅 전략
+
+- **dev**: `서비스명:dev-브랜치명/날짜` (덮어쓰기, 최신 개발 상태 유지)
+- **prod**: `서비스명:prod-버전/커밋해시` (릴리즈 단위 고정, 롤백 용이)
+
+### 레지스트리 활용
+
+- **Artifact Registry**(GCP) 사용
+- **dev 버전**은 퍼블릭 가능 (비용 및 편의 고려)  
+- **prod 버전**은 프라이빗 설정 필수 (보안 강화)
+- 서비스별 **레지스트리 네임스페이스**를 분리하여 충돌 방지 및 접근 권한 분리
+
+### 환경변수 및 비밀번호 관리
+
+- **개발 환경**: `.env.dev`, `.env.development` 파일을 컨테이너에 mount
+- **운영 환경**: `.env.production` 또는 **Secret Manager** 및 **GitHub Actions 환경변수**로 관리
+- **민감 정보는 Git에 포함하지 않고, 빌드시 외부 주입**
+
+---
+
+## 서비스별 Dockerfile 전략
+
+### Frontend (Next.js)
+
+- **1단계**: 의존성 설치 및 프로젝트 빌드
+- **2단계**: 빌드 결과물만 가져와 **경량화된 실행 컨테이너** 생성
+  - 불필요한 개발 디펜던시 제거
+  - 이미지 크기 최소화
+
+### Backend (Spring Boot)
+
+- Gradle 빌드 및 **멀티 스테이지 빌드**
+- 빌드 컨테이너에서 `.jar` 파일 생성 후
+- 경량 JRE 기반 컨테이너에 `.jar` 파일만 복사하여 최적화
+
+### AI 서버 (FastAPI + vLLM)
+
+- FastAPI 서버 컨테이너화
+- 모델 가중치, API 키 등은 환경변수/Secret Manager로 주입
+- GPU 최적화된 베이스 이미지(FastAPI + PyTorch 기반) 사용
+
+### Vector DB (Qdrant)
+
+- Qdrant 공식 이미지 사용
+- 내부 VPC 네트워크로만 접근 가능하도록 설정
+- 향후 필요 시 스케일링을 고려한 볼륨 마운트 적용
+
+### DB (MySQL)
+
+- 개발/테스트: MySQL 공식 이미지 사용 + 로컬 볼륨 마운트
+- 운영: Cloud SQL 외부 연결로만 사용, 컨테이너에는 데이터 저장하지 않음
+
+### Cache (Redis)
+
+- Redis 공식 이미지 사용
+- 개발/테스트: 로컬 환경에서는 컨테이너로 띄움
+- 운영: GCE 내부 Redis 서버 또는 관리형 Redis 사용 고려
+
+---
+
+## 네트워크 / 데이터 / 자원 할당 전략
+
+### 네트워크 구조
+
+- Docker Compose의 custom bridge 네트워크를 서비스 그룹별로 생성
+  - 예) `frontend-net`, `backend-net`, `ai-net`
+- 컨테이너 간 통신은 **내부 DNS 이름 기반**으로 연결
+  - Frontend ↔ Backend, Backend ↔ DB/Redis, Backend ↔ AI ↔ Qdrant 통신
+
+### 데이터 볼륨 전략
+
+- 데이터가 필요한 서비스는 **반드시 볼륨 마운트 적용**
+  - 예시:
+    ```yaml
+    volumes:
+      - db-data:/var/lib/mysql
+      - qdrant-data:/qdrant/storage
+    ```
+- 운영환경에서는 CloudSQL 등을 통해 외부 DB 연동, 컨테이너에는 데이터 저장 X
+
+### 자원 할당 (리소스 제한)
+
+- Docker Compose 설정 파일에 CPU/Memory 제한 설정
+- 단일 컨테이너 부하로 전체 서버 장애를 방지
+- 운영환경에서는 전체 서버 리소스의 **70~80% 이내**만 사용
+  - 예시:
+    ```yaml
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2g
+    ```
+
+---
+
+## 7. 배포 프로세스 흐름도
+
+```
+[ 개발자가 GitHub 레포지토리에 Push 또는 PR 생성 ]
+        ↓
+[ GitHub Actions가 CI (빌드, 테스트) 수행 ]
+        ↓
+[ 빌드 성공 시 Docker 이미지 생성 및 Artifact Registry에 Push ]
+        ↓
+[ GCE 인스턴스가 Artifact Registry에서 최신 Docker 이미지 Pull ]
+        ↓
+[ GCE (Managed Instance Group)에서 Rolling Update로 무중단 배포 진행 ]
+        ↓
+[ Cloud Monitoring 헬스체크 수행 ]
+        ↓
+[ 정상 배포 완료 → 운영 반영 ]
+```
+
+---
+
+## 8. 문제 발생 시 롤백 전략
+
+| 단계 | 설명 |
+|:---|:---|
+| **1. 장애 탐지** | Cloud Monitoring 헬스체크 실패 또는 Discord 알림 수신 |
+| **2. 트래픽 차단** | 장애 인스턴스를 즉시 분리 또는 MIG 자동조정 발생 |
+| **3. 롤백 이미지 선택** | 이전 안정 버전(`prod-버전-커밋해시`) 태그 선택 |
+| **4. 수동 롤백 (명령어)** | `gcloud compute instances update-container` 명령어로 안정 버전 재배포 |
+| **5. 헬스체크 통과 확인** | 롤백된 버전 정상 동작 여부 모니터링 |
+| **6. 후속 조치** | 장애 원인 분석 및 핫픽스 작업 진행 후 재배포 준비 |
+
+### 롤백 명령어 예시
+```bash
+gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
+```
 

@@ -150,7 +150,7 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-3 | 선택된 카테고리를 기준으로 <br /> 챌린지 리스트 제공 <br /> : BE → AI | POST | /ai/chatbot/recommendation/fom | 선택 기반 챌린지 추천
+3 | 선택된 카테고리를 기준으로 <br /> 챌린지 리스트 제공 <br /> : BE → AI | POST | /ai/chatbot/recommendation/base-info | 선택 기반 챌린지 추천
 
 요청 예시
 <pre>
@@ -158,15 +158,14 @@ application/json
 
 {
   "memberId" : 12345,
-  "category": "제로웨이스트",
   "location": "도시",
-  "workType": "사무직"
+  "workType": "사무직",
+  "category": "제로웨이스트"
 }
 </pre>
 
 설명 (전체 필수)
 - memberId : `Integer`
-- category : `String`
 - location : `String`
 - workType : `String`
 

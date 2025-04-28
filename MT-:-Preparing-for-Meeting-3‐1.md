@@ -57,8 +57,9 @@ CL | 1순위 작업 (약 6-7일 소요 예정) <br> - 인프라 비용 산정 <b
 ## 5. 논의가 필요한 이슈
 
 - MQ (Message Queue) 관련 토론 예정
-     - (사전 고민 거리)
-     - (제안사항/대안이 있을 경우 간단한 메모 필요)
+     - Cloud Pub/Sub을 사용한 방법 (현재 생각중인 방법) -> 나중에 AWS에서 SQS를 사용할 예정
+     - Python의 Celery + Redis(RabbitMQ)를 사용하는 방법
+          <img width="800" alt="image" src="https://github.com/user-attachments/assets/af5d7d1b-03b8-47d7-95c4-62f9c0c3fbac" />
 
 <br>
 <br>

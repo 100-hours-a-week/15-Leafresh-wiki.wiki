@@ -33,6 +33,15 @@
 ### 1.3. 텍스트 모델 세부 아키텍처
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/e9e1ee49-817c-42ec-bac0-70dacc16a087" />
 
+ - BE -> Load Balancer : 인증 요청 (POST) <br>
+ - Load Balancer -> FastAPI (AI) server : 요청 분산 <br>
+ - 컨테이너에 같이 배포한 문서를 임베딩하여 QdrantDB 서버에 저장 <br>
+ - FastAPI가 요청 내용을 피드백, 검증, 카테고리 내용을 JSON형태로 Mistral 7B 모델로 전달 및 응답 출력 <br>
+ - 사용자의 직접 입력 내용은 LangChain(Rrtrieval + Prompt)으로 호출 <br>
+ - QdrantDB 서버에서 search top-k 방식 등 RAG기법을 통해 사용자의 입력(question) + 문서(context)내용을 모델에 저장 <br>
+ - JSON 포맷으로 챌린지 리스트 생성해야 하므로 파싱 진행 및 최종 응답 출력
+
+
 
 
 <br>

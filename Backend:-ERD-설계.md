@@ -293,7 +293,7 @@ products | purchase_count | 상품 구매 수량
 
 ## member_badges
 
-<img width="644" alt="image" src="https://github.com/user-attachments/assets/c7d4b6fb-5269-4dba-ade8-8a0a09fb6b6c" />
+<img width="590" alt="image" src="https://github.com/user-attachments/assets/435d6fac-9ede-4d05-8e33-a06851dade56" />
 
 **사용자가 획득한 뱃지 기록을 저장하는 테이블**
 
@@ -310,6 +310,51 @@ products | purchase_count | 상품 구매 수량
     - 향후 어떤 조건(예: 인증 성공 10회 등)으로 획득했는지를 저장하는 컬럼 추가 고려 가능
 3. 정렬/조회 최적화
     - 획득일 기준으로 정렬하면 사용자별 활동 이력 타임라인 구성 가능
+
+## feedbacks
+
+<img width="505" alt="image" src="https://github.com/user-attachments/assets/30330415-505f-4a12-9f04-35f394724f4d" />
+
+**AI가 개인/단체 챌린지 참여 데이터를 분석하여 생성한 사용자 피드백 정보를 저장하는 테이블. 주간 단위 요청에 대해 사용자의 활동 데이터를 요약하고 피드백 내용으로 저장함**
+
+### 테이블 설명
+
+- 사용자가 지난 일주일간 참여한 개인 챌린지와 단체 챌린지 기록을 기반으로, AI가 분석한 피드백 데이터를 저장하는 테이블
+- member_id를 통해 피드백 수신자를 명확히 지정하며, LONGTEXT 형태의 content 필드에 분석 기반 피드백 문장을 저장함
+- Soft Delete를 위해 deleted_at 컬럼을 추가하고, 수정 이력을 관리하기 위해 updated_at 컬럼을 둠
+
+### 설계 근거 및 고려 사항
+
+1. **컬럼 구성 및 순서**
+    - 외래키 → 내용 → 타임스탬프 순으로 배치하여 직관성과 가독성 확보
+    - AI가 생성하는 피드백은 내용이 길고 유동적이므로, TEXT가 아닌 LONGTEXT 타입으로 설계함
+    - 수정/삭제 이력을 위한 updated_at, deleted_at을 명시적으로 분리함
+2. **FK 설정**
+    - member_id는 members 테이블의 사용자 식별자와 연결되며, 피드백의 소유자를 명확히 구분함
+    - 단일 사용자가 주 1회 피드백을 요청할 수 있으며, 추후 요청 내역 관리 기능 추가 시 별도 요청 테이블로 분리 가능함
+3. **Soft Delete 처리**
+    - deleted_at을 통해 물리 삭제 없이 논리 삭제를 구현함
+    - 향후 사용자 요청 이력 관리 및 로그 보존 시 유용하게 활용 가능함
+4. **피드백 본문 구조**
+    - content 컬럼은 AI가 주간 챌린지 참여 데이터를 바탕으로 작성한 평가/격려/제안 등의 자유서술형 텍스트 저장을 위해 LONGTEXT 지정함
+    - 내용은 HTML 형식 혹은 마크다운 형태로 렌더링을 지원할 수 있음
+5. **타임스탬프 관리**
+    - created_at은 피드백 최초 생성 시각으로 고정되며, updated_at은 AI 재분석 또는 사용자 요청에 의한 수정 시 업데이트됨
+    - deleted_at은 Soft Delete 시점 기록용으로 UI상에서 목록에서 제외하는 데 활용됨
+6. **인덱스 및 조회 최적화**
+    - 향후 사용자별 피드백 조회 빈도 증가에 대비해 member_id, deleted_at에 인덱스 설정 고려
+    - 최근 피드백만 조회하는 UI에서는 `deleted_at IS NULL` 조건을 자주 활용함
+
+### 향후 확장성
+
+- **주간 요청 이력 테이블 분리 가능성**
+    - 현재는 피드백 단독 테이블로 요청 내역을 암묵적으로 포함하지만, 피드백 요청 로그 및 요청 시점 저장이 필요해질 경우 `feedback_requests`와 같은 별도 테이블로 분리 가능함
+- **챌린지 참여 기록과의 연계**
+    - 현재는 AI 서버가 챌린지 데이터를 기반으로 직접 분석하지만, 추후 피드백마다 참조된 챌린지 참여 ID나 요약 정보를 명시적으로 저장할 수 있는 `feedback_sources` 서브 테이블 설계 가능성 고려
+- **분석 방식 변경 대응**
+    - 향후 AI 피드백이 단순 텍스트를 넘어 이미지/리포트 형태로 확장될 경우, 파일 URL 또는 리치 콘텐츠 저장용 별도 테이블 연동 구조로 확장 가능함
+- **프론트엔드 렌더링 유연성 확보**
+    - content에 마크다운/HTML 포맷 저장이 가능하도록 하여 사용자별 맞춤 렌더링 포맷 지원
 
 ---
 
@@ -516,7 +561,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_participant_records
 
-<img width="779" alt="image" src="https://github.com/user-attachments/assets/fdc9e207-4e2b-42f0-be62-71dce57e11e6" />
+<img width="781" alt="image" src="https://github.com/user-attachments/assets/d228ab91-a2bb-4500-8a07-c756b1c6d5d2" />
 
 **단체 챌린지에 참여한 사용자 정보를 저장하는 테이블. 인증 이력 및 활동 통계 집계의 기준이 되는 참여 단위를 관리함**
 
@@ -668,7 +713,7 @@ products | purchase_count | 상품 구매 수량
 
 ## product_purchases
 
-<img width="597" alt="image" src="https://github.com/user-attachments/assets/e21e78cc-58ea-46db-bbb1-2c3f22478ad8" />
+<img width="603" alt="image" src="https://github.com/user-attachments/assets/4d4c7369-b04c-4326-889c-39c59c85e6da" />
 
 **사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블**
 

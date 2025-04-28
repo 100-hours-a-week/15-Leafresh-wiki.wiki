@@ -385,7 +385,7 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenge_example_images
 
-<img width="677" alt="image" src="https://github.com/user-attachments/assets/131a348c-75f3-4f1d-94dd-24447d2cc25e" />
+<img width="643" alt="스크린샷 2025-04-28 오후 11 59 58" src="https://github.com/user-attachments/assets/d0e3fac2-c34e-4da3-86a7-9771dcc933d0" />
 
 **개인 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블**
 
@@ -522,7 +522,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_example_images
 
-<img width="663" alt="image" src="https://github.com/user-attachments/assets/c827b5f8-3676-4d45-9b41-483bd14c614d" />
+<img width="635" alt="스크린샷 2025-04-28 오후 11 59 49" src="https://github.com/user-attachments/assets/0189da2c-435e-4fa0-bb8c-c5693132a235" />
 
 **단체 챌린지 참여자의 인증 이해를 돕기 위한 예시 이미지를 저장하는 테이블**
 

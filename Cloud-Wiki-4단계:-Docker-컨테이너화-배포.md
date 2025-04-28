@@ -526,3 +526,340 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
 ```
 
+#스택별 Dockerfile (기술스택 반영)
+
+## 1. Frontend (Next.js 15 + TypeScript + pnpm)
+
+```bash
+# Frontend/Dockerfile
+
+# Build stage
+FROM node:20-alpine AS builder
+WORKDIR /app
+
+# pnpm 설치
+RUN npm install -g pnpm@10
+
+# 의존성 설치
+COPY pnpm-lock.yaml package.json ./
+RUN pnpm install
+
+# 소스 복사 및 빌드
+COPY . .
+RUN pnpm build
+
+# Production stage
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV production
+
+# pnpm 설치
+RUN npm install -g pnpm@10
+
+# 빌드된 산출물 복사
+COPY --from=builder /app/.next .next
+COPY --from=builder /app/public public
+COPY --from=builder /app/package.json .
+COPY --from=builder /app/pnpm-lock.yaml .
+
+# 프로덕션용 의존성 설치 (필요한 경우)
+RUN pnpm install --prod
+
+EXPOSE 3000
+CMD ["pnpm", "start"]
+```
+
+--- 
+
+## 2. Backend (Spring Boot 3.4.5 + Java 21) 
+
+```bash
+# Backend/Dockerfile
+
+# Build stage
+FROM gradle:8.5-jdk21 AS builder
+WORKDIR /app
+
+COPY build.gradle settings.gradle gradle.properties ./
+COPY gradle ./gradle
+RUN gradle build -x test --no-daemon
+
+COPY src ./src
+RUN gradle bootJar --no-daemon
+
+# Production stage
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+COPY --from=builder /app/build/libs/*.jar app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+```
+
+---
+
+## 3. AI 서버 (FastAPI + LangChain + Vertex AI SDK)
+
+```bash
+# AI/Dockerfile
+
+FROM python:3.11-slim
+WORKDIR /app
+
+# 필수 시스템 패키지 설치 (예: gcc, libpq 등 필요한 경우)
+RUN apt-get update && apt-get install -y gcc
+
+# 의존성 설치
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 소스 복사
+COPY . .
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+```
+
+---
+
+# docker-compose.dev.yml (개발 환경용)
+
+```bash
+
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env.dev
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env.dev
+    depends_on:
+      - redis
+      - ai
+
+  ai:
+    build: ./ai
+    container_name: ai-server
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./ai/.env.dev
+    depends_on:
+      - vectordb
+
+  vectordb:
+    image: qdrant/qdrant
+    container_name: vectordb
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
+  qdrant-data:
+
+```
+---
+
+# docker-compose.prod.yml (운영 환경용)
+
+```bash
+
+version: '3.8'
+
+services:
+  frontend:
+    image: gcr.io/[PROJECT_ID]/frontend:prod-latest
+    container_name: frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env.production
+    depends_on:
+      - backend
+
+  backend:
+    image: gcr.io/[PROJECT_ID]/backend:prod-latest
+    container_name: backend
+    restart: always
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env.production
+    depends_on:
+      - redis
+      - ai
+
+  ai:
+    image: gcr.io/[PROJECT_ID]/ai:prod-latest
+    container_name: ai-server
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./ai/.env.production
+    depends_on:
+      - vectordb
+
+  vectordb:
+    image: qdrant/qdrant
+    container_name: vectordb
+    restart: always
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
+  qdrant-data:
+
+```
+<br>
+
+---
+
+#  1. validate.sh (헬스체크 스크립트)
+
+```bash 
+
+#!/bin/bash
+# validate.sh
+
+# 확인할 서비스 목록
+services=(
+  "frontend:3000"
+  "backend:8080"
+  "ai-server:8000"
+)
+
+# 실패한 서비스 체크
+failed=()
+
+for service in "${services[@]}"; do
+  IFS=":" read -r name port <<< "$service"
+  echo "Checking $name on port $port..."
+  status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
+
+  if [ "$status" != "200" ]; then
+    echo "❌ $name health check failed (status: $status)"
+    failed+=("$name")
+  else
+    echo "✅ $name health check passed"
+  fi
+done
+
+if [ ${#failed[@]} -ne 0 ]; then
+  echo "Health check failed for: ${failed[*]}"
+  exit 1
+else
+  echo "All services are healthy!"
+  exit 0
+fi
+
+```
+
+#  2. rollback.sh (롤백 스크립트)
+
+```bash 
+
+#!/bin/bash
+# rollback.sh
+
+echo "🔄 Rolling back to previous stable version..."
+
+docker-compose pull
+docker-compose up -d
+
+echo "✅ Rollback completed. Validating services..."
+
+# 헬스체크 실행
+./validate.sh
+if [ $? -eq 0 ]; then
+  echo "✅ Rollback validation successful!"
+else
+  echo "❌ Rollback validation failed. Manual intervention required."
+fi
+
+```
+
+#  3. deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)
+
+```bash 
+#!/bin/bash
+# deploy.sh
+
+# Discord Webhook URL (GitHub Secrets 또는 환경변수로 관리 추천)
+DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+
+send_discord() {
+  message="$1"
+  curl -H "Content-Type: application/json" \
+    -X POST \
+    -d "{\"content\": \"$message\"}" \
+    $DISCORD_WEBHOOK_URL
+}
+
+echo "🚀 Starting deployment..."
+
+# 최신 이미지 pull + 컨테이너 업데이트
+docker-compose pull
+docker-compose up -d
+
+echo "🔍 Running health check..."
+./validate.sh
+
+if [ $? -eq 0 ]; then
+  echo "✅ Deployment success!"
+  send_discord "✅ [Deployment] Services are successfully deployed and healthy."
+else
+  echo "❌ Deployment validation failed. Rolling back..."
+  send_discord "❌ [Deployment] Deployment failed. Starting rollback..."
+  
+  ./rollback.sh
+  
+  if [ $? -eq 0 ]; then
+    send_discord "✅ [Rollback] Rollback completed and services are healthy."
+  else
+    send_discord "❌ [Rollback] Rollback failed. Manual intervention required."
+  fi
+fi
+
+```
+

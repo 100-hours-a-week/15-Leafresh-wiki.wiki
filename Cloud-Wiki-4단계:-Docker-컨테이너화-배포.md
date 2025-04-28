@@ -768,22 +768,22 @@ failed=()
 
 for service in "${services[@]}"; do
   IFS=":" read -r name port <<< "$service"
-  echo "Checking $name on port $port..."
+  echo "$name (포트 $port) 상태 점검 중..."
   status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
 
   if [ "$status" != "200" ]; then
-    echo "❌ $name health check failed (status: $status)"
+    echo "$name 헬스체크 실패 (상태코드: $status)"
     failed+=("$name")
   else
-    echo "✅ $name health check passed"
+    echo "$name 헬스체크 성공"
   fi
 done
 
 if [ ${#failed[@]} -ne 0 ]; then
-  echo "Health check failed for: ${failed[*]}"
+  echo " 헬스체크 실패 서비스: ${failed[*]}"
   exit 1
 else
-  echo "All services are healthy!"
+  echo " 모든 서비스가 정상 동작 중입니다!"
   exit 0
 fi
 
@@ -792,23 +792,22 @@ fi
 #  2. rollback.sh (롤백 스크립트)
 
 ```bash 
-
 #!/bin/bash
 # rollback.sh
 
-echo "🔄 Rolling back to previous stable version..."
+echo "롤백을 시작합니다..."
 
 docker-compose pull
 docker-compose up -d
 
-echo "✅ Rollback completed. Validating services..."
+echo "롤백 완료! 헬스체크를 진행합니다..."
 
 # 헬스체크 실행
 ./validate.sh
 if [ $? -eq 0 ]; then
-  echo "✅ Rollback validation successful!"
+  echo "롤백 후 서비스 정상 확인되었습니다!"
 else
-  echo "❌ Rollback validation failed. Manual intervention required."
+  echo "롤백 후에도 서비스 이상 발생. 수동 점검이 필요합니다."
 fi
 
 ```
@@ -816,6 +815,7 @@ fi
 #  3. deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)
 
 ```bash 
+
 #!/bin/bash
 # deploy.sh
 
@@ -830,28 +830,28 @@ send_discord() {
     $DISCORD_WEBHOOK_URL
 }
 
-echo "🚀 Starting deployment..."
+echo "서비스 배포를 시작합니다..."
 
 # 최신 이미지 pull + 컨테이너 업데이트
 docker-compose pull
 docker-compose up -d
 
-echo "🔍 Running health check..."
+echo "🔍 헬스체크를 진행합니다..."
 ./validate.sh
 
 if [ $? -eq 0 ]; then
-  echo "✅ Deployment success!"
-  send_discord "✅ [Deployment] Services are successfully deployed and healthy."
+  echo "배포 성공! 모든 서비스가 정상적으로 동작합니다."
+  send_discord "[배포 완료] 서비스가 정상적으로 배포 및 운영되고 있습니다."
 else
-  echo "❌ Deployment validation failed. Rolling back..."
-  send_discord "❌ [Deployment] Deployment failed. Starting rollback..."
+  echo "배포 실패! 롤백을 진행합니다..."
+  send_discord "[배포 실패] 오류 발생, 롤백을 시작합니다."
   
   ./rollback.sh
   
   if [ $? -eq 0 ]; then
-    send_discord "✅ [Rollback] Rollback completed and services are healthy."
+    send_discord "[롤백 완료] 롤백이 정상적으로 완료되었습니다."
   else
-    send_discord "❌ [Rollback] Rollback failed. Manual intervention required."
+    send_discord "[롤백 실패] 롤백 후에도 서비스 이상이 발생했습니다. 긴급 점검이 필요합니다."
   fi
 fi
 

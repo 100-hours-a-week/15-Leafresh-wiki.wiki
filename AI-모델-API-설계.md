@@ -168,6 +168,7 @@ application/json
 - memberId : `Integer`
 - location : `String`
 - workType : `String`
+- category : `String`
 
 응답 예시
 <pre>
@@ -209,7 +210,7 @@ application/json
   "location": "도시",
   "workType": "사무직",
   "category": "제로웨이스트",
-  "userMessage": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요",
+  "userMessage": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요"
 }
 </pre>
 

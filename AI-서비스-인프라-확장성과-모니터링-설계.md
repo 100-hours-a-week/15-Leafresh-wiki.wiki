@@ -10,12 +10,12 @@
 
 ## 1. 전체 시스템 아키텍처
 
-1.1. 전체 AI 아키텍처
+### 1.1. 전체 AI 아키텍처
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/7cdd35c4-f8e1-4f66-b969-21fe897bd2a3" />
 
 
-1.2. 이미지 모델 세부 아키텍처
+### 1.2. 이미지 모델 세부 아키텍처
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/af5d7d1b-03b8-47d7-95c4-62f9c0c3fbac" />
 
@@ -31,17 +31,67 @@
  - AI (FastAPI) -> BE : 결과 전송 (POST)
 
 
-1.3. 텍스트 모델 세부 아키텍처
+### 1.3. 텍스트 모델 세부 아키텍처
 
 
 <br>
 
 ## 2. 사용 기술 명세
 
+### 2.1. 인프라 (Infrastructure)
+
+도구 | 내용
+-- | --
+AWS EC2 | - FastAPI 서버, Worker, vLLM 모델 호스팅 <br> - Auto Scaling Group 기반 확장성 확보
+AWS SQS | - 챌린지 인증 요청 메시지 큐 관리 <br> - FastAPI 서버에서 인증 요청을 수신 후 메시지를 SQS에 저장 <br> - Worker가 Long Polling 방식으로 메시지를 대기 및 처리
+AWS S3 | - 사용자로부터 수신한 인증 이미지 저장 <br> - Worker는 메시지 내 S3 URL을 통해 원본 이미지를 조회
+AWS Load Balancer <br> (ALB) | - BE와 AI 서버 (FastAPI) 사이 Traffic Routing <br> - 장애 감지 및 가용 서버로 트래픽 분산
+
+### 2.2. 서버 어플리케이션
+
+도구 | 내용
+-- | -- 
+FastAPI | - AI 서버의 메인 API 서버 역할 <br> - BE로 부터 `/ai/image/verification` 요청 수신 <br> - 인증 요청을 수신 후 payloaad를 처리, SQS에 메시지 전송 <br> - 인증 결과를 `/api/challenges/{challengeId}/image/verification/result` 엔드포인트로 BE에 콜백 전송
+Python boto3 | - AWS SQS, S3와 통신 <br> - S3 파일 찾기 및 다운로드, SQS 메시지 송신/수신/삭제 처리
+Worker | - SQS를 Long Polling으로 모니터링 <br> - 수신한 메시지 (JSON 문자열)를 JSON 오브젝트로 파싱 (json.loads) <br> - S3에서 이미지 파일 다운로드 <br> - 인증 모델(vLLM)로 이미지와 챌린지 정보를 전달 <br> - 인증 결과를 FastAPI 서버를 통해 BE로 전송
+
+### 2.3. AI Model
+
+도구 | 내용
+-- | --
+vLLM <br> (LLaVA-13B) | - 이미지-텍스트 멀티모달 모델 <br> - 입력된 S3 이미지 파일과 challengeName을 함께 입력 <br> - 챌린지 조건에 맞는 이미지 인증 결과 반환
+LangChain | - vLLM 모델 응답을 파싱하거나 추가 비즈니스 로직 적용 <br> - LangChain PromptTemplate, MultipromptChain 및 Output Parser 사용 <br> - 모델 호출 체인을 통합적으로 관리
+
 
 <br>
 
 ## 3. 모니터링 설계
+
+> Node Exporter -> Prometheus -> Grafana -> Alertmanager -> Discord로 연결하여 AI 서버 전체 시스템 헬스 상태를 모니터링하고, 장애 발생 시 빠른 알림을 통해 대응 가능하도록 설계하였다.
+
+### 3.1. 모니터링 목표
+
+- AI 서버 (FastAPI + Worker + Model) 인프라의 상태 및 GPU 사용량 실시간 감시
+- 장애(다운, 오류 등) 및 비정상 상태 발생 시 빠른 알림 전파
+- 시스템 메트릭 기반의 가시성 확보 및 이상 징후 사전 대응
+
+### 3.2. 구성 요소 및 역할 (AWS)
+
+구성 요소 | 역할
+-- | -- 
+Node Exporter | 각 AI 서버 인스턴스에 설치하여 GPU, 메모리, 디스크 사용량 등 OS 레벨 메트릭 수집
+Prometheus | Node Exporter로부터 메트릭 데이터를 주기적으로 스크랩하여 저장 및 관리
+Grafana | Prometheus에 저장된 메트릭을 시각화하여 대시보드 형태로 제공
+Alertmanager | Prometheus가 탐지한 이상 상태를 수집하여 알림을 관리 및 전송
+Discord | Alertmanager가 전송한 장애 알림을 수신하는 알림 채널 역할 
+
+### 3.3. 데이터 흐름
+
+
+
+### 3.4. 세부 설계 
+
+
 
 
 <br>

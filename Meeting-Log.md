@@ -1,7 +1,8 @@
 # Leafreash 전체 회의록
 
 ## Preparation
-- 4월 21일 월요일 : [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Preparation-for-Meeting)
+- 4월 22일 화요일 : [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Preparation-for-Meeting)
+- 4월 29일 화요일 : [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting)
 
 <br><br>
 

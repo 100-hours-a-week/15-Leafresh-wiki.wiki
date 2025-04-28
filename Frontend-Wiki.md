@@ -139,11 +139,18 @@
 
 ### 각 도메인별 설계
 
-1. 공통 도메인 Wiki 링크
-2. 챌린지 도메인 Wiki 링크
-2. 챌린지 도메인 Wiki 링크
-2. 챌린지 도메인 Wiki 링크
-2. 챌린지 도메인 Wiki 링크
+[1. 공통 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Common-Domain-Tech-Spec)
+<br />
+[2. 회원 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Member-Domain-Tech-Spec)
+<br />
+[3. 챌린지 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Challenge-Domain-Tech-Spec)
+<br />
+[4. 게시판 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Post-Domain-Tech-Spec)
+<br />
+[5. 나뭇잎 상점 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Store-Domain-Tech-Spec)
+<br />
+[6. 챗봇 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Chatbot-Domain-Tech-Spec)
+<br />
 
 ## 디자인 시스템
 - [1. 컬러 시스템](링크)

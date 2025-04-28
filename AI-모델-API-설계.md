@@ -199,16 +199,17 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-4 | 자유 입력창 활성화 : BE → AI | POST | /ai/chatbot/recommendation/message | 자연어 기반 챌린지 추천 
+4 | 자유 입력창 활성화 : BE → AI | POST | /ai/chatbot/recommendation/free-text | 자연어 기반 챌린지 추천 
 
 요청 예시
 <pre>
 application/json
 
 {
-  "memberId" : 12345,
+  "memberId": 12345,
   "location": "도시",
   "workType": "사무직",
+  "category": "제로웨이스트",
   "userMessage": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요",
 }
 </pre>
@@ -217,6 +218,7 @@ application/json
 - memberId : `Integer`
 - location : `String`
 - workType : `String`
+- category : `String`
 - userMessage : `String`
 
 응답 예시

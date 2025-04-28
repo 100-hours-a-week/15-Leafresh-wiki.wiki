@@ -811,13 +811,7 @@ else
 fi
 
 ```
-<details>
-<summary></summary>
 
-```bash
-#!/bin/bash
-# validate.sh
-...
 
 #  3. deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)
 

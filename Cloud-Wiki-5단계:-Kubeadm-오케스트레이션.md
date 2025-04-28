@@ -61,15 +61,14 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 
 # 📄 오케스트레이션 설계 설명
-## 클러스터 기본 구성
+## 클러스터 기본 구성 개요
   | 항목 | 결정 내용 | 근거 |
   | -- | -- | --|
-  | 노드 수 | 1 Master, 4 Worker | - 테스트/운영 환경 기준 수평 확장 고려 |
-  | 노드 역할 | Master: 컨트롤 노드 <br>Worker: 실질적인 서비스 배포 노드 | - 안정적으로 운영 가능한 아키텍처 적용 |
+  | 노드 수 | 1 Master, 4 Worker | - Master: <br>비용 절약을 위한 노드 1개 사용<br>운영성 확보 시 증가 가능<br>- Worker: <br>인프라 노드 (nginx ingress controller, ArgoCD)<br> 백엔드 노드<br> 프론트엔드 노드<br> DB 노드 |
   | 노드 통신 | 외부와 통신: `ClusterIP + Ingress` <br> 내부에서 통신: `ClusterIP + Internal DNS` | - 외부: 도메인 기반 라우팅 가능 <br>- 내부: 서비스 간 내부 호출 |
-  | 서비스 별 리플리카 수 | FE: 2, BE: 3, AI: 2, GPU: 2 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 |
+  | 서비스 별 Pod 레플리카 수 | FE: 2, BE: 3, AI: 2, DB: 2 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 |
   | CNI | Calico | 보안성, 네트워크 정책 필요성 |
-  | 워크로드 | Deployment + HPA + Cluster AutoScaler | 무상태 앱, 자동 확장 |
+  | 워크로드 / 확장 방식 | Deployment /  HPA + Cluster AutoScaler | 무상태 앱, 자동 확장 |
   | 배포 방식 | Helm Chart + ArgoCD GitOps | 일관성 있고 안정적 배포 |
   | 스토리지 | PV(EBS) 적용 | 파일, 세션, 벡터 데이터 저장 |
   | 권한 관리 | RoleBinding 적용 | 최소 권한 원칙(Least Privilege) 강화 |
@@ -77,13 +76,14 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 <br>
 
 ## 산정 근거 세부 내용
-### CNI 네트워크 선택: Calico
-- 왜 Calico를 선택했는가?
-  1. 네트워크 정책 명확한 설정 가능 &rarr; AI 노드는 BE 노드와만 통신할 수 있도록 설정 가능
-  2. 워크로드 기반 접근 제어 가능 &rarr; 보안성 향상
-  3. 직접적인 라우팅 가능 &rarr; 적은 지연 시간
+### Pod 산정 근거
+  | 구성 노드 | 기본 레플리카 수 | 산정 근거 |
+  |---|---|---|
+  | 프론트엔드 | 2 |  |
+  | 백엔드 | 3 |  |
+  | AI | 2 |  |
+  | DB | 2 |  |
 
-<br>
 
 ### 워크로드
   | 항목 | Deployment | StatefulSet | DaemonSet |
@@ -96,11 +96,21 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | 재시작 정책 | 새로 생성 (명칭 변경) | 새로 생성 (명칭 동일) | Node 재기동 시 재시작 |
   | **사용 스택** | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Prometheus Node Exporter: 상태 모니터링 <br>Calico: CNI |
 
+### CNI 네트워크 선택: Calico
+- 왜 Calico를 선택했는가?
+  1. 네트워크 정책 명확한 설정 가능 &rarr; AI 노드는 BE 노드와만 통신할 수 있도록 설정 가능
+  2. 워크로드 기반 접근 제어 가능 &rarr; 보안성 향상
+  3. 직접적인 라우팅 가능 &rarr; 적은 지연 시간
 
 ### 확장 방식 (스케일 전략): HPA + Cluster AutoScaler
-  - **HPA로 일정량의 Pod의 리소스 이상을 사용할 때 1차 스케일 아웃,**    
-  - **스케일 아웃된 Pod 이상으로 부하가 올 때 Cluster AutoScaler로 2차 스케일 아웃**    
-
+- **HPA**로 **일정량의 Pod의 리소스 이상을 사용**할 때 1차 스케일 아웃,
+- **스케일 아웃된 Pod 이상**으로 부하가 올 때 **Cluster AutoScaler**로 2차 스케일 아웃
+- **모니터링 도구**
+  | 항목 | 설정 |
+  |------|------|
+  | 스케일 방법 | HPA, Cluster AutoScaler |
+  | 스케일 트리거 | CPU 70% 초과 시 Pod 증가 |
+  | 모니터링 도구 | Metrics Server (`kubectl`을 이용한 기본 리소스 확인 서비스)<br>Garfana + Prometheus |
 
 ### 스토리지 설정: PV
 - 챌린지 생성 및 인증 시 이미지를 저장해야 하며, 이를 Backend를 거쳐 통신하기 때문에 필수적으로 사용해야 함.
@@ -114,7 +124,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 ---
 
-# ☸️ 설정 명세 & 실행 코드 (왜? / 어떻게? / 얼마나?)
+# ☸️ 실행 코드 (왜? / 어떻게? / 얼마나?)
 
 ## ✅ 네트워크 구성 (CIDR, Service, Ingress)
 
@@ -175,11 +185,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 - **Metrics Server**를 설치하여 Pod CPU 사용률 모니터링
 - CPU 사용률 70% 초과 시 Pod 수 자동 확장
 
-| 항목 | 설정 |
-|------|------|
-| 스케일 방법 | HPA (CPU 기준 스케일 아웃/인) |
-| 스케일 트리거 | CPU 70% 초과 시 Pod 증가 |
-| 모니터링 도구 | Metrics Server |
+
 
 ### 얼마나?
 - 기본 2~3개의 Pod로 운영

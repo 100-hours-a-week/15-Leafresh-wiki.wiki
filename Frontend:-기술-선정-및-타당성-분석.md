@@ -1322,20 +1322,21 @@
 
 | 종류 | 분류 | 상세 기술명 | 버전 |
 | --- | --- | --- | --- |
-| 언어 |  | Typescript | 5.4.5 |
-| 메인 라이브러리 / 프레임워크 |  | next.js | 15.3/0 |
-| 스타일링 도구 |  | Emotion | 11.14.0 |
-| 데이터 페칭 및 캐싱 |  | Tanstack Query | 5.74.3 |
-| 모듈 번들러 |  | Webpack (prod)<br>Turbopack (dev) | 5<br>2 |
-| 전역 상태 관리 |  | zustand | 5.0.3 |
-| UI 라이브러리 | 컴포넌트 라이브러리 | Chakra-UI | 3.16.0 |
-|  | 아이콘 라이브러리 | LucideIcon | 0.488.0 |
-|  | 테스팅 라이브러리 | Vitest<br>React Testing Library | 3.1.1<br>16.3.0 |
-| 패키지 관리 도구 |  | pnpm | 10.8.1 |
-| 자바스크립트 유틸 라이브러리 |  | es-toolkit | 1.35.0 |
-| 날짜 / 시간처리 |  | date-fns | 4.1.0 |
-| 폼 유효성 검사 |  | React-Hook-Form | 7.55.0 |
-| 스키마 기반 유효성 검사 |  | zod | 3.24.3 |
-| 개발환경 | 정적 분석 도구 | eslint | 9.24.0 |
-|  | 코드 포메터 | prettier | 3.5.3 |
-|  | Git Hook 관리 도구 | husky | 9.1.7 |
+| 언어 |  | **Typescript** | 5.4.5 |
+| 메인 라이브러리 / 프레임워크 |  | **next.js** | 15.3/0 |
+| 스타일링 도구 |  | **Emotion** | 11.14.0 |
+| 데이터 페칭 및 캐싱 |  | **Tanstack Query** | 5.74.3 |
+| 모듈 번들러 |  | **Webpack (prod)<br>Turbopack (dev)** | 5<br>2 |
+| 전역 상태 관리 |  | **zustand** | 5.0.3 |
+| UI 라이브러리 | 컴포넌트 라이브러리 | **Chakra-UI** | 3.16.0 |
+|  | 아이콘 라이브러리 | **LucideIcon** | 0.488.0 |
+|  | 테스팅 라이브러리 | **Vitest<br>React Testing Library** | 3.1.1<br>16.3.0 |
+| 패키지 관리 도구 |  | **pnpm** | 10.8.1 |
+| 자바스크립트 유틸 라이브러리 |  | **es-toolkit** | 1.35.0 |
+| 날짜 / 시간처리 |  | **date-fns** | 4.1.0 |
+| 폼 유효성 검사 |  | **React-Hook-Form** | 7.55.0 |
+| 스키마 기반 유효성 검사 |  | **zod** | 3.24.3 |
+| 개발환경 | 정적 분석 도구 | **eslint** | 9.24.0 |
+|  | 코드 포메터 | **prettier** | 3.5.3 |
+|  | Git Hook 관리 도구 | **husky** | 9.1.7 |
+

@@ -61,7 +61,7 @@
 
 ### 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-28 오후 5.21.05.png](attachment:7ef8edb1-47ee-4c25-9209-32604cd18f37:스크린샷_2025-04-28_오후_5.21.05.png)
+![image](https://github.com/user-attachments/assets/5bd2c5e4-4312-43cd-ae65-575e1b6d8b14)
 
 ### 데이터 흐름 요약
 

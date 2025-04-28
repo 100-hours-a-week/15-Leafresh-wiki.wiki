@@ -86,17 +86,67 @@ Discord | Alertmanager가 전송한 장애 알림을 수신하는 알림 채널 
 
 ### 3.3. 데이터 흐름
 
+<img width="250" alt="image" src="https://github.com/user-attachments/assets/8b7e1898-e315-49fb-bc75-d0078615998d" />
 
 
 ### 3.4. 세부 설계 
 
+3.4.1. Node Exporter
 
+- 설치 위치 : FastAPI 서버, vLLM 서버 모든 인스턴스
+- 주요 수집 메트릭
+     - GPU 사용률
+     - 메모리 사용량
+     - 디스크 사용량
+     - 네트워크 트래픽
+- endpoint 예시 : `http://localhost:9100/metrics`
+
+3.4.2. Prometheus
+
+- Scrape interval (수집 주기) : 15s
+- Target 설정 : 각 Node Exporter 엔드포인트 등록
+- Alert Rule 설정
+     - GPU 사용률 90% 이상 지속 시 알림
+     - 메모리 사용량 85% 이상 지속 시 알림
+     - 디스크 사용량 90% 이상 지속 시 알림
+     - FastAPI 서버 응답 지연 또는 다운 시 알림
+
+3.4.3. Grafana
+
+- 데이터 소스 : Prometheus
+- 대시보드 구성 예시
+     - 전체 서버 헬스 상태 대시보드
+     - GPU / Memory / Disk Usage 그래프
+     - SQS 큐 대기 메시지 수 모니터링 (Prometheus exporter 이용 가능)
+     - 요청 처리 시간 (Request Latency) 모니터링
+
+3.4.4. Alertmanager
+
+- Prometheus Alertmanager와 연동하여 알림 전송
+- Routing 설정 : 모든 경고를 Discord Webhook으로 발송
+- 알림 대상
+     - AI 서버 장애 발생
+     - 리소스 한계 초과
+     - 워커 장애 (SQS 큐 과적 대기 감지 등)
+
+3.4.5. Discord
+
+- Discord Webhook을 미리 발급하여 Alertmanager 설정에 등록
+- 장애 발생 시 알림 메시지 포맷 예시
+
+     <pre>
+     🚨 [ALERT] FastAPI 서버 CPU 사용률 95% 초과
+     서버명: ai-server-1
+     발생시간: 2025-04-28 15:22:13
+     조치 필요
+     </pre>
 
 
 <br>
 
 ## 4. 인프라 설계의 효과
 
+> 모듈화된 인프라 구성과 오토 스케일링 적용을 통해서 트래픽 증가 상황에서도 유연하게 대응할 수 있도록 설계하였습니다. <br> 서비스 확장성과 안정성을 확보하여, 실시간 모니터링 기반으로 장애 발생 시 빠른 대응이 가능하도록 구죽하였습니다. 
 
 <br>
 

@@ -388,15 +388,15 @@
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-28 오전 12.38.10.png](attachment:0180298c-5940-4da0-903c-63373471966a:스크린샷_2025-04-28_오전_12.38.10.png)
+![image](https://github.com/user-attachments/assets/627304e9-4954-4229-87a4-5552f24adf9e)
 
-![스크린샷 2025-04-28 오전 12.55.15.png](attachment:fa8d698a-ce67-4d37-90ef-faca0b2789e0:스크린샷_2025-04-28_오전_12.55.15.png)
+![image](https://github.com/user-attachments/assets/29933ed0-c7c6-4050-a621-de3adaef70ce)
 
-![스크린샷 2025-04-28 오전 12.38.17.png](attachment:1b57e357-fb70-4160-ba29-b1c5c90b91e3:스크린샷_2025-04-28_오전_12.38.17.png)
+![image](https://github.com/user-attachments/assets/5fbbc311-55ef-4c15-9dd5-421c7ea91229)
 
-![스크린샷 2025-04-28 오후 5.22.41.png](attachment:ad103b5d-5833-4c63-bdaf-e5f78de3d309:스크린샷_2025-04-28_오후_5.22.41.png)
+![image](https://github.com/user-attachments/assets/20ed5848-c049-46fa-8e63-0dc2be0f158b)
 
-![스크린샷 2025-04-28 오전 12.54.45.png](attachment:72c2983e-76c8-422c-a650-0b443a39cd84:스크린샷_2025-04-28_오전_12.54.45.png)
+![image](https://github.com/user-attachments/assets/7a888aca-163f-4848-aad5-93abf955c606)
 
 ## **사용 기술 (Optional)**
 

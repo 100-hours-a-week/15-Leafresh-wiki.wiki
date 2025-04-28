@@ -110,8 +110,8 @@
 
 ## 기술 스택 
 
-### [문서 링크](https://github.com/user-attachments/files/19788862/default.pdf)
-- FE 기술 스택 선정 이유 링크
+### [PDF문서 다운로드 링크](https://github.com/user-attachments/files/19788862/default.pdf)
+### [깃허브 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-%EA%B8%B0%EC%88%A0-%EC%84%A0%EC%A0%95-%EB%B0%8F-%ED%83%80%EB%8B%B9%EC%84%B1-%EB%B6%84%EC%84%9D)
 
 | 종류 | 분류 | 상세 기술명 | 버전 |
 | --- | --- | --- | --- |

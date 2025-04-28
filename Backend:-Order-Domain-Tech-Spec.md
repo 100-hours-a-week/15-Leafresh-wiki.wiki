@@ -146,7 +146,7 @@
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-28 오후 5.23.28.png](attachment:d0219b7e-2229-457f-8be3-27a818758dc5:스크린샷_2025-04-28_오후_5.23.28.png)
+![image](https://github.com/user-attachments/assets/2bcbe5ee-d5b4-4c99-a430-d5098e4b32f3)
 
 ## **사용 기술 (Optional)**
 

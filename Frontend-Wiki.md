@@ -28,21 +28,25 @@
 ## 컨벤션 룰
 ### 코드 컨벤션 (Prettier & ESLint)
 **네이밍 규칙**
-| 항목 | 케이스 규칙 |
-|-----|----------|
-| 폴더명, 파일명, 변수 및 함수명, 서버 응답 데이터 | camelCase |
-| 컴포넌트명 | PascalCase |
+| 항목       | 규칙 및 설명 |
+|------------|-------------|
+| 폴더       | 소문자, kebab-case 사용 |
+| 파일       | - 라우팅 파일은 Next.js 기본 설정(page.tsx, layout.tsx) 사용 <br> - 컴포넌트 파일은 PascalCase 사용 <br> - 외 라이브러리 파일은 kebab-case 사용 |
+| 커스텀 훅  | 파일 이름에 `use` 접두사 붙임 (예: useToggle.ts) |
 
 **Prettier**
-| 옵션 | 값 | 설명 |
-|-----|---|-----|
-| trailingComma |  |  |
-| tabWidth |  |  |
-| semi |  |  |
-| singleQuote |	 |  |
-| bracketSpacing |  |  |
-| jsxBracketSameLine |  |  |
-| printWidth |  |  |
+| 옵션               | 값        | 설명 |
+|--------------------|-----------|-----|
+| printWidth          | 120       | 출력 길이 |
+| tabWidth            | 2         | 탭 개수 |
+| semi                | false     | 문장 끝에 세미콜론 출력 여부 |
+| singleQuote         | true      | " 또는 ' 사용 여부 (싱글쿼트 사용) |
+| jsxSingleQuote      | true      | JSX 내 속성 값에도 싱글 쿼트 사용 여부 |
+| trailingComma       | all       | 여러 줄일 때 마지막 항목 뒤에도 콤마(,) 붙임 |
+| bracketSpacing      | true      | 객체 리터럴 {} 내부에 공백 추가 여부 |
+| bracketSameLine     | false     | 닫는 괄호를 다음 줄로 줄바꿈할지 여부 |
+| jsxBracketSameLine  | false     | JSX에서 닫는 괄호를 다음 줄로 줄바꿈할지 여부 |
+| arrowParens         | avoid     | 화살표 함수 괄호 생략 여부 (avoid: 생략) |
 
 **ESLint**
 | 항목 | 설정 내용 |
@@ -139,17 +143,14 @@
 
 ### 각 도메인별 설계
 
-[1. 공통 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Common-Domain-Tech-Spec)
-<br />
-[2. 회원 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Member-Domain-Tech-Spec)
-<br />
-[3. 챌린지 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Challenge-Domain-Tech-Spec)
-<br />
-[4. 게시판 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Post-Domain-Tech-Spec)
-<br />
-[5. 나뭇잎 상점 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Store-Domain-Tech-Spec)
-<br />
-[6. 챗봇 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Chatbot-Domain-Tech-Spec)
+| 도메인       | 내용             | 링크 |
+|--------------|------------------|------|
+| 공통 도메인  | URL, 공통 기능, 레이아웃 설정 | [공통 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Common-Domain-Tech-Spec) |
+| 회원 도메인  | 회원 가입, 로그인, 회원 관련 기능 | [회원 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Member-Domain-Tech-Spec) |
+| 챌린지 도메인 | 모든 챌린지 관련  | [챌린지 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Challenge-Domain-Tech-Spec) |
+| 게시판 도메인 | 게시글 및 게시판 관련 | [게시판 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Post-Domain-Tech-Spec) |
+| 나뭇잎 상점 도메인 | 나뭇잎 상점 관련 | [나뭇잎 상점 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Store-Domain-Tech-Spec) |
+| 챗봇 도메인  | 챗봇 기능 관련 | [챗봇 도메인 Wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-Chatbot-Domain-Tech-Spec) |
 <br />
 
 ## 디자인 시스템

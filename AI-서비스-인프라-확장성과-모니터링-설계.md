@@ -31,7 +31,8 @@
 
 
 ### 1.3. 텍스트 모델 세부 아키텍처
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/568aa70d-ecb4-4d8e-b03e-4a5e12401084" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/e9e1ee49-817c-42ec-bac0-70dacc16a087" />
+
 
 
 <br>

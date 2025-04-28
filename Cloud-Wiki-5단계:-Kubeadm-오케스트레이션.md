@@ -66,7 +66,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | -- | -- | --|
   | 노드 수 | 1 Master, 4 Worker | - Master: <br>비용 절약을 위한 노드 1개 사용<br>운영성 확보 시 증가 가능<br>- Worker: <br>인프라 노드 (nginx ingress controller, ArgoCD)<br> 백엔드 노드<br> 프론트엔드 노드<br> DB 노드 |
   | 노드 통신 | 외부와 통신: `ClusterIP + Ingress` <br> 내부에서 통신: `ClusterIP + Internal DNS` | - 외부: 도메인 기반 라우팅 가능 <br>- 내부: 서비스 간 내부 호출 |
-  | 서비스 별 Pod 레플리카 수 | FE: 2, BE: 3, AI: 2, DB: 2 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 |
+  | 서비스 별 Pod 레플리카 수 | FE: 2, BE: 3, DB: 3 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 |
   | CNI | Calico | 보안성, 네트워크 정책 필요성 |
   | 워크로드 / 확장 방식 | Deployment /  HPA + Cluster AutoScaler | 무상태 앱, 자동 확장 |
   | 배포 방식 | Helm Chart + ArgoCD GitOps | 일관성 있고 안정적 배포 |
@@ -81,8 +81,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   |---|---|---|
   | 프론트엔드 | 2 |  |
   | 백엔드 | 3 |  |
-  | AI | 2 |  |
-  | DB | 2 |  |
+  | DB | 3 (MySQL: 2, Redis: 1) |  |
 
 
 ### 워크로드

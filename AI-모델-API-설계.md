@@ -71,7 +71,6 @@ AI는 사용자의 챌린지 참여 이력을 바탕으로 간단한 주간 활�
 
 <img width="700" alt="image" src="https://github.com/user-attachments/assets/01d9c087-548f-4189-a959-1d0bcbf3906f" />
 
-
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
 1 | 사진 인증 : BE → AI | POST | /ai/image/verification | 이미지 인증 요청 전송 (이미지 포함)
@@ -109,7 +108,7 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-2 | 인증 결과 : AI → BE | POST | /api/challenges/{challengeId}/image/verification/result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
+2 | 인증 결과 : <br> AI → BE | POST | /api/challenges/{challengeId}/image/verification/result | AI의 인증 결과 콜백 수신 (모델 추론 결과 반환)
 
 요청 예시
 <pre>
@@ -147,7 +146,7 @@ application/json
 
 > 사용자가 관심사에 맞는 챌린지를 직접 탐색해야하는 번거로움을 줄이고, <br /> 개인화된 추천을 통해 참여 동기를 높일 수 있습니다.
 
-<img width="650" alt="Image" src="https://github.com/user-attachments/assets/5d32d903-7505-457d-8d22-bdc6b31c6acb" />
+<img width="650" alt="image" src="https://github.com/user-attachments/assets/8e8c4812-c0f6-4ab6-bd36-758fafccaf70" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
@@ -200,7 +199,7 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-4 | 자유 입력창 활성화 : BE → AI | POST | /ai/chatbot/recommendation/free-text | 자연어 기반 챌린지 추천 
+4 | 자유 입력창 활성화 : <br> BE → AI | POST | /ai/chatbot/recommendation/free-text | 자연어 기반 챌린지 추천 
 
 요청 예시
 <pre>
@@ -254,7 +253,7 @@ application/json
 
 > 유사한 챌린지가 반복적으로 생성되어 서비스 품질이 저하되는 문제를 줄이고, <br /> 중복 없이 의미 있는 챌린지만 등록되도록 유도할 수 있습니다.
 
-<img width="700" alt="image" src="https://github.com/user-attachments/assets/8bb45254-fd30-4e9a-865d-25bbc9ca8342" />
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/226664b6-bfa2-4c3e-98b8-acc466b793d3" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --

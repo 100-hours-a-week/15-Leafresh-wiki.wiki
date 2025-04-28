@@ -72,7 +72,7 @@ ERD 설계
 
 **결론:** 시간 조건 기반 기능 구현에 최적화된 경량 타입 선택
 
-### 8. joined_at, start_time, end_time: TIMESTAMP
+### 8. start_time, end_time: TIMESTAMP
 
 **선택 배경**
 

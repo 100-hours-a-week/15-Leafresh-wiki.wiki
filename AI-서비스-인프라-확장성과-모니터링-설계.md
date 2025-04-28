@@ -15,8 +15,10 @@
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/7cdd35c4-f8e1-4f66-b969-21fe897bd2a3" />
 
 
-
 1.2. 이미지 모델 세부 아키텍처
+
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/9804b671-26a2-416c-85d8-f34750c2e80c" />
+
 
 1.3. 텍스트 모델 세부 아키텍처
 

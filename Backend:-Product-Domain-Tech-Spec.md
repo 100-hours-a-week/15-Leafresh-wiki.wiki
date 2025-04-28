@@ -143,9 +143,9 @@ ORDER BY tp.start_time ASC;
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-28 오전 8.57.09.png](attachment:25578534-2dc1-495e-bdc9-aa886e165a62:스크린샷_2025-04-28_오전_8.57.09.png)
+![image](https://github.com/user-attachments/assets/7d4043b2-4a08-4c49-971f-320580994298)
 
-![스크린샷 2025-04-28 오전 8.57.16.png](attachment:65ef68f7-4709-4050-b2dd-4fec2b2c8c52:스크린샷_2025-04-28_오전_8.57.16.png)
+![image](https://github.com/user-attachments/assets/84bf67a2-6e2b-4784-8708-0a7041f9fce5)
 
 ## **사용 기술 (Optional)**
 

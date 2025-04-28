@@ -80,7 +80,7 @@
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-28 오후 5.24.06.png](attachment:eaf0ce02-d5f2-47b0-abee-0291b62e0e84:스크린샷_2025-04-28_오후_5.24.06.png)
+![image](https://github.com/user-attachments/assets/82fce5ca-9e2f-4b3e-a66d-962aa876d0bd)
 
 ## **사용 기술 (Optional)**
 

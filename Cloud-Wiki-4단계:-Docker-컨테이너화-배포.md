@@ -520,7 +520,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
 ```
 
-#스택별 Dockerfile (기술스택 반영)
+# 스택별 Dockerfile (기술스택 반영)
 
 ## 1. Frontend (Next.js 15 + TypeScript + pnpm)
 

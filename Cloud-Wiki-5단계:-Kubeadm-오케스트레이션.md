@@ -1,17 +1,20 @@
 # 📖 kubeadm 도입 이유
 ## Docker 운영에서의 한계
 **1. 확장성의 부족**
-- 한 대의 서버에서만 컨테이너를 운영하여, CPU와 RAM 등 자원 할당의 한계가 있음.
+- VM 단위로 컨테이너를 운영하여, CPU와 RAM 등 자원 낭비.
+- 트래픽 증가 시 자원 할당을 자유로이 수행하기 어려움.
 
-**2. 빅뱅 배포와 다를 것 없는 다운 시 문제점**
+**2. 빅뱅 배포와 다를 것 없는 시스템 다운 시 문제점**
 - 서버에서 장애 발생 시 전체 서비스가 중단되어, 다운타임이 발생해 해당 시간동안 사용자의 서비스 사용이 어려움.
+- 단순 Health Check 만으로는 정확한 문제 파악 어려움.
 
-**3. 운영 반자동화(?)**
-- CI/CD와 컨테이너화를 적용해 빅뱅 배포에서의 수동 배포 방식을 일부 벗어나긴 했으나, 컨테이너를 직접 올려야 한다는 것에서 완벽한 자동화라고 칭하기 어려움. 
+**3. 운영 시 발생하는 문제점**
+- CI/CD와 컨테이너화를 적용해 빅뱅 배포에서의 수동 배포 방식을 일부 벗어나긴 했으나, 아직 완벽한 자동화라고 칭하기 어려움. 
+  - 컨테이너 장애 시에도 자동으로 복구하는 체계가 부족함. 
 
 <br>
 
-## Kubeadm 도입 시 관점별 장점 및 단점
+## Kubeadm 도입 시 관점별 장점
 ### 평가자 관점
 **1. 최소 클러스터 작동**
 - "Kubeadm은 실행 가능한 최소 클러스터를 시작하고 실행하는 데 필요한 작업을 수행하는 도구"라고 [공식 문서](https://kubernetes.io/ko/docs/reference/setup-tools/kubeadm/)에서 정의함.   
@@ -44,17 +47,6 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 **4. 노드별 리소스 제어**
 - 보안 인증, 감사 로그 확인 등 다양한 리소스를 노드 별로 제어 가능함.
 
-
-### 단점
-**1. AWS ECS, EKS 대비 초기 설정의 복잡도 높음**
-- EKS 등 AWS에서 완전관리 해주는 것보다, 직접 기능을 적용해야 하는 복잡도가 상대적으로 높음.
-
-**2. 인프라 지식 필요**
-- 네트워크, 인증, 보안, 리눅스 기본 설정 등 다양한 지식이 필요함.
-
-**3. 기능별 커스터마이징 부담 가능**
-- 1번에서의 내용과 동일하게, 직접 기능을 적용해야 하다 보니 이에 부담을 가질 수 있음.
-
 <br>
 
 ---
@@ -69,28 +61,23 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 
 # 📄 오케스트레이션 설계 설명
-## 클러스터 구성 사항
+## 클러스터 기본 구성
   | 항목 | 결정 내용 | 근거 |
   | -- | -- | --|
   | 노드 수 | 1 Master, 4 Worker | - 테스트/운영 환경 기준 수평 확장 고려 |
   | 노드 역할 | Master: 컨트롤 노드 <br>Worker: 실질적인 서비스 배포 노드 | - 안정적으로 운영 가능한 아키텍처 적용 |
   | 노드 통신 | 외부와 통신: `ClusterIP + Ingress` <br> 내부에서 통신: `ClusterIP + Internal DNS` | - 외부: 도메인 기반 라우팅 가능 <br>- 내부: 서비스 간 내부 호출 |
   | 서비스 별 리플리카 수 | FE: 2, BE: 3, AI: 2, GPU: 2 | - 트래픽 부하 대비 다중 Pod 생성, 장애 시 이중화 고려 |
+  | CNI | Calico | 보안성, 네트워크 정책 필요성 |
+  | 워크로드 | Deployment + HPA + Cluster AutoScaler | 무상태 앱, 자동 확장 |
+  | 배포 방식 | Helm Chart + ArgoCD GitOps | 일관성 있고 안정적 배포 |
+  | 스토리지 | PV(EBS) 적용 | 파일, 세션, 벡터 데이터 저장 |
+  | 권한 관리 | RoleBinding 적용 | 최소 권한 원칙(Least Privilege) 강화 |
 
 <br>
 
-## CNI 네트워크 선택: Calico
-- Calico vs. Flannel
-
-  | 항목                     | Calico                                                  | Flannel                                   |
-  |--------------------------|----------------------------------------------------------|--------------------------------------------|
-  | **네트워크 방식**        | 레이어 3 (L3) 기반 라우팅 | VXLAN 등 오버레이 네트워크 사용 |
-  | **설정 난이도**          | 난이도 있음 (보안 정책 등 고급 설정 지원) | 빠른 설치 및 배포 가능 |
-  | **성능**                 | 우수 (낮은 지연, 높은 처리량) | 중간 |
-  | **네트워크 정책 지원**   | Kubernetes NetworkPolicy 지원 | 미지원 |
-  | **확장성 및 유연성**     | 매우 우수 | 제한적 |
-
-
+## 산정 근거 세부 내용
+### CNI 네트워크 선택: Calico
 - 왜 Calico를 선택했는가?
   1. 네트워크 정책 명확한 설정 가능 &rarr; AI 노드는 BE 노드와만 통신할 수 있도록 설정 가능
   2. 워크로드 기반 접근 제어 가능 &rarr; 보안성 향상
@@ -98,39 +85,21 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 <br>
 
-## 서비스 워크로드 및 전략 & 구성
-### 서비스 요소 및 전략 요약
-  | 요소 | 전략 |
-  | -- | -- |
-  | 워크로드 | Deployment |
-  | 확장 방식 | HPA |
-  | 배포 방식 | Helm Chart &rarr; ArgoCD를 이용한 GitOps 배포 |
-  | 롤링 업데이트 | RollingUpdate 전략 |
-  | 복구 전략 | restartPolicy: Always <br>readinessProbe, livenessProbe |
-
-### 워크로드: Deployment
-  &rarr; **BE, FE, AI 서버가 상태를 유지할 필요가 없고, 롤링 업데이트가 가능한 Deployment 선택!**   
+### 워크로드
   | 항목 | Deployment | StatefulSet | DaemonSet |
   | -- | -- | -- | -- |
   | 주요 목적 | **무상태 앱**, 웹 서버, **API 서버** 등 | 상태를 유지해야 하는 앱 | 에이전트/로그 수집기 등 |
   | Pod 이름 | 랜덤 | 고정 | 고정 |
   | 스토리지 | HostPath, PVC | 각 Pod 당 PVC | HostPath, PVC |
   | 순서 보장 | 없음 | 순차 자동 생성 | Node 당 1개씩 순차 자동 생성 |
-  | 롤링 업데이트 | 가능 (기본 기능) | 가능하지만 순차적으로 업데이트됨 (주의 필요) | 전체 Node에 순차적 적용 (리소스 적으면 빠름) |
+  | 롤링 업데이트 | 가능 | 순차적으로 업데이트됨 | 전체 Node에 순차적으로 적용 |
   | 재시작 정책 | 새로 생성 (명칭 변경) | 새로 생성 (명칭 동일) | Node 재기동 시 재시작 |
-  | 사용 스택 | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Prometheus Node Exporter: 상태 모니터링 <br>Calico: CNI |
+  | **사용 스택** | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Prometheus Node Exporter: 상태 모니터링 <br>Calico: CNI |
 
 
 ### 확장 방식 (스케일 전략): HPA + Cluster AutoScaler
   - **HPA로 일정량의 Pod의 리소스 이상을 사용할 때 1차 스케일 아웃,**    
   - **스케일 아웃된 Pod 이상으로 부하가 올 때 Cluster AutoScaler로 2차 스케일 아웃**    
-
-  | 확장 방식 | 방식 (부하가 걸렸을 때) | 장점 | 단점 |
-  | -- | -- | -- | -- |
-  | HPA | Pod 수 조절 | 자동화, 메트릭 기반 정밀 조절 | Pod 리소스 할당량 고정 |
-  | VPA | Pod의 리소스 조절 | 리소스 최적화에 유리 | 재시작 필요 <br>→ 중단에 민감한 서비스에 불리 |
-  | Cluster AutoScaler | Node 수 조절 | 인프라 자원 최적화 | Pod 스케일 아웃을 먼저 유도해야 효과 있음 |
-  | Manual Scaling | 수동으로 Pod 수 조절 <br>(`kubectl scale`) | 제어가 명확 | 자동화 부족, 실시간 대응 불가 |
 
 
 ### 스토리지 설정: PV

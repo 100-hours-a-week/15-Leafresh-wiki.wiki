@@ -1,6 +1,6 @@
 ## 아키텍처
 
-<img width="850" alt="Image" src="https://github.com/user-attachments/assets/faca3e56-a2dc-4337-8e9a-e65ba3bb02ce" />
+<img width="850" alt="Image" src="https://github.com/user-attachments/assets/f3859927-d691-42c7-bef3-2127c8720624" />
 
 
 
@@ -35,12 +35,12 @@
 
 | API 경로 | 호출 방향 | 설명 |
 |----------|------------|------|
-| `POST /ai/chatbot/recommendation/message` | Backend → LLM ChatBot (LangChain + Vector DB 경유) | 자연어 입력 기반 챌린지 추천 (RAG 사용) |
-| `POST /ai/chatbot/recommendation/fom` | Backend → LLM ChatBot | 정형화된 입력(카테고리 선택 등)에 따른 챌린지 추천 |
+| `POST /ai/chatbot/recommendation/free-text` | Backend → LLM ChatBot (LangChain + Vector DB 경유) | 자연어 입력 기반 챌린지 추천 (RAG 사용) |
+| `POST /ai/chatbot/recommendation/base-info` | Backend → LLM ChatBot | 정형화된 입력(카테고리 선택 등)에 따른 챌린지 추천 |
 | `POST /ai/feedback` | Backend → LLM Feedback | 사용자의 후기나 평가에 대한 응답 생성 |
 | `POST /ai/challenges/group/validation` | Backend → LLM Censor | 단체 챌린지 조건에 대한 사전 검열 |
-| `POST /ai/verifications/image` | Backend → Message Queue → LLM Verify | 이미지 업로드 후 인증 요청 (S3 기반, 비동기 처리) |
-| `POST /callback/ai/verifications/result` | LLM Verify → Backend | 이미지 인증 결과 콜백 전달 |
+| `POST /ai/image/verification` | Backend → Message Queue → LLM Verify | 이미지 업로드 후 인증 요청 (S3 기반, 비동기 처리) |
+| `POST /api/challenges/{challengeId}/image/verification/result` | LLM Verify → Backend | 이미지 인증 결과 콜백 전달 |
 
 <br>
 

@@ -204,13 +204,13 @@
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-28 오전 10.09.54.png](attachment:4c9cf74c-2308-4c0f-b2f9-4be5cbaec296:스크린샷_2025-04-28_오전_10.09.54.png)
+![image](https://github.com/user-attachments/assets/70118cbe-91bd-4b97-bc60-2cac9cc9ac7c)
 
-![스크린샷 2025-04-28 오전 10.10.04.png](attachment:c2703400-a5db-407d-82c7-d28a51a05875:스크린샷_2025-04-28_오전_10.10.04.png)
+![image](https://github.com/user-attachments/assets/991362ad-3cc0-4ed7-8bc4-e5a973f89dc6)
 
-![스크린샷 2025-04-28 오전 10.10.09.png](attachment:76232d53-d40a-4c34-959d-737bf582e04d:스크린샷_2025-04-28_오전_10.10.09.png)
+![image](https://github.com/user-attachments/assets/e1f0e01a-4603-408f-88dd-fe5059c4976f)
 
-![스크린샷 2025-04-28 오전 10.10.17.png](attachment:658a752f-73d7-4778-9154-aa84a46d3b33:스크린샷_2025-04-28_오전_10.10.17.png)
+![image](https://github.com/user-attachments/assets/f6af5571-9c4d-4902-88f0-4394bd0f91b5)
 
 ## **사용 기술 (Optional)**
 

@@ -26,6 +26,8 @@
 <br />
 
 ## 컨벤션 룰
+### [컨벤션 노션 페이지 링크](https://aboard-teeth-ea5.notion.site/4-1dba0c19894d8004a489c21bc6e89208?pvs=4)
+
 ### 코드 컨벤션 (Prettier & ESLint)
 **네이밍 규칙**
 | 항목       | 규칙 및 설명 |

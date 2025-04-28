@@ -288,11 +288,11 @@
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-27 오후 11.31.32.png](attachment:3e9829a5-1677-41ee-8d71-02b0206c4ceb:스크린샷_2025-04-27_오후_11.31.32.png)
+![image](https://github.com/user-attachments/assets/59c5f52f-6e05-40ff-ad96-51cbb8615c34)
 
-![스크린샷 2025-04-27 오후 11.31.38.png](attachment:9458f05c-c4b1-4b92-8acf-9771e0760439:스크린샷_2025-04-27_오후_11.31.38.png)
+![image](https://github.com/user-attachments/assets/a5efcf92-b186-4536-b09f-dc76f3491155)
 
-![스크린샷 2025-04-27 오후 11.31.46.png](attachment:af9b82e5-1102-4d2b-86bf-c6dbf58e08d7:스크린샷_2025-04-27_오후_11.31.46.png)
+![image](https://github.com/user-attachments/assets/ac49e8fb-c479-42fe-b1a0-ddf0f6bd2e92)
 
 ## **사용 기술 (Optional)**
 

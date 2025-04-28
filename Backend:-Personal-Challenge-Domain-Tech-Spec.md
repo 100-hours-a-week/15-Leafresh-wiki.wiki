@@ -72,9 +72,9 @@
 
 ## 데이터베이스 스키마 (ERD)
 
-![스크린샷 2025-04-27 오후 11.18.20.png](attachment:3ed2d1f8-fda5-47a7-b834-41c44a2d776d:스크린샷_2025-04-27_오후_11.18.20.png)
+![image](https://github.com/user-attachments/assets/40fe7971-5e7c-4e66-81b4-0c3fa25fbc95)
 
-![스크린샷 2025-04-27 오후 11.18.26.png](attachment:c1849463-c220-46fa-ace5-45f153305214:스크린샷_2025-04-27_오후_11.18.26.png)
+![image](https://github.com/user-attachments/assets/1b8a6575-9879-4c3c-8b70-b3a157c6b97a)
 
 ## **사용 기술 (Optional)**
 

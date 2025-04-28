@@ -77,11 +77,11 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 
 ## 산정 근거 세부 내용
 ### Pod 산정 근거
-  | 구성 노드 | 기본 레플리카 수 | 산정 근거 |
+  | 구성 노드 | 레플리카 수 | 산정 근거 |
   |---|---|---|
-  | 프론트엔드 | 2 |  |
-  | 백엔드 | 3 |  |
-  | DB | 3 (MySQL: 2, Redis: 1) |  |
+  | 프론트엔드 | 3 | 사용자 증가 대비 |
+  | 백엔드 | 3 | 안정적인 응답 처리 예상 |
+  | DB | 3 (MySQL: 2, Redis: 1) | 상태 유지 및 장애 대비 / 복제 불필요한 단일 인스턴스 |
 
 
 ### 워크로드
@@ -93,7 +93,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
   | 순서 보장 | 없음 | 순차 자동 생성 | Node 당 1개씩 순차 자동 생성 |
   | 롤링 업데이트 | 가능 | 순차적으로 업데이트됨 | 전체 Node에 순차적으로 적용 |
   | 재시작 정책 | 새로 생성 (명칭 변경) | 새로 생성 (명칭 동일) | Node 재기동 시 재시작 |
-  | **사용 스택** | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Prometheus Node Exporter: 상태 모니터링 <br>Calico: CNI |
+  | **사용 스택** | Nginx: Ingress Controller <br>Next.js: FrontEnd <br>SpringBoot: BackEnd <br>FastAPI: AI | MySQL <br>Redis <br>Qdrant | Fluentd: 로그 수집 <br>Calico: CNI |
 
 ### CNI 네트워크 선택: Calico
 - 왜 Calico를 선택했는가?
@@ -118,6 +118,19 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 ### 수정 권한 전략: 
 - 보안성 유지 차원으로 각 스택 (FE, BE, AI)만 관리 가능하도록 RoleBind를 적용
 - ClusterRoleBind는 스택 관리자가 아닌 인프라 관리자 (@jchanho99, @pieceofizzy) 만 할당
+
+### 운영 및 롤백: 
+#### 운영 환경 별 분리
+- [운영 환경]-[개발 스택]으로 운영
+  - 깔끔하게 Dev, Prod 별로 분리 가능
+  - 관리하기 편함
+  - **네이밍 규칙** 준수 시 쉽게 관리 가능
+     - ``ai-service``, ``fe-deployment``, ``mysql-secret`` 등등
+
+#### 롤백
+- 서비스의 헬스체크 실패 또는 Unhealthy 시 작동
+  - ``서비스 장애 확인`` &rarr; ``Github에서 rollback commit`` &rarr; ``ArgoCD에서 모니터링 중 캐치`` &rarr; ``rollback 성공``
+  - CI를 Github Actions로 진행하기 때문에 간편함을 위해 Github rollback을 선택함
 
 <br>
 

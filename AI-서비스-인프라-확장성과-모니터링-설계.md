@@ -67,7 +67,7 @@ LangChain | - vLLM 모델 응답을 파싱하거나 추가 비즈니스 로직 �
 
 ## 3. 모니터링 설계
 
-> Node Exporter -> Prometheus -> Grafana -> Alertmanager -> Discord로 연결하여 AI 서버 전체 시스템 헬스 상태를 모니터링하고, 장애 발생 시 빠른 알림을 통해 대응 가능하도록 설계하였다.
+> Node Exporter -> Prometheus -> Grafana -> Alertmanager -> Discord로 연결하여 <br> AI 서버 전체 시스템 헬스 상태를 모니터링하고, <br> 장애 발생 시 빠른 알림을 통해 대응 가능하도록 설계하였다.
 
 ### 3.1. 모니터링 목표
 

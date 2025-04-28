@@ -385,13 +385,6 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 # 5. 기술 구성 및 배포전략
 
-배포 전략 및 기술 명세
-
-이번에는 Docker 컨테이너 기반의 이미지 빌드부터 관리, 배포, 환경변수 관리까지 기술적 전략을 상세히 설명한다.  
-각 서비스(Frontend, Backend, AI, VectorDB, DB, Cache)별 이미지 빌드 전략, 태깅 및 관리 방법, 레지스트리 활용, 그리고 환경변수 관리 기준을 개발환경과 운영환경을 명확히 구분하여 정리하였다.
-
----
-
 ## 공통 운영 전략 (모든 서비스 공통)
 
 ### 이미지 태깅 전략
@@ -490,7 +483,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 ---
 
-## 7. 배포 프로세스 흐름도
+## 7. 배포 프로세스 흐름
 
 ```
 [ 개발자가 GitHub 레포지토리에 Push 또는 PR 생성 ]
@@ -522,6 +515,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 | **6. 후속 조치** | 장애 원인 분석 및 핫픽스 작업 진행 후 재배포 준비 |
 
 ### 롤백 명령어 예시
+
 ```bash
 gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
 ```

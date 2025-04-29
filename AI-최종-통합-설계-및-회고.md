@@ -1,8 +1,4 @@
 ## 🌿 목차
-
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/1c14aaa8-7cbc-4e43-9a15-5de0c8b4513b" />
-
-
 > 1. [최종 통합 서비스 아키텍처](#1-최종-통합-서비스-아키텍처)
 > 2. [단계별 설계 적용 결과 요약](#2-단계별-설계-적용-결과-요약)
 > 3. [프로젝트 수행 회고 및 평가](#3-프로젝트-수행-회고-및-평가)
@@ -10,6 +6,8 @@
 > 5. [최종 결론 : 현 아키텍처의 타당성](#5-최종-결론--현-아키텍처의-타당성)
 
 <br>
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/1c14aaa8-7cbc-4e43-9a15-5de0c8b4513b" />
+
 
 ## 1. 최종 통합 서비스 아키텍처
 

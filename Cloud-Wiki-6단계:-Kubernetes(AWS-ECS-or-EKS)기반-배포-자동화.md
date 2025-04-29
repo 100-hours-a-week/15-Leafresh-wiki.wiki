@@ -1,5 +1,218 @@
 # 📘 설계 설명 및 타당성 확인
 
+# 1.Kubernetes 도입 배경 및 기존 방식 (kubeadm) 한계
+
+## Kubernetes 도입배경 
+
+Leafresh는 다양한 컴포넌트(Frontend, Backend, AI 서버, DB, Redis, Qdrant)를 가진 복합 서비스를 운영하며, 다음과 같은 운영 요구사항이 존재합니다:
+
+| 운영 요구사항 | 세부 설명 |
+|---------------|-----------|
+| **무중단 서비스 제공 필요** | 챌린지 참여, 인증 진행 중 서비스 중단은 사용자 경험 악화로 직결됨 |
+| **빠른 롤백 대응 필요** | AI 인증 로직, 챗봇 추천 등 신규 기능 배포 시 장애 발생 가능성 존재 |
+| **자동 확장성 확보** | 챌린지 이벤트, 인증 시즌 등 특정 시기에 트래픽 급증 발생 |
+| **복잡한 컴포넌트 통합 운영** | 다양한 언어(Next.js, Spring Boot, Python FastAPI)와 데이터 서비스 조합 필요 |
+| **하이브리드 이식성 확보** | 특정 클라우드 종속 최소화를 위해 이식성 높은 동일 오케스트레이션 체계 필요 |
+| **운영 자동화 및 생산성 향상** | 수동 배포, 인프라 관리 부담을 줄이고 안정성 및 운영 효율성 확보 필요|
+
+이러한 요구사항을 충족시키기 위해,
+- **서비스별 독립적 배포**,
+- **Pod 단위 스케일링과 복구**,
+- **GitOps 기반 CI/CD 자동화**,
+- **멀티 AZ 고가용성** 등을 지원하는 **Kubernetes** 도입이 필요했습니다.
+
+## Kubeadm 한계
+
+| 항목 | 한계점 |
+|------|--------|
+| **클러스터 설치/구성 복잡성** | Control Plane/Worker Node 모두 직접 설치 및 구성 필요. 오류 발생 시 복구 어려움 |
+| **업데이트/패치 부담** | kubelet, control-plane, add-on 수동 업그레이드 필요. 다운타임 발생 위험 |
+| **확장성 문제** | 수요 증가 시 노드 수동 추가. Autoscaling 구성 복잡 (Cluster Autoscaler 직접 설정) |
+| **고가용성 구성 한계** | etcd 복제, Control Plane 다중화 별도 구성 필요. 비용 증가 및 장애 대응 지연 위험 |
+| **운영 자동화 부재** | GitOps 파이프라인 구축도 수동으로 진행해야 함. 장애 대응 시 인력 의존 심화 |
+| **모니터링/알림 통합 부족** | Prometheus, Grafana, Alertmanager 모두 수동 설치/운영 필요 |
+| **보안 관리 번거로움** | IAM, Secrets, 암호화 구성 별도 필요. CSP 서비스 연동 어려움 |
+| **멀티 클러스터 관리 어려움** | 추가 클러스터 운영 시 관리 복잡도 급증, 스케일아웃 어려움 |
+
+- kubeadm 기반은 **테스트/학습 환경**에서는 유용했지만,  
+- 상시 운영되는 복잡한 마이크로서비스 + AI 서비스에는 **지속적 관리/확장에 한계**가 있다고 판단했습니다. 
+- 저희 Leafresh 서비스는 고가용성, 자동화된 운영, 빠른 롤백 및 확장성을 확보하기 위해 kubeadm에서 관리형 Kubernetes(EKS)로 전환이 필요하다고 판단했습니다. 
+
+<br>
+
+# 2. 기존 방식(kubeadm) vs Kubernetes 비교표
+
+| 항목 | kubeadm 기반 (수동 클러스터) | EKS 기반 (관리형 클러스터) |
+|------|-------------------------------|------------------------------|
+| **구성 방식** | 직접 클러스터 구성 필요 (control plane, workder node 모두 수동 설정) | AWS에서 관리형으로 제공 (control plane 자동 관리) |
+| **운영 복잡도** | 높음 – 지속적 수동 유지보수 필요 | 낮음 – 운영자 개입 최소화 가능 |
+| **확장성** | 수동 노드 추가/삭제 (인프라 자동화 별도 구축 필요) | Managed Node Group + Auto-scaling 그룹 연동 가능|
+| **배포 자동화** | ArgoCD + Helm 설치 필요, 수동 관리 | ArgoCD, Helm 연동 가능 +  EKS와 IAM 통합 용이 |
+| **가용성** | etcd 복제 등 직접 구성 | EKS에서 Multi-AZ control plane 기본 제공|
+| **모니터링/로그** | Prometheus/Grafana 직접 설치 | CloudWatch + Prometheus 연동 쉬움 |
+| **클러스터 업데이트** | 수동 패치 (노드, kubelet 업그레이드 필요) | 예약된 유지관리 창 자동 적용 가능 |
+| **네트워킹** | Calico 등 CNI 수동설정 | AWS VPC CNI 기본 제공 (보안/성능 유리) |
+| **보안 연동** | Kubernetes 내부 RBAC/Secret 까지만 직접 설정 | AWS IAM,Secrets Manager와 쉽게 연동 가능 |
+| **멀티 클러스터 운영** | 클러스터 수 증가 시 관리 복잡도 늘어남 | EKS Anywhere/ EKS Blueprints로 자동화 및 통합관리 가능 |
+
+<br>
+
+# 3. Kubernetes 리소스 선택 근거
+
+| 리소스 종류 | 적용 대상 | 선택 이유 |
+|:------------|:-----------|:------------|
+| **Deployment** | Next.js(Frontend), Spring Boot(Backend), FastAPI(AI 서버) | - Stateless 서비스 (상태 없는 웹/API 서버)<br>- 무중단 롤링 업데이트 지원<br>- HPA를 통한 수평적 확장 가능 |
+| **StatefulSet** | Redis, Qdrant, MySQL (DB) | - 고유 네트워크 ID 필요 (Pod 이름 고정)<br>- 안정적인 스토리지 유지 필요 (PVC 지속성)<br>- 순차적 배포/종료 보장 |
+| **Service** | 모든 컴포넌트 (내부 통신, 외부 노출) | - Pod IP 변경에도 안정적인 통신 보장<br>- LoadBalancer/ClusterIP/NodePort 형태로 유연한 트래픽 관리 |
+| **HPA (Horizontal Pod Autoscaler)** | Backend(Spring Boot) | - 트래픽 변동에 따라 Pod 수를 자동 확장/축소<br>- CPU/메모리 기반 또는 커스텀 메트릭 기반 확장 가능 |
+| **Ingress (ALB)** | Frontend, Backend, AI 서버 외부 공개용 | - HTTPS 인증서 관리 (Let's Encrypt, ACM)<br>- 도메인 기반 트래픽 라우팅<br>- 경로 기반 요청 분기 처리 가능 |
+| **ConfigMap** | 환경변수(비민감 정보) 관리 | - 서비스 설정을 코드와 분리<br>- Config 변경만으로 Pod 재배포 없이 설정 적용 가능 |
+| **Secret** | DB 비밀번호, API 키, IAM 인증 정보 | - 민감 데이터 암호화 저장<br>- Pod 내 주입 시 안전성 확보 (환경변수 또는 파일) |
+
+<br>
+
+# 4. 서비스별 배포 전략 
+
+- Kubernetes 환경에서는 기본적으로 Deployment 리소스를 사용하여 RollingUpdate 배포 전략이 네이티브로 적용됩니다.
+- RollingUpdate는 Pod를 점진적으로 교체하면서 무중단 배포를 지원합니다.
+- Leafresh는 Frontend, Backend 서비스에는 기본 RollingUpdate를 그대로 활용하고,
+AI 기반 서비스는 Canary 전략을 적용하여 안정성을 높이기로 했습니다.
+
+## 서비스별 배포 전략 및 적용 이유 
+
+| 서비스 | 배포전략 | 적용 이유 |
+|------|--------|------------|
+| Frontend| RollingUpdate | Stateless, 변경 주기가 잦고, 영향도가 제한적 |
+| Backend | RollingUpdate | 장애 시 빠른 수동 롤백 가능 |
+| AI 인증 서버 | Canary 배포 | 대규모 모델 변경에 따른 리스크가 크기 때문에 점진적 검증 필요 |
+| 챗봇 추천 서버 | Canary 배포 | 추천 로직 변경이 사용 경험에 큰 영향을 미치므로 트래픽 일부로 검증 필요 |
+
+## 배포 전략별 적용 방식
+
+### RollingUpdate (Frontend / Backend)
+
+| 항목 | 내용 | 
+|------|--------|
+| 방식| Deployment 기본 설정 (RollingUpdate) | 
+| 설정값 예시 | maxUnavailable: 25%, maxSurge: 25% | 
+| 장점 | 빠른 배포, 다운타임 없음 | 
+| 롤백 | Helm rollback | 
+
+<details>
+<summary><strong>RollingUpdate 적용 YAML 예시 (Frontend)</strong></summary>
+<div markdown="1">
+
+<br>
+
+- 기본 Kubernetes Deployment + RollingUpdate 설정
+
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  labels:
+    app: frontend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%    # 최대 25%는 잠시 중단 가능
+      maxSurge: 25%          # 최대 25%는 추가로 새로 띄울 수 있음
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: frontend-image:v2
+        ports:
+        - containerPort: 3000
+```
+
+- 별다른 추가 컨트롤러 없이 Deployment만으로 무중단 업데이트
+- 트래픽 흐름 유지하면서 새 버전 Pod로 교체
+
+</div>
+</details>
+
+
+### Canary (AI 인증/ 챗봇 추천)
+
+| 항목 | 내용 | 
+|------|--------|
+| 방식| Argo Rollouts를 통한 Canary 배포| 
+| 초기 트래픽 | 10% 트래픽만 새 버전에 전달 | 
+| 트래픽 증분 계획 | 10% → 25% → 50% → 100% 순차 확대 | 
+| 모니터링 | Prometheus + Discord 알림으로 Canary 상태 모니터링 | 
+| 자동 롤백 | 에러율 상승 또는 Latency 상승 시 이전 버전으로 자동 롤백 가능 | 
+
+
+<details>
+<summary><strong> Canary 적용 YAML 예시 (AI 인증)</strong></summary>
+<div markdown="1">
+
+<br>
+
+- Argo Rollouts 기반 Canary 전략
+
+```
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: ai-server-rollout
+spec:
+  replicas: 2
+  strategy:
+    canary:
+      steps:
+      - setWeight: 10         # 새 버전에 10% 트래픽
+      - pause: { duration: 5m } # 5분 관찰
+      - setWeight: 25         # 25% 트래픽
+      - pause: { duration: 5m }
+      - setWeight: 50         # 50% 트래픽
+      - pause: { duration: 5m }
+      - setWeight: 100        # 100% 전환
+  selector:
+    matchLabels:
+      app: ai-server
+  template:
+    metadata:
+      labels:
+        app: ai-server
+    spec:
+      containers:
+      - name: ai-server
+        image: ai-server-image:v2
+        ports:
+        - containerPort: 8000
+```
+
+- 초기 트래픽 10%로 새 버전 검증 시작
+- 각 단계마다 5분씩 Pause해서 상태 모니터링
+- 이상 없으면 100% 트래픽 전환
+- 에러율 상승 시 자동 롤백 가능 (Argo Rollouts + Prometheus 연동 시)
+
+</div>
+</details>
+
+
+# 5. 의사결정 기준 및 대안 비교표
+
+| 항목 | 선택안 | 대안 | 선택 이유 |
+|------|--------|------|------------|
+| 클러스터 플랫폼 | **EKS** | kubeadm | 관리형 k8s를 사용해 운영 복잡도 낮춤, Multi-AZ 기반 고가용성을 기본으로 확보할 수 있음 |
+| 배포 자동화 | **GitHub Actions + ArgoCD + Helm** | kubectl 직접 수동 실행 | GitOps 방식을 통해 배포 신뢰성과 일관성 확보, 운용 효율성 높아짐 |
+| 배포 전략 | **Canary, Rolling** | Blue-Green  | Canary 및 RollingUpdate로 트래픽을 점진적으로 전환해 리스크 줄이면서 배포 비용 절감, GPU 기반 AI 서버에 추가 인스턴스가 필요한 Blue-Green 전략은 비용 부담으로 제외|
+| 메시지 큐 | **SQS (AWS)** | Redis Pub/Sub 또는 Celery + RabbitMQ | AWS 네이티브 서비스와 연동이 자연스럽고, 관리 부담 없이 높은 가용성 및 비용 최적화 달성 |
+| AI 배치 | **GPU EC2 인스턴스 + FAST API** | Kubernetes GPU 전용 노드 관리 | 초기 비용 과 운영 복잡도를 줄이고, GPU 리소스를 고정된 서버에 안정적으로 운영|
+| 모니터링 | **Prometheus + Grafana + Discord 알림** | CloudWatch 단독 | 실시간 지표 수집 및 커스텀 경고 설정 가능, Discord를 통한 빠른 장애 알림 체계 구축 |
 
 
 

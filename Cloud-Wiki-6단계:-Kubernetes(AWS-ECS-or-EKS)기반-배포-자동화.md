@@ -545,3 +545,99 @@ spec:
 ---
 
 # 🎛️ 운영 및 유지보수 계획
+
+ 1. 배포 실패 및 롤백 전략 
+
+## 롤백 방식별 세부 전략
+
+### Helm Rollback (긴급 복구용)
+
+| 항목 | 내용 | 
+|------|--------|
+| 사용대상| Frontend, Backend (Rolling Update 적용 서비스) | 
+| 트리거 조건 | 배포 직후 Pod CrashLoop, HTTP 5xx 급증 등 심각 장애 발생 시 | 
+| 방법 | `helm rollback <릴리즈 이름> <버전 번호>` 명령어 사용 |
+| 특징 | 즉각적인 복구 가능 (Git 수정 없이 빠르게 클러스터만 복원) | 
+| 추가 조치 | Helm Rollback 후, Git 상태와 클러스터 상태를 일치시키기 위해 별도 Git Revert 작업 필요 | 
+
+### Git Revert + ArgoCD Sync (정식 복구용)
+
+| 항목 | 내용 | 
+|------|--------|
+| 사용대상| 전체 서비스 (Frontend, Backend, AI 서버들) | 
+| 트리거 조건 | 긴급 복구 이후 지속적 관리 필요, 또는 경미한 이슈에 대한 정식 롤백 | 
+| 방법 | GitHub 레포에서 문제 커밋을 `git revert <커밋 해시>` -> PR 승인 -> Merge 후 ArgoCD로 Sync |
+| 특징 | Git 상태를 복구하여 장기적으로 관리 이력 유지 가능 | 
+| 추가 조치 | Git 기준으로 복구되므로, 운영 이력 (버전 관리, 이슈 기록) 일관성 확보 가능 | 
+
+### Argo Rollouts Canary Rollback (AI 서버)
+
+| 항목 | 내용 | 
+|------|--------|
+| 사용대상| AI 인증 서버, 챗봇 추천 서버 | 
+| 트리거 조건 | Canary 단계 (10%, 25%, 50% 전환 중)에서 에러율, Latency 상승 감지 시 | 
+| 방법 | Argo Rollouts Controller가 자동으로 이전 Stable ReplicaSet으로 트래픽 복구 |
+| 특징 | Canary 트래픽만 차단하므로 전체 서비스 영향 최소화 | 
+| 추가 조치 | 롤백 후 장애 발생 원인 분석 및 Git 커밋 수정 진행 | 
+
+
+## 운영 절차 요약 플로우
+
+```
+[배포 진행]
+     ↓
+[Prometheus 모니터링]
+     ↓
+[문제 발생 감지]
+     ↓
+(분기)
+ ├─ 심각 장애 발생
+ │       ↓
+ │   Helm rollback 즉시 실행
+ │       ↓
+ │   서비스 정상화 → Git revert 정리
+ │
+ └─ 경미한 이슈 발생
+         ↓
+    Git revert → ArgoCD Sync로 복구
+```
+
+
+# 2. 리소스 변경 시 동기화 전략 (자동 vs 수동 sync)
+
+| 항목 | 내용 | 
+|------|--------|
+| Frontend, Backend | ArgoCD 자동 Sync 적용 (빠른 배포 및 일관성 유지) | 
+| AI 인증 서버, 챗봇 추천 서버 (Canary 대상) |  ArgoCD 수동 Sync 적용 (수동 승인 후 Canary 단계별 트래픽 전환) | 
+| Helm Chart 업데이트 | PR 리뷰 및 Merge 후 수동 Sync 원칙 (단, 변경 빈번한 리소스는 예약 Sync 옵션 검토 가능)|
+
+
+# 3. Helm Chart 버전 관리 방법
+
+| 항목 | 내용 | 
+|------|--------|
+| 버전 관리 방식 | Semantic Versioning(semver) 방식 사용 (ex: v1.2.3) | 
+| 버전 명명 규칙 | -`Major`: 호환성 깨지는 큰 변경 <br> -`Minor`: 호환성 유지 기능 추가 <br> -`Patch`: 버그 수정 및 사소한 개선 | 
+| Helm Chart 수정 시 | Chart.yaml 내 `version:` (Chart 자체 버전) 과 `appVersion:`(배포 애플리케이션 버전)을 명확히 구분하게 관리 |
+| ArgoCD Rollback 대비 | Git에 Chart 버전별 Tag를 남겨, 필요시 롤백 가능하도록 관리 (ex: v1.2.2 롤백 대비 보관) | 
+
+
+# 4. 모니터링/로깅 구성 
+
+| 항목 | 내용 | 
+|------|--------|
+| 애플리케이션 메트릭 수집 | Prometheus (ArgoCD, EKS Cluster 등) | 
+| 시각화 대시보드 | Grafana 대시보드 구성 (CPU/Memory 사용량, 트래픽, 에러율, 요청 지연시간) | 
+| 로그 수집 | CloudWatch Logs를 통한 애플리케이션 및 시스템 로그 통합 수집 |
+| AI 모델별 모니터링 | AI 모델 인증 응답 속도 및 HTTP 에러율 별도 수집 및 대시보드 구성 | 
+| 서비스 헬스체크 | KubernetsLiveness/Readiness Probe 상태를 기반으로 헬스 모니터링 및 트래픽 제어 연동 | 
+
+
+# 5. Alerting 구성 여부
+
+| 항목 | 내용 | 
+|------|--------|
+| Alert Source| Prometheus AlertManager 연동 | 
+| Alert 전달 경로 | Discord Webhook 알림 (장애/오류 알림용 채널 운영) | 
+| 경고 기준 | - HTTP 5xx 비율 상승 <br> - 평균 Latency 상승 <br> - Pod CrashLoop 발생 시 <br> - CPU/Memory 과다 사용시 |
+| 특이사항 | 심각 경고 (Critical) 발생 시 자동 Discord 알림 + 수동 핸들링 매뉴얼 연계 | 

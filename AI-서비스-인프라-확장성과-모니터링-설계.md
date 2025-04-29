@@ -70,7 +70,9 @@ Worker | - SQS를 Long Polling으로 모니터링 <br> - 수신한 메시지 (JS
 도구 | 내용
 -- | --
 vLLM <br> (LLaVA-13B) | - 이미지-텍스트 멀티모달 모델 <br> - 입력된 S3 이미지 파일과 challengeName을 함께 입력 <br> - 챌린지 조건에 맞는 이미지 인증 결과 반환
-LangChain | - vLLM 모델 응답을 파싱하거나 추가 비즈니스 로직 적용 <br> - LangChain PromptTemplate, MultipromptChain 및 Output Parser 사용 <br> - 모델 호출 체인을 통합적으로 관리
+LangChain | - vLLM 모델 응답을 파싱하거나 추가 비즈니스 로직 적용 <br> - LangChain PromptTemplate, MultipromptChain 및 Output Parser 사용 <br> - 모델 호출 체인을 통합적으로 관리 |
+sLLM <br> (Mistral-7B) | - 빠른 추론 속도 및 낮은 리소스(VRAM/메모리)사용 모델 <br> - 사용자의 {catogory} 및 {question} 입력 <br> - 맞춤형 친환경 챌린지 목록 제공
+
 
 
 <br>

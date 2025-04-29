@@ -52,10 +52,7 @@ e.x) `sudo kubeadm init --pod-network-cidr=[직접 CIDR 입력 가능]`
 ---
 
 # 🖼️ K8s 클러스터 아키텍처
-![leafresh-cloud-architecture-v3a-kubeadm](https://github.com/user-attachments/assets/b86981d9-e4db-4a8b-b1fc-a62b5f98aed6)
- 아키텍처
-
-
+![leafresh-cloud-architecture-v3a-kubeadm](https://github.com/user-attachments/assets/0cdcce67-a5a2-4b61-9a76-2f3aa24ced87)
 
 
 

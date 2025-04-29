@@ -189,7 +189,7 @@ Leafresh의 ‘챌린지 이미지 인증 모델’은 사용자가 업로드한
 
 ## 2️⃣ 사용자 맞춤형 챌린지 추천 챗봇
 
-### 2.1. /ai/chatbot/freetext
+### 2.1. /ai/chatbot/recommendation/free-text
 
 2.1.1. LangChain 기반 AI 추론 흐름
 
@@ -223,8 +223,8 @@ graph LR
 |------------------------|--------------------------------------------------|------------------------------------------------|-------------------------------------------------------|
 | **프롬프트 템플릿 구성** | `LangChain.PromptTemplate`                       | 사용자 입력을 프롬프트 템플릿으로 구성                   | LLM에 전달할 형식화된 질의 생성                                    |
 | **문서 검색 (벡터 검색)** | `Qdrant`                | 사용자 입력 → 임베딩 → 벡터 유사도 기반 문서 검색        | 사용자의 맥락과 가장 유사한 챌린지 문서 검색                          |
-| **임베딩 모델**          | `SentenceTransformer`, 자체 모델 등               | 텍스트 → 벡터로 변환 (Vector DB 저장용)            | HuggingFace 기반 또는 사용자 정의 모델 사용 가능                     |
-| **LLM (자체 모델)**     | `Mistral 7B` 등               | 사용자 입력 + 검색 Context를 기반으로 응답 생성        | FastAPI 등으로 서빙되는 자체 모델 활용                               |
+| **임베딩 모델**          | `SentenceTransformer`               | 텍스트 → 벡터로 변환 (Vector DB 저장용)            | HuggingFace 기반 또는 사용자 정의 모델 사용 가능                     |
+| **LLM (자체 모델)**     | `Mistral 7B`              | 사용자 입력 + 검색 Context를 기반으로 응답 생성        | FastAPI 등으로 서빙되는 자체 모델 활용                               |
 | **LangChain 체인 구성** | `RetrievalQA`, `ConversationalRetrievalChain` 등 | 검색(Retriever) + 생성(LLM) 단계를 연결             | 문서 검색부터 LLM 호출까지 체이닝 구조 구성                          |
 | **응답 검증 (출력 필터)**| `Guardrails`                       | JSON 구조 검증, 금칙어 필터링, 형식 오류 제거           | 프론트로 반환되는 응답의 안정성 확보 (title/description 보장)       |
 

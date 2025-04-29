@@ -345,45 +345,8 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 <br>
 
-## 4. Docker 이미지 관리 방식
 
-### 4.1 Dockerfile 작성 규칙
-
-- **멀티 스테이지 빌드**를 적극 활용하여 이미지 크기 최소화 및 보안 강화
-- **공식 Base Image 사용** (예: `node:18-alpine`, `openjdk:21-slim`, `python:3.10-slim`)
-- `WORKDIR`, `COPY`, `RUN`, `CMD` 순으로 작성하여 **가독성 및 유지보수 용이성** 확보
-- 환경변수는 `ARG`와 `ENV`로 명확히 구분
-- `.dockerignore`를 활용해 빌드 컨텍스트 최소화 (예: `.git`, `node_modules`, `__pycache__`)
-- 애플리케이션 실행 포트 및 `HEALTHCHECK` 명시 
-
-
-### 4.2 태깅(Tagging) 규칙
-
-- `latest`는 **로컬 개발 또는 테스트 전용**으로 사용
-- 배포용 이미지는 **명시적인 버전 태그**를 사용 
-  - 예시: `v1.0.0`, `v1.1.0`, `v1.1.1`
-- Git과 연동된 **재현 가능한 태그 정책** 적용:
-  - `prod-v{version}`: 운영 배포용
-  - `dev-{브랜치명}`: 기능 브랜치 테스트용
-  - `commit-{hash}`: 빌드 재현성 확보용
-- CI/CD 파이프라인 내에서 태그 자동 생성 및 적용
-
-
-### 4.3 이미지 레지스트리 관리 전략
-
-- **Google Artifact Registry (GAR)** 사용  
-  - 위치: `gcr.io/leafresh/{service-name}:{tag}`
-  - 서비스 단위 디렉토리 구조 적용: `frontend/`, `backend/`, `ai`
-- **Private Registry 설정**으로 외부 접근 제한
-- **IAM 기반 권한 관리**: GCE, Cloud Build 등 필요한 주체에만 Pull 권한 부여
-- **자동 빌드/푸시** 연동:
-  - GitHub Actions 등 CI에서 이미지 빌드 → GAR에 푸시
-  - 브랜치/tag 조건에 따라 프로덕션/스테이징 구분
-- **보안 설정 강화**:
-  - GAR의 취약점 스캐닝(Vulnerability Scanning) 활성화
-  - 필요 시 이미지 서명(Notary v2) 적용
-
-# 5. 기술 구성 및 배포전략
+# 4. 기술 구성 및 배포전략
 
 ## 공통 운영 전략 (모든 서비스 공통)
 
@@ -416,17 +379,123 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 불필요한 개발 디펜던시 제거
   - 이미지 크기 최소화
 
+<br>
+
+<details>
+<summary>Frontend Dockerfile</summary>
+<div markdown="1">
+
+## 1. Frontend (Next.js)
+
+```Dockerfile
+# 1단계: 빌드용 이미지
+FROM node:20 AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+# 2단계: 실행용 이미지 (경량화)
+FROM node:20-slim
+
+WORKDIR /app
+
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/package*.json ./
+
+RUN npm install --omit=dev
+
+ENV PORT=3000
+EXPOSE 3000
+
+CMD ["npm", "start"]
+```
+
+</div>
+</details>
+
+<br>
+
 ### Backend (Spring Boot)
 
 - Gradle 빌드 및 **멀티 스테이지 빌드**
 - 빌드 컨테이너에서 `.jar` 파일 생성 후
 - 경량 JRE 기반 컨테이너에 `.jar` 파일만 복사하여 최적화
 
+<br>
+
+<details>
+<summary>Backend Dockerfile</summary>
+<div markdown="1">
+
+```Dockerfile
+# 1단계: 빌드용 이미지
+FROM gradle:8.4-jdk21 AS builder
+
+WORKDIR /app
+
+COPY build.gradle settings.gradle ./
+RUN gradle build -x test --stacktrace || return 0
+
+COPY . .
+RUN gradle clean build -x test
+
+# 2단계: 실행용 이미지 (경량화)
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+COPY --from=builder /app/build/libs/*.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+</div>
+</details>
+
+<br>
+
 ### AI 서버 (FastAPI + vLLM)
 
 - FastAPI 서버 컨테이너화
 - 모델 가중치, API 키 등은 환경변수/Secret Manager로 주입
 - GPU 최적화된 베이스 이미지(FastAPI + PyTorch 기반) 사용
+
+<br>
+
+<details>
+<summary>AI Dockerfile</summary>
+<div markdown="1">
+
+```Dockerfile
+FROM pytorch/pytorch:2.2.0-cuda12.1-cudnn8-runtime
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+ENV MODEL_PATH=/models/vllm-model
+ENV API_KEY=your_api_key_here
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+</div>
+</details>
+
+<br>
 
 ### Vector DB (Qdrant)
 
@@ -436,190 +505,21 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 ### DB (MySQL)
 
-- 개발/테스트: MySQL 공식 이미지 사용 + 로컬 볼륨 마운트
-- 운영: Cloud SQL 외부 연결로만 사용, 컨테이너에는 데이터 저장하지 않음
+- 개발/테스트: MySQL 공식 이미지 사용 + 로컬 볼륨 마운트하여 저장 (컨테이너 삭제 시 데이터 보존)
+- 운영: 자체 구축한 GCE 인스턴스(MySQL 서버) 에 외부 연결, 컨테이너에는 데이터 저장하지 않음,컨테이너는 DB 서버와 네트워크를 통해 접근만 수행
 
 ### Cache (Redis)
 
-- Redis 공식 이미지 사용
-- 개발/테스트: 로컬 환경에서는 컨테이너로 띄움
-- 운영: GCE 내부 Redis 서버 또는 관리형 Redis 사용 고려
+- 개발/테스트: Redis 공식 이미지 사용 + Redis 데이터는 필요 시 로컬 볼륨 마운트하여 저장
+- 운영: GCE 인스턴스 내부에 Redis 컨테이너를 띄워 운영, 별도로 관리형 Redis나 외부 서비스는 사용하지 않음
 
 ---
 
-## 네트워크 / 데이터 / 자원 할당 전략
+## 컨테이너 환경 세팅 파일
 
-### 네트워크 구조
-
-- Docker Compose의 custom bridge 네트워크를 서비스 그룹별로 생성
-  - 예) `frontend-net`, `backend-net`, `ai-net`
-- 컨테이너 간 통신은 **내부 DNS 이름 기반**으로 연결
-  - Frontend ↔ Backend, Backend ↔ DB/Redis, Backend ↔ AI ↔ Qdrant 통신
-
-### 데이터 볼륨 전략
-
-- 데이터가 필요한 서비스는 **반드시 볼륨 마운트 적용**
-  - 예시:
-    ```yaml
-    volumes:
-      - db-data:/var/lib/mysql
-      - qdrant-data:/qdrant/storage
-    ```
-- 운영환경에서는 CloudSQL 등을 통해 외부 DB 연동, 컨테이너에는 데이터 저장 X
-
-### 자원 할당 (리소스 제한)
-
-- Docker Compose 설정 파일에 CPU/Memory 제한 설정
-- 단일 컨테이너 부하로 전체 서버 장애를 방지
-- 운영환경에서는 전체 서버 리소스의 **70~80% 이내**만 사용
-  - 예시:
-    ```yaml
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 2g
-    ```
-
----
-
-## 7. 배포 프로세스 흐름
-
-```
-[ 개발자가 GitHub 레포지토리에 Push 또는 PR 생성 ]
-        ↓
-[ GitHub Actions가 CI (빌드, 테스트) 수행 ]
-        ↓
-[ 빌드 성공 시 Docker 이미지 생성 및 Artifact Registry에 Push ]
-        ↓
-[ GCE 인스턴스가 Artifact Registry에서 최신 Docker 이미지 Pull ]
-        ↓
-[ GCE (Managed Instance Group)에서 Rolling Update로 무중단 배포 진행 ]
-        ↓
-[ Cloud Monitoring 헬스체크 수행 ]
-        ↓
-[ 정상 배포 완료 → 운영 반영 ]
-```
-
----
-
-## 8. 문제 발생 시 롤백 전략
-
-| 단계 | 설명 |
-|:---|:---|
-| **1. 장애 탐지** | Cloud Monitoring 헬스체크 실패 또는 Discord 알림 수신 |
-| **2. 트래픽 차단** | 장애 인스턴스를 즉시 분리 또는 MIG 자동조정 발생 |
-| **3. 롤백 이미지 선택** | 이전 안정 버전(`prod-버전-커밋해시`) 태그 선택 |
-| **4. 수동 롤백 (명령어)** | `gcloud compute instances update-container` 명령어로 안정 버전 재배포 |
-| **5. 헬스체크 통과 확인** | 롤백된 버전 정상 동작 여부 모니터링 |
-| **6. 후속 조치** | 장애 원인 분석 및 핫픽스 작업 진행 후 재배포 준비 |
-
-### 롤백 명령어 예시
-
-```bash
-gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
-```
-
-# 스택별 Dockerfile (기술스택 반영)
-
-## 1. Frontend (Next.js 15 + TypeScript + pnpm)
-
-```bash
-# Frontend/Dockerfile
-
-# Build stage
-FROM node:20-alpine AS builder
-WORKDIR /app
-
-# pnpm 설치
-RUN npm install -g pnpm@10
-
-# 의존성 설치
-COPY pnpm-lock.yaml package.json ./
-RUN pnpm install
-
-# 소스 복사 및 빌드
-COPY . .
-RUN pnpm build
-
-# Production stage
-FROM node:20-alpine
-WORKDIR /app
-ENV NODE_ENV production
-
-# pnpm 설치
-RUN npm install -g pnpm@10
-
-# 빌드된 산출물 복사
-COPY --from=builder /app/.next .next
-COPY --from=builder /app/public public
-COPY --from=builder /app/package.json .
-COPY --from=builder /app/pnpm-lock.yaml .
-
-# 프로덕션용 의존성 설치 (필요한 경우)
-RUN pnpm install --prod
-
-EXPOSE 3000
-CMD ["pnpm", "start"]
-```
-
---- 
-
-## 2. Backend (Spring Boot 3.4.5 + Java 21) 
-
-```bash
-# Backend/Dockerfile
-
-# Build stage
-FROM gradle:8.5-jdk21 AS builder
-WORKDIR /app
-
-COPY build.gradle settings.gradle gradle.properties ./
-COPY gradle ./gradle
-RUN gradle build -x test --no-daemon
-
-COPY src ./src
-RUN gradle bootJar --no-daemon
-
-# Production stage
-FROM eclipse-temurin:21-jre-alpine
-WORKDIR /app
-
-COPY --from=builder /app/build/libs/*.jar app.jar
-
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
-
-```
-
----
-
-## 3. AI 서버 (FastAPI + LangChain + Vertex AI SDK)
-
-```bash
-# AI/Dockerfile
-
-FROM python:3.11-slim
-WORKDIR /app
-
-# 필수 시스템 패키지 설치 (예: gcc, libpq 등 필요한 경우)
-RUN apt-get update && apt-get install -y gcc
-
-# 의존성 설치
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# 소스 복사
-COPY . .
-
-EXPOSE 8000
-
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-
-```
-
----
-
+<details>
+<summary>docker-compose.dev.yml(개발 환경용)</summary>
+<div markdown="1">
 # docker-compose.dev.yml (개발 환경용)
 
 ```bash
@@ -679,9 +579,12 @@ volumes:
   qdrant-data:
 
 ```
----
+</div>
+</details>
 
-# docker-compose.prod.yml (운영 환경용)
+<details>
+<summary>docker-compose.prod.yml(운영 환경용)</summary>
+<div markdown="1">
 
 ```bash
 
@@ -745,75 +648,95 @@ volumes:
   qdrant-data:
 
 ```
-<br>
+
+</div>
+</details>
+
+
+## 네트워크 / 데이터 / 자원 할당 전략
+
+### 네트워크 구조
+
+- Docker Compose의 custom bridge 네트워크를 서비스 그룹별로 생성
+  - 예) `frontend-net`, `backend-net`, `ai-net`
+- 컨테이너 간 통신은 **내부 DNS 이름 기반**으로 연결
+  - Frontend ↔ Backend, Backend ↔ DB/Redis, Backend ↔ AI ↔ Qdrant 통신
+
+### 데이터 볼륨 전략
+
+- 데이터가 필요한 서비스는 **반드시 볼륨 마운트 적용**
+  - 예시:
+    ```yaml
+    volumes:
+      - db-data:/var/lib/mysql
+      - qdrant-data:/qdrant/storage
+    ```
+- 운영환경에서는 CloudSQL 등을 통해 외부 DB 연동, 컨테이너에는 데이터 저장 X
+
+### 자원 할당 (리소스 제한)
+
+- Docker Compose 설정 파일에 CPU/Memory 제한 설정
+- 단일 컨테이너 부하로 전체 서버 장애를 방지
+- 운영환경에서는 전체 서버 리소스의 **70~80% 이내**만 사용
+  - 예시:
+    ```yaml
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2g
+    ```
 
 ---
 
-#  1. validate.sh (헬스체크 스크립트)
+## 7. 배포 프로세스 흐름
 
-```bash 
-
-#!/bin/bash
-# validate.sh
-
-# 확인할 서비스 목록
-services=(
-  "frontend:3000"
-  "backend:8080"
-  "ai-server:8000"
-)
-
-# 실패한 서비스 체크
-failed=()
-
-for service in "${services[@]}"; do
-  IFS=":" read -r name port <<< "$service"
-  echo "$name (포트 $port) 상태 점검 중..."
-  status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
-
-  if [ "$status" != "200" ]; then
-    echo "$name 헬스체크 실패 (상태코드: $status)"
-    failed+=("$name")
-  else
-    echo "$name 헬스체크 성공"
-  fi
-done
-
-if [ ${#failed[@]} -ne 0 ]; then
-  echo " 헬스체크 실패 서비스: ${failed[*]}"
-  exit 1
-else
-  echo " 모든 서비스가 정상 동작 중입니다!"
-  exit 0
-fi
+<img width="673" alt="스크린샷 2025-04-28 오후 8 39 23" src="https://github.com/user-attachments/assets/33967e58-e71b-47bf-b987-e52949eb1413" />
 
 ```
-
-#  2. rollback.sh (롤백 스크립트)
-
-```bash 
-#!/bin/bash
-# rollback.sh
-
-echo "롤백을 시작합니다..."
-
-docker-compose pull
-docker-compose up -d
-
-echo "롤백 완료! 헬스체크를 진행합니다..."
-
-# 헬스체크 실행
-./validate.sh
-if [ $? -eq 0 ]; then
-  echo "롤백 후 서비스 정상 확인되었습니다!"
-else
-  echo "롤백 후에도 서비스 이상 발생. 수동 점검이 필요합니다."
-fi
-
+[ 개발자가 GitHub 레포지토리에 Push 또는 PR 생성 ]
+        ↓
+[ GitHub Actions가 CI (빌드, 테스트) 수행 ]
+        ↓
+[ 빌드 성공 시 Docker 이미지 생성 및 Artifact Registry에 Push ]
+        ↓
+[ GCE 인스턴스가 Artifact Registry에서 최신 Docker 이미지 Pull ]
+        ↓
+[ GCE (Managed Instance Group)에서 Rolling Update로 무중단 배포 진행 ]
+        ↓
+[ Cloud Monitoring 헬스체크 수행 ]
+        ↓
+[ 정상 배포 완료 → 운영 반영 ]
 ```
 
+---
 
-#  3. deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)
+## 8. 문제 발생 시 롤백 전략
+
+| 단계 | 설명 |
+|:---|:---|
+| **1. 장애 탐지** | Cloud Monitoring 헬스체크 실패 또는 Discord 알림 수신 |
+| **2. 트래픽 차단** | 장애 인스턴스를 즉시 분리 또는 MIG 자동조정 발생 |
+| **3. 롤백 이미지 선택** | 이전 안정 버전(`prod-버전-커밋해시`) 태그 선택 |
+| **4. 수동 롤백 (명령어)** | `gcloud compute instances update-container` 명령어로 안정 버전 재배포 |
+| **5. 헬스체크 통과 확인** | 롤백된 버전 정상 동작 여부 모니터링 |
+| **6. 후속 조치** | 장애 원인 분석 및 핫픽스 작업 진행 후 재배포 준비 |
+
+### 롤백 명령어 예시
+
+```bash
+gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
+```
+
+# 배포 및 롤백 프로세스
+
+- `deploy.sh`: docker-compose pull/up → validate.sh 헬스체크 → Discord 알림
+- `rollback.sh`: 롤백 시 이전 prod 이미지로 복구 → validate 재검증
+- `validate.sh`: 각 서비스 HTTP 200 상태 체크
+
+<details>
+<summary>deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)</summary>
+<div markdown="1">
 
 ```bash 
 
@@ -857,4 +780,84 @@ else
 fi
 
 ```
+
+</div>
+</details>
+
+
+<details>
+<summary>rollback.sh(헬스체크 스크립트)</summary>
+<div markdown="1">
+
+```bash 
+#!/bin/bash
+# rollback.sh
+
+echo "롤백을 시작합니다..."
+
+docker-compose pull
+docker-compose up -d
+
+echo "롤백 완료! 헬스체크를 진행합니다..."
+
+# 헬스체크 실행
+./validate.sh
+if [ $? -eq 0 ]; then
+  echo "롤백 후 서비스 정상 확인되었습니다!"
+else
+  echo "롤백 후에도 서비스 이상 발생. 수동 점검이 필요합니다."
+fi
+
+```
+
+</div>
+</details>
+
+
+<details>
+<summary>validate.sh</summary>
+<div markdown="1">
+
+```bash 
+
+#!/bin/bash
+# validate.sh
+
+# 확인할 서비스 목록
+services=(
+  "frontend:3000"
+  "backend:8080"
+  "ai-server:8000"
+)
+
+# 실패한 서비스 체크
+failed=()
+
+for service in "${services[@]}"; do
+  IFS=":" read -r name port <<< "$service"
+  echo "$name (포트 $port) 상태 점검 중..."
+  status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
+
+  if [ "$status" != "200" ]; then
+    echo "$name 헬스체크 실패 (상태코드: $status)"
+    failed+=("$name")
+  else
+    echo "$name 헬스체크 성공"
+  fi
+done
+
+if [ ${#failed[@]} -ne 0 ]; then
+  echo " 헬스체크 실패 서비스: ${failed[*]}"
+  exit 1
+else
+  echo " 모든 서비스가 정상 동작 중입니다!"
+  exit 0
+fi
+
+```
+
+</div>
+</details>
+
+
 

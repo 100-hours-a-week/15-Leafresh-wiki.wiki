@@ -27,4 +27,13 @@
 
 ## 4월 29일 타운홀 미팅 - 주간 발표
 
+<p>
+  <img src="https://github.com/user-attachments/assets/221e327b-bad2-49de-ab02-0d231d347662" width="400"/>
+  <img src="https://github.com/user-attachments/assets/d6eb029c-4a9e-4f6a-88bd-298af329e281" width="400"/>
+</p>
+
+<br>
+
+## 5월 8일 타운홀 미팅 - 주간 발표
+
 

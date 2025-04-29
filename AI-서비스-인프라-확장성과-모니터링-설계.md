@@ -65,12 +65,15 @@ FastAPI | - AI 서버의 메인 API 서버 역할 <br> - BE로 부터 `/ai/image
 Python boto3 | - AWS SQS, S3와 통신 <br> - S3 파일 찾기 및 다운로드, SQS 메시지 송신/수신/삭제 처리
 Worker | - SQS를 Long Polling으로 모니터링 <br> - 수신한 메시지 (JSON 문자열)를 JSON 오브젝트로 파싱 (json.loads) <br> - S3에서 이미지 파일 다운로드 <br> - 인증 모델(vLLM)로 이미지와 챌린지 정보를 전달 <br> - 인증 결과를 FastAPI 서버를 통해 BE로 전송
 
-### 2.3. AI Model
+### 2.3. LLM verify (vLLM) Model
 
 도구 | 내용
 -- | --
 vLLM <br> (LLaVA-13B) | - 이미지-텍스트 멀티모달 모델 <br> - 입력된 S3 이미지 파일과 challengeName을 함께 입력 <br> - 챌린지 조건에 맞는 이미지 인증 결과 반환
 LangChain | - vLLM 모델 응답을 파싱하거나 추가 비즈니스 로직 적용 <br> - LangChain PromptTemplate, MultipromptChain 및 Output Parser 사용 <br> - 모델 호출 체인을 통합적으로 관리 |
+
+### 2.4. 
+
 sLLM <br> (Mistral-7B) | - 빠른 추론 속도 및 낮은 리소스(VRAM/메모리)사용 모델 <br> - 사용자의 {catogory} 및 {question} 입력 <br> - 맞춤형 친환경 챌린지 목록 제공
 
 

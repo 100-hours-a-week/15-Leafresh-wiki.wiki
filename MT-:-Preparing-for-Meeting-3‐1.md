@@ -44,7 +44,7 @@ CL | 6단계 : Kubernetes 기반 아키텍처 설계 및 문서화 | 오늘 안�
 
 ## 4. Sprint 3 일정 
 
-| stack | week's goal | note |
+| stack | goal | week's goal |
 |------|-------------|------|
 | FE | 1순위 작업 : 프로젝트 세팅 <br> - 폴더 구조 <br> - 라우팅 경로 <br> - Linting <br> - 라이브러리 설치 <br> - devDependencies 설치 <br><br> 2순위 작업 : 공용 기능 및 컴포넌트 개발 <br> - 커스텀 fetch <br> - 인증 인가 <br> - 공용 컴포넌트, Wrapper 개발 <br> - 커스텀 훅 개발 <br><br> 3순위 작업 : 각 페이지 분할 개발 | [Sprint 3-1주차] <br> - 프로젝트 세팅 <br> - 로그인, 회원가입 <br> - 공통 기능 개발 (컴포넌트, 커스텀 훅, 래퍼) <br><br> [Sprint 3-2주차] <br> - 추가 공통 기능 개발 <br> - 챌린지 서비스 구현 <br> - 챗봇 구현 |
 | BE | Auth, Member, Challenge, Chatbot 도메인 개발 예정 <br> - 4/28 - 4/29 : 프로젝트 셋팅 (프로젝트 생성 및 깃허브 연결) <br> - 4/30 - 5/2 : OAuth + JWT 하이브리드 구현 <br> - 5/2 - 5/4 : 개인 챌린지 구현 <br> - 5/5 - 5/7 : 단체 챌린지 구현 <br> - 5/8 - 5/9 : 챗봇 구현 <br> - 5/10 - 5/11 : 점검 및 누락 부분 구현 | [Sprint 3-1주차] <br> - 개발 환경 세팅 <br> - 로그인 구현 <br> - 개인 챌린지 구현 <br><br> [Sprint 3-2주차] <br> - 단체 챌린지 구현 <br> - 챗봇 구현 <br> - 누락 및 오류 점검 |

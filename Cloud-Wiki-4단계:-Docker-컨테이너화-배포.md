@@ -47,20 +47,9 @@ MVP 1차에서는 통합 배포가 빠른 개발에 유리했지만, **기능 �
 | **보안 및 접근 통제 강화** | 컨테이너 간 네트워크 격리 → 민감 서비스의 외부 노출 최소화 |
 
 
-
-## 1.6 Docker 도입 전후 핵심 변화
-
-| 항목 | Docker 도입 전 | Docker 도입 후 |
-|------|----------------|----------------|
-| **배포 방식** | 수동 빌드 후 `SCP`로 파일 전송, `gcloud compute ssh`로 서버 접속 후 직접 실행 | Docker 이미지 빌드 후 **이미지 태그 기반 관리**, `docker run` 또는 **CI/CD 자동화 배포** |
-| **환경 관리** | 모든 서비스가 하나의 OS 환경 공유 → 충돌 발생 가능성 | 각 서비스별로 **독립된 컨테이너 환경 격리** |
-| **롤백 전략** | 수동으로 이전 코드 복원 및 서버에 재전송 필요 | **이전 이미지 태그로 빠른 롤백 가능** (`docker pull`, `docker run`) |
-| **장애 대응** | 한 구성 요소 장애 시 전체 시스템 영향 | **장애 컨테이너만 재시작 또는 교체** 가능 |
-| **확장성 및 자원 관리** | 인스턴스 단위로 확장, 리소스 과잉 할당 위험 | **컨테이너 단위 확장**, 서비스별 리소스 할당 가능 |
-
 # 2. 컨테이너화 대상 및 범위
 
-## 2.1 빅뱅 배포 때 서비스 구성 요소
+## 2.1 빅뱅 배포시 서비스 구성 요소
 
 Leafresh 서비스는 하나의 GCE 인스턴스에 모든 구성 요소가 통합되어 구동되는 구조.
 Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQL DB까지 단일 서버에서 함께 실행되며,  
@@ -83,7 +72,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - 프론트/백/AI 모델 간 **환경 격리 불가능**
 - 운영과 배포가 수작업 중심으로 진행되어 **자동화 및 유연성 부족**
 
-이 구조를 기반으로, 다음 단계에서는 각 요소를 분리하여 컨테이너화하고, ** GCE ** 등 서비스 특성에 맞는 배포로 전환.
+이 구조를 기반으로, 다음 단계에서는 각 요소를 분리하여 컨테이너화하고, GCE 등 서비스 특성에 맞는 배포로 전환.
 
 --- 
 
@@ -134,9 +123,9 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 <br>
 
-## 1. 주요 구성 요소 및 역할
+## 3.1 주요 구성 요소 및 역할
 
-### 1.1 네트워크 및 리소스 배치
+### 네트워크 및 리소스 배치
 
 - **VPC**  
   - `asia-northeast3 (Seoul)` 리전에 구성
@@ -152,7 +141,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 - **Cloud DNS**  
   - 사용자 도메인 요청을 HTTPS Load Balancer로 연결
 
-### 1.2 인프라 오토스케일링 및 보안
+### 인프라 오토스케일링 및 보안
 
 - **Managed Instance Group (MIG)**  
   - Frontend(Next.js), Backend(Spring Boot) 인스턴스 자동 스케일링
@@ -162,7 +151,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 서비스 계정 별 최소 권한 원칙 적용
   - 컨테이너 구동 시 Secret Manager를 통해 민감정보 (DB 비밀번호, API 키 등) 안전하게 주입
 
-### 1.3 CI/CD 및 배포 흐름
+### CI/CD 및 배포 흐름
 
 - **개발 프로세스**  
   - 개발자가 GitHub에 소스코드 Push
@@ -172,7 +161,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - Docker Image 빌드 및 Artifact Registry에 Push
   - 최신 이미지를 MIG 인스턴스에 배포
 
-### 1.4 모니터링 및 알림
+### 모니터링 및 알림
 
 - **Ops Agent**  
   - 각 GCE 인스턴스에 설치하여 메트릭 및 로그 수집
@@ -181,9 +170,9 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 서비스 메트릭 및 에러 로그 수집 및 분석
   - Cloud Monitoring Alerting 기능을 이용해 Discord로 알림 전송
 
-## 2. 서비스 Tier 및 구성 요소 상세
+## 3.2 서비스 Tier 및 구성 요소 상세
 
-### 2.1 Frontend Tier (Next.js)
+### Frontend Tier (Next.js)
 
 - **역할**: 사용자 인터페이스 제공, SSR(Server Side Rendering) 지원
 - **환경**: GCE (MIG) 기반 배포
@@ -192,7 +181,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - HTTPS Load Balancer를 통해 외부 사용자 접근 지원
   - Secret Manager를 통해 외부 API Key 등 민감 정보 관리
 
-### 2.2 Backend Tier (Spring Boot)
+### Backend Tier (Spring Boot)
 
 - **역할**: 사용자 인증, 챌린지 로직, AI 서버 연동 처리
 - **환경**: GCE (MIG) 기반 배포
@@ -201,7 +190,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 환경변수를 통해 DB(MySQL), Redis, Pub/Sub, Storage 연동
   - Secret Manager를 통한 DB/Redis 인증 정보 관리
 
-### 2.3 AI 인증 서버 (FastAPI + vLLM)
+### AI 인증 서버 (FastAPI + vLLM)
 
 - **역할**: 챌린지 인증 결과 생성 (LLM 기반 인퍼런스)
 - **환경**: GCE(GPU 인스턴스)
@@ -210,7 +199,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - FastAPI + vLLM 조합으로 고속 응답 제공
   - 내부 TCP Load Balancer를 통해 Backend와 통신
 
-### 2.4 AI 챗봇 서버 (FastAPI + AI Model)
+### AI 챗봇 서버 (FastAPI + AI Model)
 
 - **역할**: 챗봇 응답 생성, 챌린지 추천 검열, 피드백 처리
 - **환경**: GCE(GPU 인스턴스)
@@ -224,7 +213,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 환경: GPU 인스턴스 내 컨테이너로 배포
   - 특징: FastAPI 기반 AI 서버와 연동
 
-### 2.5 데이터베이스 Tier
+### 데이터베이스 Tier
 
 - **MySQL**
   - 역할: 사용자 및 챌린지 데이터를 저장
@@ -236,7 +225,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 환경: GCE 인스턴스 내부 컨테이너로 운영
   - 특징: 빠른 응답성과 장애 복구를 위해 독립 구성
 
-### 3.6 비동기 데이터 처리
+### 비동기 데이터 처리
 
 - **Cloud Pub/Sub**
   - 역할: 인증 결과 및 챌린지 요청 비동기 처리
@@ -248,7 +237,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 
 ---
 
-## 3. Docker 기반 컨테이너 서비스 구성 명세
+# 4. Docker 기반 컨테이너 서비스 구성 명세
 
 ### 1. Frontend (Next.js)
 
@@ -379,13 +368,9 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
   - 불필요한 개발 디펜던시 제거
   - 이미지 크기 최소화
 
-<br>
-
 <details>
-<summary>Frontend Dockerfile</summary>
+<summary><strong>Frontend Dockerfile</strong></summary>
 <div markdown="1">
-
-## 1. Frontend (Next.js)
 
 ```Dockerfile
 # 1단계: 빌드용 이미지
@@ -419,7 +404,6 @@ CMD ["npm", "start"]
 </div>
 </details>
 
-<br>
 
 ### Backend (Spring Boot)
 
@@ -427,10 +411,8 @@ CMD ["npm", "start"]
 - 빌드 컨테이너에서 `.jar` 파일 생성 후
 - 경량 JRE 기반 컨테이너에 `.jar` 파일만 복사하여 최적화
 
-<br>
-
 <details>
-<summary>Backend Dockerfile</summary>
+<summary><strong>Backend Dockerfile</strong></summary>
 <div markdown="1">
 
 ```Dockerfile
@@ -460,7 +442,6 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 </div>
 </details>
 
-<br>
 
 ### AI 서버 (FastAPI + vLLM)
 
@@ -468,10 +449,8 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 - 모델 가중치, API 키 등은 환경변수/Secret Manager로 주입
 - GPU 최적화된 베이스 이미지(FastAPI + PyTorch 기반) 사용
 
-<br>
-
 <details>
-<summary>AI Dockerfile</summary>
+<summary><strong>AI Dockerfile</strong></summary>
 <div markdown="1">
 
 ```Dockerfile
@@ -495,7 +474,6 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 </div>
 </details>
 
-<br>
 
 ### Vector DB (Qdrant)
 
@@ -518,9 +496,8 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ## 컨테이너 환경 세팅 파일
 
 <details>
-<summary>docker-compose.dev.yml(개발 환경용)</summary>
+<summary><strong>docker-compose.dev.yml(개발 환경용)</strong></summary>
 <div markdown="1">
-# docker-compose.dev.yml (개발 환경용)
 
 ```bash
 
@@ -583,7 +560,7 @@ volumes:
 </details>
 
 <details>
-<summary>docker-compose.prod.yml(운영 환경용)</summary>
+<summary><strong>docker-compose.prod.yml(운영 환경용)</strong></summary>
 <div markdown="1">
 
 ```bash
@@ -689,9 +666,11 @@ volumes:
 
 ---
 
-## 7. 배포 프로세스 흐름
+## 5. 배포 프로세스 흐름
 
 <img width="673" alt="스크린샷 2025-04-28 오후 8 39 23" src="https://github.com/user-attachments/assets/33967e58-e71b-47bf-b987-e52949eb1413" />
+
+<br> 
 
 ```
 [ 개발자가 GitHub 레포지토리에 Push 또는 PR 생성 ]
@@ -711,7 +690,7 @@ volumes:
 
 ---
 
-## 8. 문제 발생 시 롤백 전략
+## 6. 문제 발생 시 롤백 전략
 
 | 단계 | 설명 |
 |:---|:---|
@@ -728,14 +707,14 @@ volumes:
 gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
 ```
 
-# 배포 및 롤백 프로세스
+## 배포 및 롤백 프로세스
 
 - `deploy.sh`: docker-compose pull/up → validate.sh 헬스체크 → Discord 알림
 - `rollback.sh`: 롤백 시 이전 prod 이미지로 복구 → validate 재검증
 - `validate.sh`: 각 서비스 HTTP 200 상태 체크
 
 <details>
-<summary>deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)</summary>
+<summary><strong>deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)</strong></summary>
 <div markdown="1">
 
 ```bash 
@@ -786,7 +765,7 @@ fi
 
 
 <details>
-<summary>rollback.sh(헬스체크 스크립트)</summary>
+<summary><strong>rollback.sh(헬스체크 스크립트)</strong></summary>
 <div markdown="1">
 
 ```bash 
@@ -815,7 +794,7 @@ fi
 
 
 <details>
-<summary>validate.sh</summary>
+<summary><strong>validate.sh</strong></summary>
 <div markdown="1">
 
 ```bash 
@@ -859,5 +838,13 @@ fi
 </div>
 </details>
 
+# Docker 도입 전후 핵심 변화
 
+| 항목 | Docker 도입 전 | Docker 도입 후 |
+|------|----------------|----------------|
+| **배포 방식** | 수동 빌드 후 `SCP`로 파일 전송, `gcloud compute ssh`로 서버 접속 후 직접 실행 | Docker 이미지 빌드 후 **이미지 태그 기반 관리**, `docker run` 또는 **CI/CD 자동화 배포** |
+| **환경 관리** | 모든 서비스가 하나의 OS 환경 공유 → 충돌 발생 가능성 | 각 서비스별로 **독립된 컨테이너 환경 격리** |
+| **롤백 전략** | 수동으로 이전 코드 복원 및 서버에 재전송 필요 | **이전 이미지 태그로 빠른 롤백 가능** (`docker pull`, `docker run`) |
+| **장애 대응** | 한 구성 요소 장애 시 전체 시스템 영향 | **장애 컨테이너만 재시작 또는 교체** 가능 |
+| **확장성 및 자원 관리** | 인스턴스 단위로 확장, 리소스 과잉 할당 위험 | **컨테이너 단위 확장**, 서비스별 리소스 할당 가능 |
 

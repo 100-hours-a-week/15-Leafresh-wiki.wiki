@@ -157,7 +157,7 @@ metadata:
 apiVersion: networking.k8s.io/v1
 kind: Ingress                          # kind 지정
 metadata:
-  name: dev-ingress
+  name: ingress
   namespace: dev
 spec:
   rules:

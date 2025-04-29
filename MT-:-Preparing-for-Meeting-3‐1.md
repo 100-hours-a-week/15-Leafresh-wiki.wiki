@@ -59,6 +59,9 @@ CL | 1순위 작업 (약 6-7일 소요 예정) <br> - 인프라 비용 산정 <b
 - MQ (Message Queue) 관련 토론 예정
 
      - Cloud Pub/Sub을 사용한 방법 (현재 채택한 방법) -> 나중에 AWS에서 SQS를 사용할 예정
+          - 초기 구현 간편 : 인프라 설정 없이 바로 사용 가능 + 별도 브로커 설치 없이 개발 및 테스트할 수 있음
+          - 확장성 : 메시지 수가 증가하면 자동으로 확장함 + 서버 관리/운영 비용이 사실상 없음 (메시지 서버 직접 관리 안함)
+          - 재시도 및 내구성 지원 : 메시지 전송 실패 시 재시도 메커니즘을 제공함 + 작업 실패나 오류 상황에서도 메시지 손실의 위험이 매우 낮음
      - Python의 Celery + Redis(RabbitMQ)를 사용하는 방법
 
           <img width="800" alt="image" src="https://github.com/user-attachments/assets/af5d7d1b-03b8-47d7-95c4-62f9c0c3fbac" />

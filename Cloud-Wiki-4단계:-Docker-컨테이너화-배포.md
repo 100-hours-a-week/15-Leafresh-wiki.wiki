@@ -745,55 +745,132 @@ gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gc
 
 ## 배포 및 롤백 프로세스
 
-- `deploy.sh`: docker-compose pull/up → validate.sh 헬스체크 → Discord 알림
-- `rollback.sh`: 롤백 시 이전 prod 이미지로 복구 → validate 재검증
-- `validate.sh`: 각 서비스 HTTP 200 상태 체크
 
 <details>
-<summary><strong>deploy.sh (배포 스크립트 - validate + rollback + Discord 알림)</strong></summary>
+<summary><strong></strong></summary>
 <div markdown="1">
 
 ```bash 
+name: CI - Stage Test &stage-ci.yml Rollback
 
-#!/bin/bash
-# deploy.sh
+on:
+  push:
+    branches:
+      - stage
 
-# Discord Webhook URL (GitHub Secrets 또는 환경변수로 관리 추천)
-DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+jobs:
+  test:
+    runs-on: ubuntu-latest
 
-send_discord() {
-  message="$1"
-  curl -H "Content-Type: application/json" \
-    -X POST \
-    -d "{\"content\": \"$message\"}" \
-    $DISCORD_WEBHOOK_URL
-}
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v3
 
-echo "서비스 배포를 시작합니다..."
+      - name: Docker 이미지 빌드 및 컨테이너 실행
+        run: |
+          docker-compose build
+          docker-compose up -d
+          sleep 10
 
-# 최신 이미지 pull + 컨테이너 업데이트
-docker-compose pull
-docker-compose up -d
+      - name: 헬스체크
+        id: validate
+        run: |
+          echo "# validate.sh 실행"
 
-echo "헬스체크를 진행합니다..."
-./validate.sh
+          services=(
+            "frontend:3000"
+            "backend:8080"
+            "ai-server:8000"
+          )
 
-if [ $? -eq 0 ]; then
-  echo "배포 성공! 모든 서비스가 정상적으로 동작합니다."
-  send_discord "[배포 완료] 서비스가 정상적으로 배포 및 운영되고 있습니다."
-else
-  echo "배포 실패! 롤백을 진행합니다..."
-  send_discord "[배포 실패] 오류 발생, 롤백을 시작합니다."
-  
-  ./rollback.sh
-  
-  if [ $? -eq 0 ]; then
-    send_discord "[롤백 완료] 롤백이 정상적으로 완료되었습니다."
-  else
-    send_discord "[롤백 실패] 롤백 후에도 서비스 이상이 발생했습니다. 긴급 점검이 필요합니다."
-  fi
-fi
+          failed=()
 
+          for service in "${services[@]}"; do
+            IFS=":" read -r name port <<< "$service"
+            echo "$name (포트 $port) 상태 점검 중..."
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
+
+            if [ "$status" != "200" ]; then
+              echo "$name 헬스체크 실패 (상태코드: $status)"
+              failed+=("$name")
+            else
+              echo "$name 헬스체크 성공"
+            fi
+          done
+
+          if [ ${#failed[@]} -ne 0 ]; then
+            echo " 헬스체크 실패 서비스: ${failed[*]}"
+            echo "HEALTH_CHECK_FAILED" > result.txt
+            exit 1
+          else
+            echo " 모든 서비스가 정상 동작 중입니다!"
+            exit 0
+          fi
+
+      - name: 인라인 롤백 실행
+        if: ${{ failure() || steps.validate.outcome == 'failure' }}
+        run: |
+          echo "# 롤백 시작"
+
+          docker-compose pull
+          docker-compose up -d
+          echo " 롤백 완료! 헬스체크를 다시 진행합니다..."
+
+          # validate.sh 로직 재사용
+          services=(
+            "frontend:3000"
+            "backend:8080"
+            "ai-server:8000"
+          )
+
+          failed=()
+
+          for service in "${services[@]}"; do
+            IFS=":" read -r name port <<< "$service"
+            echo "$name (포트 $port) 상태 점검 중..."
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
+
+            if [ "$status" != "200" ]; then
+              echo "$name 헬스체크 실패 (상태코드: $status)"
+              failed+=("$name")
+            else
+              echo "$name 헬스체크 성공"
+            fi
+          done
+
+          if [ ${#failed[@]} -ne 0 ]; then
+            echo " 롤백 후에도 서비스 이상 발생: ${failed[*]}"
+            echo "ROLLBACK_FAILED" > result.txt
+            exit 1
+          else
+            echo " 롤백 후 서비스 정상 확인되었습니다!"
+            exit 0
+          fi
+
+      - name: 🧹 컨테이너 종료
+        if: always()
+        run: docker-compose down
+
+      - name: Discord 알림 전송
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          message=""
+          if [ -f result.txt ]; then
+            result=$(cat result.txt)
+            if [ "$result" == "HEALTH_CHECK_FAILED" ]; then
+              message="[Stage 테스트 실패] 헬스체크 실패로 롤백이 실행되었습니다."
+            elif [ "$result" == "ROLLBACK_FAILED" ]; then
+              message="[롤백 실패] 롤백 후에도 문제가 있습니다. 긴급 확인 필요!"
+            fi
+          else
+            message="[Stage 테스트 통과] 운영(main) 브랜치로 병합 가능!"
+          fi
+
+          curl -H "Content-Type: application/json" \
+            -X POST \
+            -d "{\"content\": \"$message\"}" \
+            "$DISCORD_WEBHOOK_URL"
 ```
 
 </div>
@@ -801,78 +878,112 @@ fi
 
 
 <details>
-<summary><strong>rollback.sh(헬스체크 스크립트)</strong></summary>
+<summary><strong>prod-cd.yml</strong></summary>
 <div markdown="1">
 
 ```bash 
-#!/bin/bash
-# rollback.sh
+name: Deploy to Server (Inline logic)
 
-echo "롤백을 시작합니다..."
+on:
+  push:
+    branches:
+      - main
 
-docker-compose pull
-docker-compose up -d
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
 
-echo "롤백 완료! 헬스체크를 진행합니다..."
+    steps:
+      - name: Deploy via SSH with inline logic
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            # Discord Webhook (환경변수 또는 secret로 주입된 값 사용)
+            DISCORD_WEBHOOK_URL="${DISCORD_WEBHOOK_URL}"
 
-# 헬스체크 실행
-./validate.sh
-if [ $? -eq 0 ]; then
-  echo "롤백 후 서비스 정상 확인되었습니다!"
-else
-  echo "롤백 후에도 서비스 이상 발생. 수동 점검이 필요합니다."
-fi
+            send_discord() {
+              message="$1"
+              curl -H "Content-Type: application/json" \
+                -X POST \
+                -d "{\"content\": \"$message\"}" \
+                "$DISCORD_WEBHOOK_URL"
+            }
 
+            echo "서비스 배포를 시작합니다..."
+            cd /path/to/project
+            git pull origin main
+
+            docker-compose pull
+            docker-compose up -d
+            sleep 10
+
+            echo "헬스체크를 시작합니다..."
+            services=(
+              "frontend:3000"
+              "backend:8080"
+              "ai-server:8000"
+            )
+
+            failed=()
+            for service in "${services[@]}"; do
+              IFS=":" read -r name port <<< "$service"
+              echo "$name 상태 점검 중..."
+              status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
+
+              if [ "$status" != "200" ]; then
+                echo "$name 실패 (상태코드: $status)"
+                failed+=("$name")
+              else
+                echo "$name 정상 작동"
+              fi
+            done
+
+            if [ ${#failed[@]} -eq 0 ]; then
+              echo "배포 성공! 모든 서비스 정상"
+              send_discord "[배포 완료] 모든 서비스가 정상적으로 배포되었습니다."
+              exit 0
+            fi
+
+            echo "헬스체크 실패. 롤백을 진행합니다..."
+            send_discord "[배포 실패] 헬스체크 실패. 롤백을 시작합니다."
+
+            docker-compose pull
+            docker-compose up -d
+            sleep 10
+
+            echo "롤백 후 헬스체크 다시 수행..."
+            failed=()
+            for service in "${services[@]}"; do
+              IFS=":" read -r name port <<< "$service"
+              echo "$name 상태 점검 중..."
+              status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
+
+              if [ "$status" != "200" ]; then
+                echo "$name 여전히 실패 (상태코드: $status)"
+                failed+=("$name")
+              else
+                echo "$name 정상 작동"
+              fi
+            done
+
+            if [ ${#failed[@]} -eq 0 ]; then
+              echo "롤백 성공. 서비스 정상화 완료."
+              send_discord "[롤백 완료] 롤백 후 모든 서비스가 정상적으로 복구되었습니다."
+              exit 0
+            else
+              echo "롤백 실패. 여전히 문제 발생: ${failed[*]}"
+              send_discord "[롤백 실패] 롤백 후에도 문제 발생. 긴급 점검이 필요합니다. (${failed[*]})"
+              exit 1
+            fi
 ```
 
 </div>
 </details>
 
 
-<details>
-<summary><strong>validate.sh</strong></summary>
-<div markdown="1">
-
-```bash 
-
-#!/bin/bash
-# validate.sh
-
-# 확인할 서비스 목록
-services=(
-  "frontend:3000"
-  "backend:8080"
-  "ai-server:8000"
-)
-
-# 실패한 서비스 체크
-failed=()
-
-for service in "${services[@]}"; do
-  IFS=":" read -r name port <<< "$service"
-  echo "$name (포트 $port) 상태 점검 중..."
-  status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port)
-
-  if [ "$status" != "200" ]; then
-    echo "$name 헬스체크 실패 (상태코드: $status)"
-    failed+=("$name")
-  else
-    echo "$name 헬스체크 성공"
-  fi
-done
-
-if [ ${#failed[@]} -ne 0 ]; then
-  echo " 헬스체크 실패 서비스: ${failed[*]}"
-  exit 1
-else
-  echo " 모든 서비스가 정상 동작 중입니다!"
-  exit 0
-fi
-
-```
-
-</div>
-</details>
 
 # Docker 도입 전후 핵심 변화
 

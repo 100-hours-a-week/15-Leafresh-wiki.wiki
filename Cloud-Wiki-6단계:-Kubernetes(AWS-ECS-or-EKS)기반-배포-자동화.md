@@ -222,7 +222,8 @@ spec:
 
 # 🧾 EKS 리소스 명세서
 ## 🖼️ EKS 아키텍처 다이어그램
-![leafresh-cloud-architecture-v3-eks](https://github.com/user-attachments/assets/026ead81-f606-418e-aad6-0f949673d530)
+![leafresh-cloud-architecture-v3-eks](https://github.com/user-attachments/assets/3fdddc86-349d-4bc5-9602-6c9edea8f170)
+
 
 
 ## 리소스 상세 설명
@@ -283,190 +284,6 @@ spec:
 
 <br>
 
-### 코드
-
-<details>
-  <summary> 펼치기 </summary>
-
-## k8s
-### Deployment (app: fe)
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: fe-deployment
-  labels:
-    app: fe
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: fe
-  template:
-    metadata:
-      labels:
-        app: fe
-    spec:
-      containers:
-      - name: fe
-        image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/fe:latest
-        ports:
-        - containerPort: 3000
-        resources:
-          requests:
-            memory: "256Mi"
-            cpu: "250m"
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
-        readinessProbe:
-          httpGet:
-            path: /
-            port: 3000
-          initialDelaySeconds: 5
-          periodSeconds: 10
-        livenessProbe:
-          httpGet:
-            path: /
-            port: 3000
-          initialDelaySeconds: 10
-          periodSeconds: 15
-```
-
-### HPA
-```yaml
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: fe-hpa
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: fe-deployment
-  minReplicas: 2
-  maxReplicas: 6
-  metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 70
-```
-
-### Ingress
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: fe-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-    kubernetes.io/ingress.class: nginx
-spec:
-  rules:
-  - host: fe.example.com
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: fe-service
-            port:
-              number: 80
-```
-
-### Service
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: fe-service
-spec:
-  selector:
-    app: fe
-  ports:
-  - port: 80
-    targetPort: 3000
-  type: ClusterIP
-```
-
----
-
-## Helm
-### Deployment
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: fe-deployment
-  labels:
-    app: fe
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: fe
-  template:
-    metadata:
-      labels:
-        app: fe
-    spec:
-      containers:
-      - name: fe
-        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}" # values.yaml에 지정한 image repo, tag 값
-        ports:
-        - containerPort: 3000
-        resources:
-          requests:
-            memory: "256Mi"
-            cpu: "250m"
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
-        readinessProbe:
-          httpGet:
-            path: /
-            port: 3000
-          initialDelaySeconds: 5
-          periodSeconds: 10
-        livenessProbe:
-          httpGet:
-            path: /
-            port: 3000
-          initialDelaySeconds: 10
-          periodSeconds: 15
-```
-
-### Ingress
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: fe-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-    kubernetes.io/ingress.class: nginx
-spec:
-  rules:
-  - host: {{ .Values.ingress.host }}              # values.yaml에 지정한 ingress host 값
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: fe-service
-            port:
-              number: 80
-```
-
-</details>
-
-<br>
-
 ---
 
 # 📦 CI/CD 및 배포 연동 구조 정리
@@ -498,15 +315,203 @@ my-app/
 ├── Chart.yaml               # 차트 메타 정보
 ```
 
-### values.yaml 예시
+### 코드
+
+<details>
+  <summary> 펼치기 </summary>
+
+## Helm
+### Chart.yaml
 ```yaml
-image:
-  repository: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/fe   # ECR의 주소 기재
-  tag: latest                                                        # 최신 버전 지정
-replicaCount: 3
-ingress:
-  host: [leafresh 도메인]
+apiVersion: v2
+name: fe                             # Chart 이름
+description: A Helm chart for the FE deployment  # Chart 설명
+
+type: application                    # 'application': 배포 가능한 앱 / 'library': 템플릿 재사용용
+version: 0.1.0                       # Helm 릴리스 관리용 버전
+appVersion: "1.0.0"                  # 배포할 실제 App 버전
 ```
+
+### values.yaml
+```yaml
+replicaCount: 3               # 파드 복제 개수
+
+image:
+  repository: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/fe  # ECR 주소
+  tag: latest                 # 이미지 태그
+  pullPolicy: IfNotPresent    # 이미지가 로컬에 없을 경우에만 pull
+
+service:
+  name: fe-service            # 생성할 서비스 이름
+  type: ClusterIP             # 서비스 유형 (ClusterIP: 내부 통신용)
+  port: 80                    # 서비스 포트
+  targetPort: 3000            # 파드 컨테이너 포트
+
+resources:
+  requests:
+    memory: "256Mi"           # 최소 메모리 요청
+    cpu: "250m"               # 최소 CPU 요청
+  limits:
+    memory: "512Mi"           # 최대 메모리 제한
+    cpu: "500m"               # 최대 CPU 제한
+
+readinessProbe:
+  path: /                     # 헬스 체크 경로
+  port: 3000                  # 헬스 체크 포트
+  initialDelaySeconds: 5      # 컨테이너 시작 후 첫 체크까지 지연 시간
+  periodSeconds: 10           # 체크 주기
+
+livenessProbe:
+  path: /                     # 살아있는지 확인할 경로
+  port: 3000                  # 포트
+  initialDelaySeconds: 10     # 시작 후 첫 체크까지 지연 시간
+  periodSeconds: 15           # 체크 주기
+
+ingress:
+  enabled: true               # Ingress 사용 여부
+  annotations:                # Ingress 관련 어노테이션
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    kubernetes.io/ingress.class: nginx
+  hosts:
+    - host: leafresh.com      # 도메인 주소
+      paths:
+        - path: /             # 라우팅 경로
+          pathType: Prefix    # 경로 타입 (Prefix/Exact)
+
+autoscaling:
+  enabled: true               # HPA 사용 여부
+  minReplicas: 2              # 최소 파드 개수
+  maxReplicas: 6              # 최대 파드 개수
+  targetCPUUtilizationPercentage: 70  # 평균 CPU 사용률 기준
+```
+
+
+
+### Deployment
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fe.fullname" . }}-deployment  # Deployment 이름
+  labels:
+    app: fe                             # 앱 식별용 라벨
+spec:
+  replicas: {{ .Values.replicaCount }}  # 파드 복제 수
+  selector:
+    matchLabels:
+      app: fe                           # 서비스 매칭 라벨
+  template:
+    metadata:
+      labels:
+        app: fe                         # 파드 적용 라벨
+    spec:
+      containers:
+        - name: fe
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"  # 도커 이미지
+          imagePullPolicy: {{ .Values.image.pullPolicy }}  # 이미지 pull 정책
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}  # 컨테이너가 노출할 포트
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}  # 리소스 요청 및 제한
+
+          # 파드가 준비되었는지 확인
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.readinessProbe.path }}
+              port: {{ .Values.readinessProbe.port }}
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+
+          # 파드가 정상인지 확인
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.livenessProbe.path }}
+              port: {{ .Values.livenessProbe.port }}
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+
+```
+
+### Ingress
+```yaml
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fe-ingress
+  annotations:
+    {{- range $key, $value := .Values.ingress.annotations }}
+    {{ $key }}: {{ $value | quote }}  # Ingress 관련 어노테이션
+    {{- end }}
+spec:
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host }}               # 접근 도메인
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}         # URL 경로
+            pathType: {{ .pathType }} # 경로 타입
+            backend:
+              service:
+                name: {{ $.Values.service.name }}  # 연결할 서비스
+                port:
+                  number: {{ $.Values.service.port }}  # 연결할 서비스 포트
+          {{- end }}
+    {{- end }}
+{{- end }}
+```
+
+### Service
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service.name }}     # 서비스 이름
+spec:
+  selector:
+    app: fe                            # 연결 파드 라벨
+  ports:
+    - port: {{ .Values.service.port }}           # 클러스터 내 노출 포트
+      targetPort: {{ .Values.service.targetPort }}  # 파드 내부 포트
+  type: {{ .Values.service.type }}     # 서비스 유형
+```
+
+### HPA
+```yaml
+{{- if .Values.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fe-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "fe.fullname" . }}-deployment  # 대상 Deployment
+  minReplicas: {{ .Values.autoscaling.minReplicas }}  # 최소 파드 수
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}  # 최대 파드 수
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}  # 목표 CPU 사용률
+{{- end }}
+```
+
+### helpers.tpl
+- Helm 템플릿에서 공통 이름 정의 진행
+```tpl
+# Helm 템플릿에서 공통 이름 정의를 위한 helper
+{{- define "fe.fullname" -}}
+{{ .Release.Name }}-fe  # 릴리스 이름에 '-fe' 접미어를 붙여 전체 이름 구성
+{{- end }}
+```
+
+
+</details>
 
 <br>
 

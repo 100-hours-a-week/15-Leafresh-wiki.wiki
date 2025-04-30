@@ -165,6 +165,7 @@
 - OS: **Ubuntu 22.04 LTS**
 - 머신 타입: **n1-standard-4 (vCPU 4, 15GB RAM)**
 - 부팅 디스크: 30GB SSD 이상 권장
+- Identity 및 API 접근: ``각 API에 엑세스 설정``
 
 **설명**:  
 하나의 GCE 인스턴스에서 다음 기능을 통합 운영:
@@ -249,8 +250,7 @@ curl https://pyenv.run | bash
 # pyenv 환경 설정
 echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
 echo 'export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
-echo 'eval "$(pyenv init --path)"' >> ~/.bashrc
-echo 'eval "$(pyenv init -)"' >> ~/.bashrc
+echo 'eval "$(pyenv init - bash)"' >> ~/.bashrc
 source ~/.bashrc
 
 # Python 3.12 설치 및 설정
@@ -437,7 +437,15 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ~/leafresh/logs/ai_$timestam
 ```
 <br>
 
-### 6. Nginx 설정 및 적용
+### 6. GCE - Cloud Storage mount
+- [GCP Cloud Storage Mount - FUSE를 이용한 방법](https://cloud.google.com/storage/docs/gcsfuse-quickstart-mount-bucket?hl=ko)
+- 간혹 가다 gcloud storage에 접근 권한이 없다고 나오는데, 이는 시간이 지나면서 해결된다.
+  - 예상하기로는 서버 반영까지 시간이 걸리는 것 같다.
+- GCE 내부에서 실행할 경우, ``gcloud init``은 제외하고 나머지 명령어를 실행한다.
+
+<br>
+
+### 7. Nginx 설정 및 적용
 ```bash
 # 설정 파일 열기
 sudo nano /etc/nginx/sites-available/default
@@ -461,7 +469,7 @@ sudo systemctl reload nginx
 ```
 <br> 
 
-### 7. 실행 상태 및 로그 확인
+### 8. 실행 상태 및 로그 확인
 
 ```bash
 # 현재 열려 있는 포트 확인 
@@ -478,7 +486,7 @@ tail -n 10 ~/leafresh/logs/ai_$timestamp.log
 
 <br>
 
-### 8. 최종 확인 체크리스트
+### 9. 최종 확인 체크리스트
 
 | 서비스      | 주소                                      | 확인 여부 |
 |-------------|-------------------------------------------|-----------|

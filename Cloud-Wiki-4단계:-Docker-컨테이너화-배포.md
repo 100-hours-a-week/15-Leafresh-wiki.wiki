@@ -743,15 +743,76 @@ volumes:
 gcloud compute instances update-container [INSTANCE_NAME]   --container-image=gcr.io/[PROJECT_ID]/[SERVICE_NAME]:prod-버전명
 ```
 
-## 배포 및 롤백 프로세스
-
+##  CI/CD 워크플로우
 
 <details>
-<summary><strong></strong></summary>
+<summary><strong> dev-ci.yml (Next.js 예시)</strong></summary>
 <div markdown="1">
 
 ```bash 
-name: CI - Stage Test &stage-ci.yml Rollback
+name: CI - Dev Branch (Next.js)
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  checkout:
+    name: Checkout Source Code
+    runs-on: ubuntu-latest
+    outputs:
+      node-version: ${{ steps.node.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node version output (Optional)
+        id: node
+        run: echo "version=18" >> $GITHUB_OUTPUT  # 고정 node 버전도 가능
+
+  install:
+    name: Install Dependencies
+    runs-on: ubuntu-latest
+    needs: checkout
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - run: npm ci
+
+  unit-test:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+    needs: install
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - run: npm ci
+      - run: npm test
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: unit-test
+    steps:
+      - uses: actions/checkout@v3
+      - run: docker-compose build
+```
+
+</div>
+</details>
+
+
+<details>
+<summary><strong> stage-ci.yml</strong></summary>
+<div markdown="1">
+
+```bash 
+name: CI - Stage Test & Rollback
 
 on:
   push:

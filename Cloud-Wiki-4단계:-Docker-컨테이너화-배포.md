@@ -118,7 +118,7 @@ Nginx(Reverse Proxy)를 포함하여 프론트엔드, 백엔드, AI 모델, MySQ
 <br>
 
 # 3. Docker 기반 아키텍처 구성도
-<img width="1164" alt="스크린샷 2025-04-26 오후 8 38 57" src="https://github.com/user-attachments/assets/6b0d8e30-dfa9-445f-a312-62930f258441" />
+<img width="1364" alt="스크린샷 2025-04-29 오후 3 37 21" src="https://github.com/user-attachments/assets/169a58d6-29dc-448c-95f7-1dd6424f1b90" />
 
 
 <br>

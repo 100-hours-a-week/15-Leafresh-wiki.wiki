@@ -1,8 +1,8 @@
 # 📘 설계 설명 및 타당성 확인
 
-# 1.Kubernetes 도입 배경 및 기존 방식 (kubeadm) 한계
+## 1.EKS 도입 배경 및 기존 방식 (kubeadm) 한계
 
-## Kubernetes 도입배경 
+### EKS 도입배경 
 
 Leafresh는 다양한 컴포넌트(Frontend, Backend, AI 서버, DB, Redis, Qdrant)를 가진 복합 서비스를 운영하며, 다음과 같은 운영 요구사항이 존재합니다:
 
@@ -21,7 +21,7 @@ Leafresh는 다양한 컴포넌트(Frontend, Backend, AI 서버, DB, Redis, Qdra
 - **GitOps 기반 CI/CD 자동화**,
 - **멀티 AZ 고가용성** 등을 지원하는 **Kubernetes** 도입이 필요했습니다.
 
-## Kubeadm 한계
+### Kubeadm 한계
 
 | 항목 | 한계점 |
 |------|--------|
@@ -32,7 +32,6 @@ Leafresh는 다양한 컴포넌트(Frontend, Backend, AI 서버, DB, Redis, Qdra
 | **운영 자동화 부재** | GitOps 파이프라인 구축도 수동으로 진행해야 함. 장애 대응 시 인력 의존 심화 |
 | **모니터링/알림 통합 부족** | Prometheus, Grafana, Alertmanager 모두 수동 설치/운영 필요 |
 | **보안 관리 번거로움** | IAM, Secrets, 암호화 구성 별도 필요. CSP 서비스 연동 어려움 |
-| **멀티 클러스터 관리 어려움** | 추가 클러스터 운영 시 관리 복잡도 급증, 스케일아웃 어려움 |
 
 - kubeadm 기반은 **테스트/학습 환경**에서는 유용했지만,  
 - 상시 운영되는 복잡한 마이크로서비스 + AI 서비스에는 **지속적 관리/확장에 한계**가 있다고 판단했습니다. 
@@ -40,7 +39,7 @@ Leafresh는 다양한 컴포넌트(Frontend, Backend, AI 서버, DB, Redis, Qdra
 
 <br>
 
-# 2. 기존 방식(kubeadm) vs Kubernetes 비교표
+## 2. 기존 방식(kubeadm) vs EKS 비교표
 
 | 항목 | kubeadm 기반 (수동 클러스터) | EKS 기반 (관리형 클러스터) |
 |------|-------------------------------|------------------------------|
@@ -57,28 +56,26 @@ Leafresh는 다양한 컴포넌트(Frontend, Backend, AI 서버, DB, Redis, Qdra
 
 <br>
 
-# 3. Kubernetes 리소스 선택 근거
+## 3. EKS 리소스 선택 근거
 
 | 리소스 종류 | 적용 대상 | 선택 이유 |
 |:------------|:-----------|:------------|
 | **Deployment** | Next.js(Frontend), Spring Boot(Backend), FastAPI(AI 서버) | - Stateless 서비스 (상태 없는 웹/API 서버)<br>- 무중단 롤링 업데이트 지원<br>- HPA를 통한 수평적 확장 가능 |
-| **StatefulSet** | Redis, Qdrant, MySQL (DB) | - 고유 네트워크 ID 필요 (Pod 이름 고정)<br>- 안정적인 스토리지 유지 필요 (PVC 지속성)<br>- 순차적 배포/종료 보장 |
 | **Service** | 모든 컴포넌트 (내부 통신, 외부 노출) | - Pod IP 변경에도 안정적인 통신 보장<br>- LoadBalancer/ClusterIP/NodePort 형태로 유연한 트래픽 관리 |
 | **HPA (Horizontal Pod Autoscaler)** | Backend(Spring Boot) | - 트래픽 변동에 따라 Pod 수를 자동 확장/축소<br>- CPU/메모리 기반 또는 커스텀 메트릭 기반 확장 가능 |
 | **Ingress (ALB)** | Frontend, Backend, AI 서버 외부 공개용 | - HTTPS 인증서 관리 (Let's Encrypt, ACM)<br>- 도메인 기반 트래픽 라우팅<br>- 경로 기반 요청 분기 처리 가능 |
 | **ConfigMap** | 환경변수(비민감 정보) 관리 | - 서비스 설정을 코드와 분리<br>- Config 변경만으로 Pod 재배포 없이 설정 적용 가능 |
-| **Secret** | DB 비밀번호, API 키, IAM 인증 정보 | - 민감 데이터 암호화 저장<br>- Pod 내 주입 시 안전성 확보 (환경변수 또는 파일) |
 
 <br>
 
-# 4. 서비스별 배포 전략 
+## 4. 서비스별 배포 전략 
 
-- Kubernetes 환경에서는 기본적으로 Deployment 리소스를 사용하여 RollingUpdate 배포 전략이 네이티브로 적용됩니다.
+- EKS 환경에서는 기본적으로 Deployment 리소스를 사용하여 RollingUpdate 배포 전략이 네이티브로 적용됩니다.
 - RollingUpdate는 Pod를 점진적으로 교체하면서 무중단 배포를 지원합니다.
 - Leafresh는 Frontend, Backend 서비스에는 기본 RollingUpdate를 그대로 활용하고,
 AI 기반 서비스는 Canary 전략을 적용하여 안정성을 높이기로 했습니다.
 
-## 서비스별 배포 전략 및 적용 이유 
+### 서비스별 배포 전략 및 적용 이유 
 
 | 서비스 | 배포전략 | 적용 이유 |
 |------|--------|------------|
@@ -87,9 +84,9 @@ AI 기반 서비스는 Canary 전략을 적용하여 안정성을 높이기로 �
 | AI 인증 서버 | Canary 배포 | 대규모 모델 변경에 따른 리스크가 크기 때문에 점진적 검증 필요 |
 | 챗봇 추천 서버 | Canary 배포 | 추천 로직 변경이 사용 경험에 큰 영향을 미치므로 트래픽 일부로 검증 필요 |
 
-## 배포 전략별 적용 방식
+### 배포 전략별 적용 방식
 
-### RollingUpdate (Frontend / Backend)
+#### RollingUpdate (Frontend / Backend)
 
 | 항목 | 내용 | 
 |------|--------|
@@ -143,7 +140,7 @@ spec:
 </details>
 
 
-### Canary (AI 인증/ 챗봇 추천)
+#### Canary (AI 인증/ 챗봇 추천)
 
 | 항목 | 내용 | 
 |------|--------|
@@ -202,8 +199,9 @@ spec:
 </div>
 </details>
 
+<br>
 
-# 5. 의사결정 기준 및 대안 비교표
+## 5. 의사결정 기준 및 대안 비교표
 
 | 항목 | 선택안 | 대안 | 선택 이유 |
 |------|--------|------|------------|
@@ -220,13 +218,13 @@ spec:
 
 ---
 
-# 🧾 EKS 리소스 명세서
-## 🖼️ EKS 아키텍처 다이어그램
+# EKS 리소스 명세서
+## 1. EKS 아키텍처 다이어그램
 ![leafresh-cloud-architecture-v3-eks](https://github.com/user-attachments/assets/3fdddc86-349d-4bc5-9602-6c9edea8f170)
 
 
 
-## 리소스 상세 설명
+## 2. 리소스 상세 설명
 ### 아키텍처 기본 구성
 |Region|K8s Version|VPC 구성|네트워크 모델|보안 그룹|
 |---|---|---|---|---|
@@ -286,8 +284,8 @@ spec:
 
 ---
 
-# 📦 CI/CD 및 배포 연동 구조 정리
-## CI/CD 다이어그램
+# CI/CD 및 배포 연동 구조 정리
+## 1. CI/CD 다이어그램
 ![leafresh-v3-architecture-cicd](https://github.com/user-attachments/assets/247443a2-ccdc-44ab-be19-882ea0f7e694)
 
 - 설명
@@ -297,7 +295,7 @@ spec:
 4. CD: ArgoCD가 변화 감지 후 EKS에 반영
 
 
-## Helm 차트 구조 설명
+## 2. Helm 차트 구조 설명
 ### Helm 기본 구조
 ```
 my-app/
@@ -515,7 +513,7 @@ spec:
 
 <br>
 
-## ArgoCD 연동 중 알아두면 좋을 사항들
+## 3. ArgoCD 연동 중 알아두면 좋을 사항들
 ### syncPolicy
 - `selfHeal`: 수동 변경 사항 자동 복구
 - `prune`: Git에서 삭제된 리소스도 클러스터에서 제거
@@ -549,11 +547,8 @@ spec:
 
 ---
 
-# 🎛️ 운영 및 유지보수 계획
-
- 1. 배포 실패 및 롤백 전략 
-
-## 롤백 방식별 세부 전략
+# 운영 및 유지보수 계획
+## 1. 롤백 방식별 세부 전략
 
 ### Helm Rollback (긴급 복구용)
 
@@ -585,8 +580,9 @@ spec:
 | 특징 | Canary 트래픽만 차단하므로 전체 서비스 영향 최소화 | 
 | 추가 조치 | 롤백 후 장애 발생 원인 분석 및 Git 커밋 수정 진행 | 
 
+<br>
 
-## 운영 절차 요약 플로우
+## 2. 운영 절차 요약 플로우
 
 ```
 [배포 진행]
@@ -607,8 +603,9 @@ spec:
     Git revert → ArgoCD Sync로 복구
 ```
 
+<br>
 
-# 2. 리소스 변경 시 동기화 전략 (자동 vs 수동 sync)
+## 3. 리소스 변경 시 동기화 전략 (자동 vs 수동 sync)
 
 | 항목 | 내용 | 
 |------|--------|
@@ -616,8 +613,9 @@ spec:
 | AI 인증 서버, 챗봇 추천 서버 (Canary 대상) |  ArgoCD 수동 Sync 적용 (수동 승인 후 Canary 단계별 트래픽 전환) | 
 | Helm Chart 업데이트 | PR 리뷰 및 Merge 후 수동 Sync 원칙 (단, 변경 빈번한 리소스는 예약 Sync 옵션 검토 가능)|
 
+<br>
 
-# 3. Helm Chart 버전 관리 방법
+## 3. Helm Chart 버전 관리 방법
 
 | 항목 | 내용 | 
 |------|--------|
@@ -626,8 +624,9 @@ spec:
 | Helm Chart 수정 시 | Chart.yaml 내 `version:` (Chart 자체 버전) 과 `appVersion:`(배포 애플리케이션 버전)을 명확히 구분하게 관리 |
 | ArgoCD Rollback 대비 | Git에 Chart 버전별 Tag를 남겨, 필요시 롤백 가능하도록 관리 (ex: v1.2.2 롤백 대비 보관) | 
 
+<br>
 
-# 4. 모니터링/로깅 구성 
+## 4. 모니터링/로깅 구성 
 
 | 항목 | 내용 | 
 |------|--------|
@@ -637,8 +636,9 @@ spec:
 | AI 모델별 모니터링 | AI 모델 인증 응답 속도 및 HTTP 에러율 별도 수집 및 대시보드 구성 | 
 | 서비스 헬스체크 | KubernetsLiveness/Readiness Probe 상태를 기반으로 헬스 모니터링 및 트래픽 제어 연동 | 
 
+<br>
 
-# 5. Alerting 구성 여부
+## 5. Alerting 구성 여부
 
 | 항목 | 내용 | 
 |------|--------|

@@ -31,7 +31,7 @@
 
 
 ### 1.3. 텍스트 모델 세부 아키텍처
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/e9e1ee49-817c-42ec-bac0-70dacc16a087" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/71b64618-c723-43b6-aea7-f17af68e66a8"
 
  - BE -> Load Balancer : 인증 요청 (POST) <br>
  - Load Balancer -> FastAPI (AI) server : 요청 분산 <br>

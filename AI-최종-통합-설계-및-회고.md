@@ -6,7 +6,7 @@
 > 5. [최종 결론 : 현 아키텍처의 타당성](#5-최종-결론--현-아키텍처의-타당성)
 
 <br>
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/1c14aaa8-7cbc-4e43-9a15-5de0c8b4513b" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/a17bb3d8-7421-4937-a4cb-80cbfe11d6b0" />
 
 
 ## 1. 최종 통합 서비스 아키텍처

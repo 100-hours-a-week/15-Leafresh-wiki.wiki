@@ -52,12 +52,11 @@
 
 도구 | 내용
 -- | --
-AWS EC2 | - FastAPI 서버, Worker, vLLM 모델 호스팅 <br> - Auto Scaling Group 기반 확장성 확보
+AWS EC2 | - FastAPI, vLLM 모델, sLLM 모델, QdrantDB 호스팅 <br> - Auto Scaling Group 기반 확장성 확보
 AWS SQS | - 챌린지 인증 요청 메시지 큐 관리 <br> - FastAPI 서버에서 인증 요청을 수신 후 메시지를 SQS에 저장 <br> - Worker가 Long Polling 방식으로 메시지를 대기 및 처리
 AWS S3 | - 사용자로부터 수신한 인증 이미지 저장 <br> - Worker는 메시지 내 S3 URL을 통해 원본 이미지를 조회
 AWS Load Balancer <br> (ALB) | - BE와 AI 서버 (FastAPI) 사이 Traffic Routing <br> - 장애 감지 및 가용 서버로 트래픽 분산
 Docker | - AI 서버 내부 구성 요소 (FastAPI, LLM, Qdrant 등)를 컨테이너화하여 격리 및 이식성 확보 <br> - EC2 내에서 Docker 기반 컨테이너 실행 (AWS ECS/Fargrate를 사용하지 않고, EC2 + Docker 기반 구성)
-Kubernetes <br> (EKS) | - 현재는 EC2 + Docker 기반으로 보이나, 확장성 확보와 운영 자동화를 위해 AWS EKS를 도입할 수 있음 <br> - Pod 단위 오토스케일링 및 Rolling Update 등 지원
 Private VPC | - 모든 컴포넌트는 VPC 내부에서 동작하며 외부 노출이 제한된 프라이빗 네트워크 구성 <br> - Qdrant, LLM Server, FastAPI 모두 내부 접근을 기반으로 함
 
 ### 2.2. 서버 어플리케이션

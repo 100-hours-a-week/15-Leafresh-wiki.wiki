@@ -56,6 +56,9 @@ AWS EC2 | - FastAPI 서버, Worker, vLLM 모델 호스팅 <br> - Auto Scaling Gr
 AWS SQS | - 챌린지 인증 요청 메시지 큐 관리 <br> - FastAPI 서버에서 인증 요청을 수신 후 메시지를 SQS에 저장 <br> - Worker가 Long Polling 방식으로 메시지를 대기 및 처리
 AWS S3 | - 사용자로부터 수신한 인증 이미지 저장 <br> - Worker는 메시지 내 S3 URL을 통해 원본 이미지를 조회
 AWS Load Balancer <br> (ALB) | - BE와 AI 서버 (FastAPI) 사이 Traffic Routing <br> - 장애 감지 및 가용 서버로 트래픽 분산
+Docker | - AI 서버 내부 구성 요소 (FastAPI, LLM, Qdrant 등)를 컨테이너화하여 격리 및 이식성 확보 <br> - EC2 내에서 Docker 기반 컨테이너 실행 (AWS ECS/Fargrate를 사용하지 않고, EC2 + Docker 기반 구성)
+Kubernetes <br> (EKS) | - 현재는 EC2 + Docker 기반으로 보이나, 확장성 확보와 운영 자동화를 위해 AWS EKS를 도입할 수 있음 <br> - Pod 단위 오토스케일링 및 Rolling Update 등 지원
+Private VPC | - 모든 컴포넌트는 VPC 내부에서 동작하며 외부 노출이 제한된 프라이빗 네트워크 구성 <br> - Qdrant, LLM Server, FastAPI 모두 내부 접근을 기반으로 함
 
 ### 2.2. 서버 어플리케이션
 
@@ -77,6 +80,7 @@ LangChain | - vLLM 모델 응답을 파싱하거나 추가 비즈니스 로직 �
 도구 | 내용
 -- | --
 sLLM <br> (Mistral-7B) | - 빠른 추론 속도 및 낮은 리소스(VRAM/메모리)사용 모델 <br> - 사용자의 {catogory} 및 {question} 전달 <br> - 맞춤형 친환경 챌린지 목록 제공 <br> - 챌린지 생성 요청 전 유효성 검사 및 중복 방지 판단 <br> - 사용자의 단체 및 개인 챌린지 활동 내역으로 피드백 제공 
+Qdrant (Vector DB) | - 챌린지 문서의 임베딩 벡터를 저장하고 검색 <br> - LangChain과 연결되어 Mistral 7B에 RAG 기반 문맥 제공
 RAG | - 해당 문서 내용 임베딩 작업 및 고차원 벡터로 변환 후 코사인 유사도(SentenceTransformerEmbeddings)로 평가 
 LangChain | - RAG 기법을 통해 문서 + 사용자 질문 조립(promptemplate) <br> - 친환경적으로 근거 있는 챌린지 추천을 하도록 파이프라인
 

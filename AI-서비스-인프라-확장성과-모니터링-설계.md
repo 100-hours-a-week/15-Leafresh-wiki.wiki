@@ -11,7 +11,7 @@
 
 ### 1.1. 전체 AI 아키텍처
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/1c14aaa8-7cbc-4e43-9a15-5de0c8b4513b" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/49e2513b-7231-4222-a84d-97b5ec788f74" />
 
 
 ### 1.2. 이미지 모델 세부 아키텍처

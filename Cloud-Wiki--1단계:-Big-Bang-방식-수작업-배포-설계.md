@@ -163,7 +163,7 @@
 - 서브넷: `leafresh-public-subnet`
 - 외부 IP: **있음**
 - OS: **Ubuntu 22.04 LTS**
-- 머신 타입: **n1-standard (vCPU4, 15GB RAM)**
+- 머신 타입: **n1-standard-4 (vCPU 4, 15GB RAM)**
 - 부팅 디스크: 30GB SSD 이상 권장
 
 **설명**:  
@@ -193,13 +193,15 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y nginx
 
 # Nginx 서비스 실행 및 부팅 시 자동 시작 설정
-sudo systemctl start nginx
 sudo systemctl enable nginx
+sudo systemctl start nginx
 
-# 방화벽 설정 (HTTP 허용, 선택 사항)
+# 방화벽 설정 (ufw 활성화, HTTP 허용, ufw 적용 확인)
+sudo ufw enable
 sudo ufw allow 'Nginx HTTP'
+sudo ufw status
 
-# 상태 확인
+# nginx 방화벽 등록 후 상태 확인
 sudo systemctl status nginx
 ```
 

@@ -16,7 +16,7 @@
 
 ### 1.2. 이미지 모델 세부 아키텍처
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/af5d7d1b-03b8-47d7-95c4-62f9c0c3fbac" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/5796d984-a9a0-4606-b1e9-480904ed52be" />
 
  - BE -> Load Balancer : 인증 요청 (POST) <br>
  - Load Balancer -> FastAPI (AI) server : 요청 분산 <br>

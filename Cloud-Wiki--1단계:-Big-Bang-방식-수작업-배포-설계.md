@@ -781,6 +781,285 @@ Leafresh MVP 1차는 단일 인스턴스 환경에서 수동 배포를 수행하
 
 ---
 
+## v1 장애 대응 시나리오 및 비상 수동 배포 방법
+
+### 시나리오 1: VM 인프라 관련 장애
+- **문제**: VM 자체가 다운되거나 시스템 리소스 부족(CPU, RAM, 디스크 등)으로 전체 서비스 정지
+- **대응 방안**: 비상 수동 배포 
+- **단계별 설명**: 
+    - 1. GCE 인스턴스에 `deploy.sh` 저장
+    - 2. 실행권한 부여 `chmod +x ~/deploy.sh`
+    - 3. 실행: `./deploy.sh` 
+
+### 빠른 실행 요약
+
+⚠️ 스크립트를 실행하기 전에 /deployments 디렉토리에 build.zip, backend.jar 등 각 서비스의 최신 파일을 업로드해 두어야 함
+
+```bash
+gcloud compute ssh leafresh-core --zone=asia-northeast3-a
+chmod +x ~/deploy.sh
+./deploy.sh
+```
+
+</div>
+</details>
+
+<details>
+<summary><strong>deploy.sh (비상 수동 복구용 스크립트)</strong></summary>
+<div markdown="1">
+
+```bash
+#!/bin/bash
+
+echo "인스턴스 내부 디렉토리 진입 및 준비 시작..."
+
+# 1. 기존 프로세스 종료
+echo "기존 프로세스 종료 중..."
+pkill -f "java -jar"
+pkill -f "uvicorn"
+pkill -f "npm"
+
+# 2. 최신 파일 압축 해제 및 복사
+echo "최신 파일 적용 중..."
+cd ~/deployments || exit 1
+
+# 프론트엔드 파일 압축 해제
+unzip -o build.zip -d ~/frontend/
+
+# 백엔드 JAR 파일 교체
+mv -f backend.jar ~/backend/backend.jar
+
+# AI 모델 파일 복사 예시
+# mv -f ai_model.pt ~/ai/models/
+
+# 3. 서비스 재시작
+echo "서비스 재시작 중..."
+
+# 프론트엔드 (Next.js)
+cd ~/frontend || { echo "프론트 디렉토리 없음"; exit 1; }
+npm run build
+nohup npm run start > frontend.log 2>&1 &
+
+# 백엔드 (Spring Boot)
+cd ~/backend || { echo "백엔드 디렉토리 없음"; exit 1; }
+nohup java -jar backend.jar > backend.log 2>&1 &
+
+# AI 서버 (FastAPI)
+cd ~/ai || { echo "AI 디렉토리 없음"; exit 1; }
+nohup uvicorn ai_main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+
+# 4. Nginx 재시작
+echo "Nginx 설정 테스트 및 재시작 중..."
+sudo nginx -t && sudo systemctl reload nginx
+
+# 5. 서비스 확인
+echo "서비스 헬스체크 결과:"
+curl -s http://localhost:3000 > /dev/null && echo "FE ✅ || echo "FE ❌"
+curl -s http://localhost:8080/api/ping > /dev/null && echo "BE ✅ || echo "BE ❌"
+curl -s http://localhost:8000/docs > /dev/null && echo "AI ✅ || echo "AI ❌"
+
+# 6. 로그 보기 안내
+echo "로그 확인 명령어:"
+echo "tail -f frontend.log"
+echo "tail -f backend.log"
+echo "tail -f ai.log"
+echo "tail -f /var/log/nginx/error.log"
+
+echo "비상 수동 배포 완료!"
+
+```
+
+</div>
+</details>
+
+### 참고 사항
+- SSH 접속 불가 시 → GCP 콘솔에서 수동 접속 시도
+
+
+### 시나리오 2: 애플리케이션 단일 서비스 장애 
+- **문제**: FE/BE/AI 중 하나만 죽었거나 정상적으로 실행되지 않음
+- **증상**: API 응답 없음, 화면 일부 비정상, 이미지 분석 실패
+- **대응 방안**: 프로세스를 종료한 후 수동으로 재시작
+
+### 프론트엔드(Next.js) 서비스가 죽었거나 재시작이 필요한 경우
+
+</div>
+</details>
+
+<details>
+<summary><strong>Next.js 수동 재시작 절차</strong></summary>
+<div markdown="1">
+
+```bash
+
+# 1. 실행 중인 프로세스 확인
+ps aux | grep node
+
+# 2. PID 확인 후 해당 프로세스를 종료
+ps aux | grep node
+# 예시 결과:
+# ubuntu   23456  0.4  node server.js
+
+kill -9 23456  # PID를 정확히 보고 종료
+
+# 3. 서비스 수동 재시작
+cd ~/frontend
+npm run build
+nohup npm run start > frontend.log 2>&1 &
+
+# 4. 서비스 상태 확인
+curl http://localhost:3000
+
+# 5. 로그 확인
+tail -f frontend.log
+
+```
+</div>
+</details>
+
+### 백엔드 Spring Boot 죽었거나 재시작이 필요한 경우
+
+</div>
+</details>
+
+<details>
+<summary><strong>Spring 수동 재시작 절차</strong></summary>
+<div markdown="1">
+
+```bash
+
+# 1. 실행중인 프로세스 확인 
+ps aux | grep java     
+
+# 2. PID 확인 후 해당 프로세스를 종료
+ps aux | grep java
+# 예시 결과:
+# ubuntu   12345  0.5  java -jar backend.jar
+
+kill -9 12345   # PID를 정확히 보고 종료
+
+# 3. 서비스 수동 재시작 
+cd ~/backend
+nohup java -jar backend.jar > backend.log 2>&1 &
+
+#4. 서비스 상태 확인
+curl http://localhost:8080/api/ping 
+
+#5. 로그 확인 (오류 메시지 확인)
+tail -f backend.log
+
+```
+</div>
+</details>
+
+</div>
+</details>
+
+### AI 서버(FastAPI) 서비스가 죽었거나 재시작이 필요한 경우
+
+</div>
+</details>
+
+<details>
+<summary><strong>FastAPI (uvicorn) 수동 재시작 절차</strong></summary>
+<div markdown="1">
+
+```bash
+
+# 1. 실행 중인 프로세스 확인
+ps aux | grep uvicorn
+
+# 2. PID 확인 후 해당 프로세스를 종료
+ps aux | grep uvicorn
+# 예시 결과:
+# ubuntu   34567  1.2  uvicorn ai_main:app --host 0.0.0.0 --port 8000
+
+kill -9 34567  # PID를 정확히 보고 종료
+
+# 3. 서비스 수동 재시작
+cd ~/ai
+nohup uvicorn ai_main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+
+# 4. 서비스 상태 확인
+curl http://localhost:8000/docs
+
+# 5. 로그 확인
+tail -f ai.log
+
+```
+</div>
+</details>
+
+
+### 시나리오 3:  MySQL 서비스 장애
+- **문제**: MySQL 프로세스가 비정상 종료되었거나 응답하지 않음
+- **증상**: 로그인/세션 처리 실패
+- **대응 반안**:
+- **단계별 설명**: 
+    - 1. GCE 인스턴스에 `mysql-recovery.sh` 저장
+    - 2. 실행권한 부여 `chmod +x ~/mysql-recovery.sh
+    - 3. 실행: `./mysql-recovery.sh` 
+
+### 빠른 실행 요약
+```bash
+nano mysql-recovery.sh
+chmod +x mysql-recovery.sh
+./mysql-recovery.sh
+```
+
+<details>
+<summary><strong>mysql-recovery.sh(MySQL 장애 대응용 스크립트)</strong></summary>
+<div markdown="1">
+
+```bash
+
+#!/bin/bash
+
+echo "MySQL 상태 점검 및 재시작 절차 시작"
+
+# 1. MySQL 프로세스 상태 확인
+if ps aux | grep -v grep | grep mysql > /dev/null; then
+  echo "MySQL 프로세스가 실행 중입니다."
+else
+  echo "MySQL 프로세스가 실행되고 있지 않습니다. 재시작 시도..."
+  sudo systemctl restart mysql
+  sleep 2
+  echo "MySQL 재시작 상태:"
+  sudo systemctl status mysql | head -n 10
+fi
+
+# 2. 백엔드 재시작 여부 확인
+read -p "백엔드(Spring Boot)를 함께 재시작할까요? (y/n): " RESTART_BE
+
+if [[ "$RESTART_BE" == "y" || "$RESTART_BE" == "Y" ]]; then
+  echo "백엔드 재시작 중..."
+
+  # 기존 백엔드 프로세스 종료
+  PID=$(ps aux | grep java | grep -v grep | awk '{print $2}')
+  if [ -n "$PID" ]; then
+    kill -9 $PID
+    echo "기존 백엔드 프로세스 종료됨 (PID: $PID)"
+  else
+    echo "ℹ실행 중인 백엔드 프로세스가 없습니다."
+  fi
+
+  # 재시작
+  cd ~/backend || { echo "❌ ~/backend 디렉토리 없음"; exit 1; }
+  nohup java -jar backend.jar > backend.log 2>&1 &
+  echo "백엔드 재시작 완료"
+fi
+
+# 3. 로그 확인 안내
+echo "에러 로그 확인:"
+echo "tail -f ~/backend/backend.log"
+
+echo "MySQL 복구 스크립트 종료"
+
+```
+
+</div>
+</details>
+
 <br>
 
 ## 향후 운영 고려사항  

@@ -53,7 +53,30 @@ graph LR
 
 ### 4. 검색 구현 및 모델 통합
 
-#### 4.1. 임베딩 생성 및 인덱싱
+#### 4.1. 임베딩 모델 성능 비교
+> "메모리 모드"QdrantDB로 실험 진행하였음 <br>
+> Qdrant에서 사용하는 벡터 유사도(HNSW + cosine/dot 등)는 동일하게 동작함. 즉, 검색 결과는 서버 모드와 같음
+
+<img width="850" alt="Image" src="https://github.com/user-attachments/assets/fae13586-7f2a-43e4-9b40-f88e49767f79" />
+
+<br>
+
+| Rank | Model Name                 | Avg. Similarity | Embedding Time (s) | Efficiency Score |
+|------|----------------------------|------------------|---------------------|------------------|
+| 1    | multi-qa-mpnet-base-dot-v1 | 0.8174           | 5.4485              | 0.15             |
+| 2    | BAAI/bge-small-en-v1.5     | 0.8659           | 5.9381              | 0.15             |
+| 3    | intfloat/e5-base-v2        | 0.8858           | 6.4884              | 0.14             |
+| 4    | multi-qa-MiniLM-L6-cos-v1  | 0.7737           | 6.0615              | 0.13             |
+| 5    | all-MiniLM-L6-v2           | 0.6824           | 7.0033              | 0.10             |
+
+- 결론 요약
+  - intfloat/e5-base-v2: 가장 높은 유사도(0.8858)이지만, 속도가 다소 느림
+  - BAAI/bge-small-en-v1.5: 유사도(0.8659)도 높고 속도(5.93초)도 상대적으로 빠르며, 정확도-속도 균형이 가장 우수
+  - all-MiniLM-L6-v2: 속도는 빠르지만 유사도가 낮아, 정밀한 추천에는 부적합
+  - 따라서 RAG 기반 추천 시스템의 임베딩 모델로는 BAAI/bge-small-en-v1.5 선택 
+<br>
+
+#### 4.2. 임베딩 생성 및 인덱싱
 
 ```python
 from langchain.document_loaders import TextLoader
@@ -63,22 +86,17 @@ documents = TextLoader("challenge_docs.txt").load()
 splitter = CharacterTextSplitter(chunk_size=500, chunk_overlap=50)
 docs = splitter.split_documents(documents)
 
-embedding_fn = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
+embedding_fn = SentenceTransformerEmbeddings(model_name="BAAI/bge-small-en-v1.5")
 vectorstore = Qdrant(
   collection_name="challenge-collection",
   embedding_function=embedding_fn,
   url="http://localhost:6333"
 )
 
-
 ```
-
-- `all-MiniLM-L6-v2`: HuggingFace SentenceTransformers 기반, 약 80M 파라미터
-- 빠른 속도와 상대적으로 낮은 메모리 사용량으로 실시간 챗봇 서비스에 적합
-- Semantic Textual Similarity(SemSim) 과제에서 검증된 성능
 <br>
 
-#### 4.2. LangChain 통합
+#### 4.3. LangChain 통합
 >일부 코드를 발췌하였음
 
 ```python
@@ -184,7 +202,7 @@ search_kwargs = {
 ````
 <br>
 
-#### 4.3. 쿼리 예시
+#### 4.4. 쿼리 예시
 ```markdown
 사용자 입력:
 "회사에서 앉아만 있으니 환경을 위해 뭘 하면 좋을까요?"

@@ -225,6 +225,24 @@ spec:
 
 
 ## 2. 리소스 상세 설명
+### 비용 계산
+| 서비스 이름 | 인스턴스 종류 | 월별 비용 (USD) | 설명 |
+| --- | --- | --- | --- |
+| Amazon RDS for MySQL | m4.large | 187.23 | MySQL용 서비스 |
+| Amazon ElastiCache || 111.31 | Redis용 서비스 |
+| Amazon EKS || 73.00 | EKS 클러스터 구축 비용 |
+| S3 Standard || 10.53 | 사용자 데이터 및 로그 저장용 서비스 |
+| Amazon EC2 | t2.micro | 10.51 | Bastion 서버용 |
+| Application Load Balancer || 45.63 | EKS Node 연결용 ALB |
+| Amazon EC2  | t3.micro | 11.59 | QDrant (AI용 DB서버)용 서비스 |
+| Amazon CloudWatch || 45.75 | EKS, EC2 등 서비스 모니터링 |
+| AWS Web Application Firewall (WAF) || 10.00 | 방화벽 설정 |
+| Amazon Route 53 || 53.00 | 도메인 설정 |
+| Amazon EC2 | g4dn.xlarge | 472.31 | AI 모델 서빙용 서버 |
+|**합계**|  | **1,030.86** |  |
+
+<br>
+
 ### 아키텍처 기본 구성
 |Region|K8s Version|VPC 구성|네트워크 모델|보안 그룹|
 |---|---|---|---|---|

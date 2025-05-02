@@ -27,7 +27,7 @@
 
 ## 컨벤션 룰
 ### [컨벤션 노션 페이지 링크](https://aboard-teeth-ea5.notion.site/4-1dba0c19894d8004a489c21bc6e89208?pvs=4)
-### [개발 표준 및 구조 설계 wiki 링크](Frontend:-개발-표준-및-구조-설계)
+### [개발 표준 및 구조 설계 wiki 링크](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-%EA%B0%9C%EB%B0%9C-%ED%91%9C%EC%A4%80-%EB%B0%8F-%EA%B5%AC%EC%A1%B0-%EC%84%A4%EA%B3%84)
 
 ### 코드 컨벤션 (Prettier & ESLint)
 **네이밍 규칙**

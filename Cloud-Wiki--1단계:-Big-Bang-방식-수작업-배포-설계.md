@@ -781,7 +781,7 @@ Leafresh MVP 1차는 단일 인스턴스 환경에서 수동 배포를 수행하
 
 ---
 
-## v1 장애 대응 시나리오 및 비상 수동 배포 방법
+## MVP 1차 장애 대응 시나리오 및 대응 방안 
 
 ### 시나리오 1: VM 인프라 관련 장애
 - **문제**: VM 자체가 다운되거나 시스템 리소스 부족(CPU, RAM, 디스크 등)으로 전체 서비스 정지
@@ -805,7 +805,7 @@ chmod +x ~/deploy.sh
 </details>
 
 <details>
-<summary><strong>deploy.sh (비상 수동 복구용 스크립트)</strong></summary>
+<summary><strong>deploy.sh (비상 수동 배포 스크립트)</strong></summary>
 <div markdown="1">
 
 ```bash
@@ -818,6 +818,8 @@ echo "기존 프로세스 종료 중..."
 pkill -f "java -jar"
 pkill -f "uvicorn"
 pkill -f "npm"
+pkill -f "redis-server"
+sudo systemctl stop mysql
 
 # 2. 최신 파일 압축 해제 및 복사
 echo "최신 파일 적용 중..."
@@ -832,37 +834,55 @@ mv -f backend.jar ~/backend/backend.jar
 # AI 모델 파일 복사 예시
 # mv -f ai_model.pt ~/ai/models/
 
-# 3. 서비스 재시작
-echo "서비스 재시작 중..."
+# 3. 의존 서비스 실행
+echo "의존 서비스(Redis, MySQL) 실행 중..."
 
-# 프론트엔드 (Next.js)
+# Redis
+nohup redis-server --daemonize yes > redis.log 2>&1 &
+echo "Redis 서버 시작됨"
+
+# MySQL
+sudo systemctl start mysql
+echo "MySQL 서버 시작됨"
+
+# 4. 백엔드(Spring Boot)
+echo "백엔드(Spring Boot) 시작 중..."
+cd ~/backend || { echo "백엔드 디렉토리 없음"; exit 1; }
+nohup java -jar backend.jar > backend.log 2>&1 &
+echo "백엔드 실행 완료"
+
+# 5. AI 서버(FastAPI)
+echo "AI 서버(FastAPI) 시작 중..."
+cd ~/ai || { echo "AI 디렉토리 없음"; exit 1; }
+nohup uvicorn ai_main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+echo "AI 서버 실행 완료"
+
+# 6. 프론트엔드(Next.js)
+echo "프론트엔드(Next.js) 시작 중..."
 cd ~/frontend || { echo "프론트 디렉토리 없음"; exit 1; }
 npm run build
 nohup npm run start > frontend.log 2>&1 &
+echo "프론트엔드 실행 완료"
 
-# 백엔드 (Spring Boot)
-cd ~/backend || { echo "백엔드 디렉토리 없음"; exit 1; }
-nohup java -jar backend.jar > backend.log 2>&1 &
-
-# AI 서버 (FastAPI)
-cd ~/ai || { echo "AI 디렉토리 없음"; exit 1; }
-nohup uvicorn ai_main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
-
-# 4. Nginx 재시작
+# 7. Nginx 재시작
 echo "Nginx 설정 테스트 및 재시작 중..."
 sudo nginx -t && sudo systemctl reload nginx
 
-# 5. 서비스 확인
+# 8. 헬스 체크
 echo "서비스 헬스체크 결과:"
-curl -s http://localhost:3000 > /dev/null && echo "FE ✅ || echo "FE ❌"
-curl -s http://localhost:8080/api/ping > /dev/null && echo "BE ✅ || echo "BE ❌"
-curl -s http://localhost:8000/docs > /dev/null && echo "AI ✅ || echo "AI ❌"
+curl -s http://localhost:3000 > /dev/null && echo "FE ✅" || echo "FE ❌"
+curl -s http://localhost:8080/api/ping > /dev/null && echo "BE ✅" || echo "BE ❌"
+curl -s http://localhost:8000/docs > /dev/null && echo "AI ✅" || echo "AI ❌"
+redis-cli ping | grep -q PONG && echo "Redis ✅" || echo "Redis ❌"
+mysqladmin ping -u root --password='yourpassword' | grep -q alive && echo "MySQL ✅" || echo "MySQL ❌"
 
-# 6. 로그 보기 안내
+# 9. 로그 확인 안내
 echo "로그 확인 명령어:"
-echo "tail -f frontend.log"
+echo "tail -f redis.log"
 echo "tail -f backend.log"
 echo "tail -f ai.log"
+echo "tail -f frontend.log"
+echo "tail -f /var/log/mysql/error.log"
 echo "tail -f /var/log/nginx/error.log"
 
 echo "비상 수동 배포 완료!"

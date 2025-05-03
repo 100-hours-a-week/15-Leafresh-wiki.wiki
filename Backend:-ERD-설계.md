@@ -133,7 +133,7 @@ products | purchase_count | 상품 구매 수량
 
 ## members
 
-<img width="693" alt="image" src="https://github.com/user-attachments/assets/7794b75b-eaee-47e6-be95-8f98f4540aa0" />
+<img width="606" alt="image" src="https://github.com/user-attachments/assets/40aa9e32-8365-4d69-b454-ba3d1ecafc4e" />
 
 **구성원의 계정 정보, 권한, 나뭇잎 포인트, 가입일 등 서비스 전반에 사용되는 핵심 사용자 데이터를 관리하는 테이블**
 

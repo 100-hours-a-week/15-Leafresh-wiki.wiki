@@ -69,7 +69,7 @@ AI는 사용자의 챌린지 참여 이력을 바탕으로 간단한 주간 활�
 
 > 관리자가 모든 인증 이미지를 일일이 검토해야하는 부담을 줄이고, <br /> 챌린지와 무관한 이미지를 업로드하는 부정행위를 자동으로 걸러낼 수 있습니다.
 
-<img width="700" alt="image" src="https://github.com/user-attachments/assets/01d9c087-548f-4189-a959-1d0bcbf3906f" />
+<img width="700" alt="image" src="https://github.com/user-attachments/assets/7c603543-ab1d-4beb-9f5b-cc3adb66e4ef" />
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
@@ -80,6 +80,8 @@ n | Note | Method | Endpoint | Role
 application/json
 
 {
+   "verificationId": 1,
+   "type": "PERSONAL", // or "GROUP"
    "imageUrl" : "S3 Image URL",      
    "memberId" : 12345, 
    "challengeId" : 123,
@@ -89,6 +91,8 @@ application/json
 </pre>
 
 설명 (전체 필수)
+- verificationId : `Long`
+- type : `String`
 - imageUrl : `String`
 - memberId : `Integer`
 - challengeId : `Integer`
@@ -108,13 +112,14 @@ application/json
 
 n | Note | Method | Endpoint | Role
 -- | -- | -- | -- | --
-2 | 인증 결과 : <br> AI → BE | POST | /api/challenges/{challengeId}/image/verification/result | AI의 인증 결과 콜백 수신 <br> (모델 추론 결과 반환)
+2 | 인증 결과 : <br> AI → BE | POST | /api/verifications/{verificationId}/result | AI의 인증 결과 콜백 수신 <br> (모델 추론 결과 반환)
 
 요청 예시
 <pre>
 application/json
 
 {
+   "type": "PERSONAL", // or "GROUP"
    "memberId" : 12345,
    "challengeId" : 123,
    "date" : "2025-04-14",
@@ -123,6 +128,7 @@ application/json
 </pre>
 
 설명 (전체 필수)
+- type : `String`
 - memberId : `Integer`
 - challengeId : `Integer`
 - date : `Date`

@@ -10,7 +10,6 @@
 ### 1. 챌린지 이미지 인증
 Leafresh는 사용자가 챌린지에 참여하고 실천하는 과정을 인증 사진으로 남기도록 유도합니다. <br />
 하지만, 이 사진이 정말 챌린지 조건을 충족하는지 일일이 판단하기는 역부족입니다. <br />
-
 저희는 이를 'AI에게' 맡기기로 했습니다. 따라서 AI 모델은 다음과 같은 역할을 수행합니다. <br />
 - 사용자가 업로드한 이미지가 올바른 챌린지 행동인지를 판단
 - 판단 결과를 BE로 다시 전달 -> UI 반영 (FE)
@@ -163,7 +162,6 @@ n | Note | Method | Endpoint | Role
 application/json
 
 {
-  "memberId" : 12345,
   "location": "도시",
   "workType": "사무직",
   "category": "제로웨이스트"
@@ -171,7 +169,7 @@ application/json
 </pre>
 
 설명 (전체 필수)
-- memberId : `Integer`
+<pre>
 - location : `String`
 - workType : `String`
 - category : `String`

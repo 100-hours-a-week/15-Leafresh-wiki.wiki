@@ -6,7 +6,7 @@
 
 - 기간 : 2025.04.29(화) ~ 2025.05.07(수) [약 9일간 진행]
 - 진행 내용 요약
-     - 전체 서비스 MVP 기능 구현을 목표로 진행되었으며, 현재까지 약 60% 수준의 구현 완료
+     - 전체 서비스의 MVP 기능 구현을 목표로 진행되었으며, 현재까지 약 60% 수준의 구현 완료
      - 전체 시스템 연동과 테스트 진행중 
 
 - 파트별 진행 내용 요약
@@ -25,7 +25,7 @@
 
 - 전체 목표
      - MVP 기능 완성 및 5월 12일 v1 배포
-     - 로그인, 개인 챌린지, 단체 챌린지, 챗봇 기능 개발 진행
+     - (로그인, 개인 챌린지, 단체 챌린지, 챗봇 기능 개발 진행)
      - 핵심 사용자 기능을 구현하여, 서비스의 기본적인 구조를 완성하는 것
 
 - 파트별 목표 및 미완료 이슈
@@ -35,14 +35,14 @@
      FE | - 추가 공통 기능 개발 <br> - 챌린지 기능 구현 <br> - 챗봇 구현 | 전체 페이지 제작중 
      BE | - 단체 챌린지 구현 <br> - 챗봇 구현 <br> - 누락 및 오류 점검 | None
      AI | [LLM chatbot Model] <br> - Free-text RAG 응답 이중 직렬화 문제 해결 <br> - 더미 문서 생성 개선 <br> - FastAPI 예외 처리 정비 <br><br> [LLM verify Model] <br> - pub/sub의 worker.py 파일을 main.py 실행할 때 같이 실행되도록 변경 <br> - router.py로 나누어서 관리 <br> - API 응답 형식 변경 <br> - FastAPI 예외 처리 추가 <br><br> [LLM Censorship Model] <br> - 모델 구현 및 FastAPI 연결 <br> - router.py 파일로 나누어 관리 <br> - 예외 처리 코드 추가 | None
-     CL | - 헬스 체크 <br> - Nginx 적용 <br> - Discord 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | - Nginx 적용 <br> - Discord 연동 
+     CL | - 헬스 체크 <br> - Nginx 적용 <br> - Discord 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | - Nginx 적용 <br> - Discord 연동 <br> (오늘 진행 예정)
 
      - [+] 지속적인 테스트를 통해서 누락 및 오류 재점검 예정
      - [+] 트러블슈팅 내용 작성
 <br>
 <br>
 
-## 3. 논의가 필요한 이슈
+## 3. 자체 검증이 필요한 이슈
 
 ### 3.1. AI 부분
 - 전체 연결 후 : AI -> BE 비동기 전송 방식 테스트 진행 
@@ -54,9 +54,6 @@
 - FastAPI 예외 처리 추가/정비
      - raise HTTPException(...) 발생 시, 이후 except Exception에서 이를 다시 잡아 502로 오버라이딩되는 문제 해결
      - except HTTPException as http_err: 블록을 통해 먼저 예외 잡아 그대로 raise
-
-### 3.2. CL 부분 
-- Nginx와 Discord 연동 (오늘 진행 예정)
 
 
 <br>

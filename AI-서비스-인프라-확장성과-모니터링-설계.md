@@ -16,7 +16,7 @@
 
 ### 1.2. 이미지 모델 세부 아키텍처
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/db6174ed-35ac-447d-b82e-5d3e038aa219" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/bc1a5580-83ec-4e22-939a-52f56f92036f" />
 
  - BE -> Load Balancer : 인증 요청 (POST) <br>
  - Load Balancer -> FastAPI (AI) server : 요청 분산 <br>
@@ -31,7 +31,8 @@
 
 
 ### 1.3. 텍스트 모델 세부 아키텍처
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/71b64618-c723-43b6-aea7-f17af68e66a8" />
+
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/0633b627-92d9-4498-b509-8b7e5f9034c6" />
 
  - BE -> Load Balancer : 인증 요청 (POST) <br>
  - Load Balancer -> FastAPI (AI) server : 요청 분산 <br>

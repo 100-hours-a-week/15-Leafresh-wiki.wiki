@@ -44,8 +44,11 @@
 
 ## 3. 자체 검증이 필요한 이슈
 
-### 3.1. AI 부분
+### 3.1. BE 부분
 - 전체 연결 후 : AI -> BE 비동기 전송 방식 테스트 진행 
+
+
+### 3.2. AI 부분
 - chatbot 모델에서 Free-text RAG 응답 이중 직렬화 문제
      - "challenges"가 문자열(str)로 파싱되는 경우 json.loads()로 재파싱 로직 유지
      - GPT 응답이 구조적 JSON으로 오지 않는 경우 re.search로 JSON 블록만 추출해 사용

@@ -9,7 +9,7 @@
 
 ## 1. 최종 통합 서비스 아키텍처
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/5e8a90bf-d6e6-47b3-a75a-9d4d4947b93c" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/187b2c0f-613b-43e7-8f3d-a5e5a6e0093e" />
 
 > Leafresh 서비스는 친환경 실천을 장려하기 위한 서비스로 다양한 AI 모델을 서빙하는 자동화 구조로 설계되었습니다. <br> 현재 아키텍처는 위와 같으며, 다음과 같은 주요 요소로 구성되어 있습니다.
 

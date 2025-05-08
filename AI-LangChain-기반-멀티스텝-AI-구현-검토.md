@@ -223,7 +223,7 @@ graph LR
 |------------------------|--------------------------------------------------|------------------------------------------------|-------------------------------------------------------|
 | **프롬프트 템플릿 구성** | `LangChain.PromptTemplate`                       | 사용자 입력을 프롬프트 템플릿으로 구성                   | LLM에 전달할 형식화된 질의 생성                                    |
 | **문서 검색 (벡터 검색)** | `Qdrant`                | 사용자 입력 → 임베딩 → 벡터 유사도 기반 문서 검색        | 사용자의 맥락과 가장 유사한 챌린지 문서 검색                          |
-| **임베딩 모델**          | `SentenceTransformer`               | 텍스트 → 벡터로 변환 (Vector DB 저장용)            | HuggingFace 기반 또는 사용자 정의 모델 사용 가능                     |
+| **임베딩 모델**          | `SentenceTransformerEmbeddings`               | 텍스트 → 벡터로 변환 (Vector DB 저장용)            | HuggingFace 기반 또는 사용자 정의 모델 사용 가능                     |
 | **LLM (자체 모델)**     | `Mistral 7B`              | 사용자 입력 + 검색 Context를 기반으로 응답 생성        | FastAPI 등으로 서빙되는 자체 모델 활용                               |
 | **LangChain 체인 구성** | `RetrievalQA`, `ConversationalRetrievalChain` 등 | 검색(Retriever) + 생성(LLM) 단계를 연결             | 문서 검색부터 LLM 호출까지 체이닝 구조 구성                          |
 | **응답 검증 (출력 필터)**| `Guardrails`                       | JSON 구조 검증, 금칙어 필터링, 형식 오류 제거           | 프론트로 반환되는 응답의 안정성 확보 (title/description 보장)       |
@@ -236,8 +236,6 @@ graph LR
 2.3.1. (자체서빙) Mistral-7B-Instruct-v0.3 전환
 
 ```python
-%%writefile chatbot_app_Mistral.py
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from rag_chain import qa_chain
@@ -247,37 +245,58 @@ import json
 app = FastAPI()
 
 class CategoryRequest(BaseModel):
-    userId: int
-    category: str
-    location: str
-    work_type: str
-
+    location: Optional[str] = None
+    workType: Optional[str] = None
+    category: Optional[str] = None
 class FreeTextRequest(BaseModel):
-    userId: int
-    location: str
-    work_type: str
-    user_message: str
+    location: Optional[str] = None
+    workType: Optional[str] = None
+    userMessage: Optional[str] = None
 
-@app.post("/chatbot/select-category")
+# 비-RAG 방식 챌린지 추천
+@router.post("/ai/chatbot/recommendation/base-info")
 def select_category(req: CategoryRequest):
-    prompt = f"""
-    {req.location} 환경에 있는 {req.work_type} 사용자가 {req.category}를 실천할 때,
-    절대적으로 환경에 도움되는 챌린지를 아래 JSON 형식으로 3가지 추천해줘.
+    missing_fields = []
+    # 필수 필드 검사
+    if not req.location:
+        missing_fields.append("location")
+    if not req.workType:
+        missing_fields.append("workType")
+    if not req.category:
+        missing_fields.append("category")
 
-    **오직 순수한 JSON만 출력하세요. 마크다운 코드블럭(```json)이나 설명 없이, 아래 형식을 그대로 사용하세요.**
+    if missing_fields:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "status": 400,
+                "message": "필수 입력값이 누락되었습니다.",
+                "data": {
+                    "invalidFields": missing_fields
+                }
+            }
+        )
 
-    {{
-        "status": 200,
-        "message": "성공!",
-        "data": {{
-            "recommand": "설명 텍스트",
-            "challenges": [
-                {{"title": "...", "description": "..."}}
-            ]
-        }}
-    }}
-    """
-    return get_llm_response(prompt)
+    # LLM 호출을 위한 prompt 구성
+    prompt = base_prompt.format(
+        location=req.location,
+        workType=req.workType,
+        category=req.category
+    )
+    try:
+        response = get_llm_response(prompt)
+        return response
+    except HTTPException as http_err:
+        raise http_err # 내부 HTTPException을 먼저 처리
+    except Exception as e:
+        return JSONResponse(
+            status_code=502,
+            content={
+                "status": 502,
+                "message": "AI 서버로부터 추천 결과를 받아오는 데 실패했습니다.",
+                "data": None
+            }
+        )
 ```
 
 <br> 
@@ -285,54 +304,93 @@ def select_category(req: CategoryRequest):
 2.3.2. 프롬프트 정의 + 체인 구성 
 
 ```python
-@app.post("/chatbot/freetext")
-def free_text(req: FreeTextRequest):
-    ENV_KEYWORDS = [
-        "환경", "지구", "에코", "제로웨이스트", "탄소", "분리수거", "플라스틱", "텀블러", "기후", "친환경",
-        "일회용", "미세먼지", "재활용", "자원", "대중교통", "도보", "비건", "탄소중립", "그린", "에너지", "쓰래기"
-    ]
-    
-    if req.user_message is None:
-        raise HTTPException(status_code=400, detail="user_message는 필수입니다.")
-    if not isinstance(req.user_message, str) or len(req.user_message.strip()) < 5:
-        raise HTTPException(status_code=422, detail="user_message는 문자열이어야 하며, 최소한의 의미를 가져야 합니다.")
-    if not any(keyword in req.user_message for keyword in ENV_KEYWORDS)
+@router.post("/ai/chatbot/recommendation/free-text")
+def freetext_rag(req: FreeTextRequest):
+    missing_fields = []
+    if not req.location:
+        missing_fields.append("location")
+    if not req.workType:
+        missing_fields.append("workType")
+    if not req.userMessage:
+        missing_fields.append("userMessage")
+    if missing_fields:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "status": 400,
+                "message": "필수 입력값이 누락되었습니다.",
+                "data": {
+                    "invalidFields": missing_fields
+                }
+            }
+        )
+    if len(req.userMessage.strip()) < 5:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "status": 422,
+                "message": "userMessage는 문자열이어야 하며, 최소 5자 이상의 문자열이어야 합니다.",
+                "data": None
+            }
+        )
+        
+    message_lower = req.userMessage.lower()
+    if not any(k in req.userMessage for k in ENV_KEYWORDS) or any(b in message_lower for b in BAD_WORDS):
         return {
             "status": 403,
             "message": "저는 친환경 챌린지를 추천해드리는 Leafresh 챗봇이에요! 환경 관련 질문을 해주시면 더 잘 도와드릴 수 있어요.",
             "data": None
         }
-
-    prompt = (
-        f"{req.location} 환경에서 {req.work_type} 사용자가 '{req.user_message}'라고 했을 때 "
-        "JSON 외에 어떤 설명도 하지 마세요 (ex. 코드블럭, 마크다운 등 금지)"
-        "title과 description 필드는 각각 30자 이내로 간결하게 작성하세요."
-        "절대 설명이나 코드블럭 없이 순수 JSON만 출력하세요."
-        "반드시 환경에 도움되는 의미 있는 챌린지를 아래 JSON 형식으로만 출력하세요."
-        "{\n"
-        "  \"status\": 200,\n"
-        "  \"message\": \"성공!\",\n"
-        "  \"data\": {\n"
-        "    \"recommand\": \"...\",\n"
-        "    \"challenges\": [\n"
-        "      {\"title\": \"...\", \"description\": \"...\"}\n"
-        "    ]\n"
-        "  }\n"
-        "}"
-    )
-    return get_llm_response(prompt)
-
-@app.post("/chatbot/freetext-rag")
-def freetext_rag(req: FreeTextRequest):
-    result = qa_chain.run(req.user_message)
+    # 필수 필드 검사
     try:
-        return json.loads(result)
-    except:
-        return {
-            "status": 500,
-            "message": "❌ Mistral RAG 응답 파싱 실패",
-            "data": None
+        docs = retriever.invoke(req.userMessage)
+        print(f" 검색된 문서 수: {len(docs)}")
+        for i, doc in enumerate(docs):
+            print(f" [문서 {i+1}] {doc.page_content}")
+
+        context_text = "\n".join([doc.page_content for doc in docs])
+
+        # PromptTemplate의 input_variables에 맞춰 context와 query를 전달
+        variables = {
+            "context": context_text,
+            "query": req.userMessage
         }
+        
+        # LLM 응답 결과
+        rag_result = qa_chain.invoke(variables)
+
+        raw_result = rag_result.get("text", "")
+        match = re.search(r'{.*}', raw_result, re.DOTALL)
+        if match:
+            try:
+                parsed = json.loads(match.group())
+                if isinstance(parsed.get("challenges"), str):
+                    parsed["challenges"] = json.loads(parsed["challenges"])
+                return {
+                    "status": 200,
+                    "message": "성공!",
+                    "data": parsed
+                }
+            except Exception as parse_err:
+                return JSONResponse(
+                    status_code=500,
+                    content={
+                        "status": 500,
+                        "message": f"챌린지 추천 중 내부 오류가 발생했습니다. 잠시 후 다시 시도해주세요.{str(parse_err)}",
+                        "data": None
+                    }
+                )
+    except HTTPException as http_err:
+        raise http_err  # 내부 HTTPException을 먼저 처리
+    except Exception as e:
+        return JSONResponse(
+            status_code=502,
+            content={
+                "status": 502,
+                "message": f"AI 서버로부터 추천 결과를 받아오는 데 실패했습니다.\n{str(e)}",
+                "data": None
+                }
+        )
 ```
 
 <br>
@@ -340,91 +398,73 @@ def freetext_rag(req: FreeTextRequest):
 2.3.3. RetrievalQA 체인설정: Qdrant 검색기 + LangChain 프롬프트 + LLM 연결
 
 ```python
-%%writefile rag_chain.py
-
+# LLM_chatbot_free_text_model.py
+from langchain.chains import LLMChain
 from langchain.prompts import PromptTemplate
-from langchain.chains import RetrievalQA
-from langchain_community.vectorstores import Qdrant
-from langchain.embeddings import SentenceTransformerEmbeddings
-from llm_model_Mistral_7B_Instruct_v3 import get_llm_response
-from langchain.llms.base import LLM
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
-import torch
+from langchain_qdrant import Qdrant
+from langchain_community.embeddings import SentenceTransformerEmbeddings
+from qdrant_client import QdrantClient
+from langchain_google_vertexai import VertexAI
+from dotenv import load_dotenv
+from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+import os
 
-class MistralLLM(LLM):
-    def __init__(self, model_id="mistralai/Mistral-7B-Instruct-v0.3"):
-        bnb_config = BitsAndBytesConfig(
-            load_in_8bit=True,
-            llm_int8_enable_fp32_cpu_offload=True
-        )
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_id,
-            quantization_config=bnb_config,
-            device_map="auto",
-            trust_remote_code=True
-        )
-        if self.tokenizer.pad_token is None:
-            self.tokenizer.pad_token = self.tokenizer.eos_token
+load_dotenv()
 
-    def _call(self, prompt, stop=None):
-        inputs = self.tokenizer(prompt, return_tensors="pt", padding=True)
-        inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
-        outputs = self.model.generate(
-            **inputs,
-            max_new_tokens=300,
-            temperature=0.7,
-            do_sample=True
-        )
-        return self.tokenizer.decode(outputs[0], skip_special_tokens=True)
+QDRANT_URL = os.getenv("QDRANT_URL")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+COLLECTION_NAME = os.getenv("QDRANT_COLLECTION_NAME")
 
-    @property
-    def _llm_type(self):
-        return "mistral-local"
+qdrant_client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+embedding_model = SentenceTransformerEmbeddings(model_name="BAAI/bge-small-en-v1.5")
 
-embedding_fn = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
 vectorstore = Qdrant(
-    collection_name="challenge-collection",
-    embedding_function=embedding_fn,
-    url="http://localhost:6333"
+    client=qdrant_client,
+    collection_name=COLLECTION_NAME,
+    embeddings=embedding_model
 )
-retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
-prompt = PromptTemplate(
-    input_variables=["context", "question"],
-    template="""
-다음 문서를 참고하여 사용자 요청에 맞는 친환경 챌린지를 JSON 형식으로 3개 추천해주세요.
+retriever = vectorstore.as_retriever(search_kwargs={"k": 3}) # 사용자 질문으로 부터 가장 유사한 3개 문서 검색
+
+# RAG 방식 챌린지 추천을 위한 Output Parser 정의
+rag_response_schemas = [
+    ResponseSchema(name="recommend", description="추천 텍스트(예: '이런 챌린지를 추천합니다.')"),
+    ResponseSchema(name="challenges", description="추천 챌린지 리스트, 각 항목은 title, description 포함")
+]
+
+# LangChain의 StructuredOutputParser를 사용하여 JSON 포맷을 정의
+rag_parser = StructuredOutputParser.from_response_schemas(rag_response_schemas)
+
+# JSON 포맷을 이스케이프 처리
+escaped_format = rag_parser.get_format_instructions().replace("{", "{{").replace("}", "}}")
+
+# RAG 방식 챌린지 추천을 위한 PromptTemplate 정의
+custom_prompt = PromptTemplate(
+    input_variables=["context", "query"],
+    template=f"""
+다음 문서를 반드시 참고하여 사용자에게 적절한 친환경 챌린지를 3개 추천해주세요.
 
 문서:
-{context}
+{{context}}
 
 요청:
-{question}
+{{query}}
 
-아래 포맷을 그대로 지켜서 JSON만 출력하세요:
-{
-  "status": 200,
-  "message": "성공!",
-  "data": {
-    "recommand": "...",
-    "challenges": [
-      {"title": "...", "description": "..."},
-      {"title": "...", "description": "..."},
-      {"title": "...", "description": "..."}
-    ]
-  }
-}
+JSON 포맷:
+{escaped_format}
+- challenges는 반드시 리스트([]) 형태로 출력하세요.
+- 문자열 형태로 묶지 말고, 리스트 그대로 출력하세요.
 """
 )
 
-llm = MistralLLM()
-qa_chain = RetrievalQA.from_chain_type(
-    llm=llm,
-    retriever=retriever,
-    chain_type_kwargs={"prompt": prompt}
-)
+# LLM 초기화 (VertexAI)
+llm = VertexAI(model_name="gemini-2.0-flash", temperature=0.7)
 
-__all__ = ["qa_chain"] 
+# LLMChain 체인 생성 (retriever는 app_router에서 별도 사용)
+qa_chain = LLMChain(
+    llm=llm,
+    prompt=custom_prompt
+)
 ```
 
 <br>

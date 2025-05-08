@@ -16,7 +16,7 @@
 
 ### 1.2. 이미지 모델 세부 아키텍처
 
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/5796d984-a9a0-4606-b1e9-480904ed52be" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/db6174ed-35ac-447d-b82e-5d3e038aa219" />
 
  - BE -> Load Balancer : 인증 요청 (POST) <br>
  - Load Balancer -> FastAPI (AI) server : 요청 분산 <br>
@@ -63,7 +63,7 @@ Private VPC | - 모든 컴포넌트는 VPC 내부에서 동작하며 외부 노�
 
 도구 | 내용
 -- | -- 
-FastAPI | - AI 서버의 메인 API 서버 역할 <br> - BE로 부터 `/ai/image/verification` 요청 수신 <br> - 인증 요청을 수신 후 payloaad를 처리, SQS에 메시지 전송 <br> - 인증 결과를 `/api/challenges/{challengeId}/image/verification/result` 엔드포인트로 BE에 콜백 전송
+FastAPI | - AI 서버의 메인 API 서버 역할 <br> - BE로 부터 `/ai/image/verification` 요청 수신 <br> - 인증 요청을 수신 후 payloaad를 처리, SQS에 메시지 전송 <br> - 인증 결과를 `/api/verifications/{verificationId}/result` 엔드포인트로 BE에 콜백 전송
 Python boto3 | - AWS SQS, S3와 통신 <br> - S3 파일 찾기 및 다운로드, SQS 메시지 송신/수신/삭제 처리
 Worker | - SQS를 Long Polling으로 모니터링 <br> - 수신한 메시지 (JSON 문자열)를 JSON 오브젝트로 파싱 (json.loads) <br> - S3에서 이미지 파일 다운로드 <br> - 인증 모델(vLLM)로 이미지와 챌린지 정보를 전달 <br> - 인증 결과를 FastAPI 서버를 통해 BE로 전송
 

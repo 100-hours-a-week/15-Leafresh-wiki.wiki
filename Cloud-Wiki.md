@@ -32,7 +32,7 @@
 > - [6단계: Kubernetes(AWS ECS or EKS)기반 배포 자동화](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki-6%EB%8B%A8%EA%B3%84:-Kubernetes(AWS-ECS-or-EKS)%EA%B8%B0%EB%B0%98-%EB%B0%B0%ED%8F%AC-%EC%9E%90%EB%8F%99%ED%99%94)
 
 ### 진행 단계별 회고
-> - [회고 보러가기](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki-%ED%9A%8C%EA%B3%A0:-%EA%B0%81-%EB%8B%A8%EA%B3%84-%EB%B3%84-%EB%AC%B8%EC%A0%9C%EC%A0%90-%EB%B0%8F-%EA%B0%9C%EC%84%A0-%EB%B0%A9%EC%95%88)
+> - [회고 보러가기](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Wiki-%EB%8B%A8%EA%B3%84%EB%B3%84-%ED%9A%8C%EA%B3%A0)
 
 <br>
 

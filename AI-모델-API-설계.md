@@ -210,7 +210,6 @@ n | Note | Method | Endpoint | Role
 application/json
 
 {
-  "memberId": 12345,
   "location": "도시",
   "workType": "사무직",
   "userMessage": "앉아서만 일하다 보니 대중교통타기 챌린지 하고 싶어요"
@@ -218,7 +217,6 @@ application/json
 </pre>
 
 설명 (전체 필수)
-- memberId : `Integer`
 - location : `String`
 - workType : `String`
 - userMessage : `String`

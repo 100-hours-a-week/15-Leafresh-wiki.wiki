@@ -40,7 +40,7 @@
 | `POST /ai/feedback` | Backend → LLM Feedback | 사용자의 후기나 평가에 대한 응답 생성 |
 | `POST /ai/challenges/group/validation` | Backend → LLM Censorship | 단체 챌린지 조건에 대한 사전 검열 |
 | `POST /ai/image/verification` | Backend → Message Queue → LLM Verify | 이미지 업로드 후 인증 요청 (S3 기반, 비동기 처리) |
-| `POST /api/challenges/{challengeId}/image/verification/result` | LLM Verify → Backend | 이미지 인증 결과 콜백 전달 |
+| `POST /api/challenges/{challengeId}/image/verification/result` <br> (변경) `POST /api/verifications/{verificationId}/result` | LLM Verify → Backend | 이미지 인증 결과 콜백 전달 |
 
 <br>
 

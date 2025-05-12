@@ -12,13 +12,17 @@
      - 시스템 통합 및 테스트 완료
      - 배포 완료
 
-- 회고 내용 간단 요약
+- 내용 간단 요약
      - (내용)
      - (내용)
 
-          | stack | name | Retrospective |
-          | -- | -- | -- |
-          
+          | stack | completed | not completed | retrospective |
+          | -- | -- | -- | -- | 
+          | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - | 
+          | BE | 
+          | AI | - 챌린지 이미지 인증 모델 구현 <br> - 챌린지 생성 검열 모델 구현 <br> - 친환경 챌린지 추천 챗봇 구현 | - | 
+          | CL | - 헬스 체크 구성 <br> - Nginx 설정 적용 <br> - Discord 알림 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | 수동 스크립트 작동 여부 확인 | 
+
 
 
 <br>
@@ -48,12 +52,12 @@
 
 ## 4. Sprint 4 일정
 
-stack | goal | week's goal
+stack | sprint 4-1 goal | sprint 4-2 goal
 -- | -- | --
-FE | |
-BE | | 
-AI | |
-CL | |
+FE | - MVP 페이지 QA 및 에러 핸들링 <br> - 인증/인가 토큰 재발급 로직 구축 (feat next.js 미들웨어) <br> - 마이페이지 제작 (나뭇잎 상점 제외) | - 마이페이지  제작 마무리 (나뭇잎 상점 제외) <br> - 마이페이지 QA 및 에러 핸들링
+BE |  | 
+AI |  |
+CL | - Dev, Prod 환경 분리 구축 <br> - GPU 환경 준비 <br> - v2 인프라 비용 산정 <br> - GitHub 브랜치 전략 정리 | - Terraform 인프라 코드화 <br> - CI/CD 파이프라인 작동 확인 <br> - Terraform 기반 GCP 태그 설정
 
 
 <br>

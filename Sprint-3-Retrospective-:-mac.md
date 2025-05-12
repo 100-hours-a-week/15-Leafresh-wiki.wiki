@@ -53,7 +53,7 @@
 
 ## 스프린트4 계획
 
-1. RAG기법에 사용 할 임베드 데이터 추가 생성
+1. RAG 기법에 사용 할 임베드 데이터 추가 생성(Chatbot Model)
 2. LLM Feedback 모델 설계
-3. Chatbot & Feedback LLM 모델을 Mistral 7B로 전환 및 재설계
+3. Chatbot & Feedback LLM Model을 Mistral 7B로 전환 및 재설계
 

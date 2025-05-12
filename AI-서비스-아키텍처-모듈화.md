@@ -34,7 +34,7 @@
 ### 2. 모듈 간 인터페이스 설계 (API 명세 및 데이터 포맷)
 
 | API 경로 | 호출 방향 | 설명 |
-|----------|------------|------|
+|---|--------|-----------|
 | `POST /ai/chatbot/recommendation/free-text` | Backend → LLM ChatBot (LangChain + Vector DB 경유) | 자연어 입력 기반 챌린지 추천 (RAG 사용) |
 | `POST /ai/chatbot/recommendation/base-info` | Backend → LLM ChatBot | 정형화된 입력(카테고리 선택 등)에 따른 챌린지 추천 |
 | `POST /ai/feedback` | Backend → LLM Feedback | 사용자의 후기나 평가에 대한 응답 생성 |

@@ -18,10 +18,10 @@
 
           | stack | completed | not completed | retrospective |
           | -- | -- | -- | -- | 
-          | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - 챌린지 상세, 인증 내역 목록 <br> - 알림 확인 <br> - 메인 병합, 에러 체크 | 
-          | BE | 
-          | AI | - 챌린지 이미지 인증 모델 구현 <br> - 챌린지 생성 검열 모델 구현 <br> - 친환경 챌린지 추천 챗봇 구현 | - | 
-          | CL | - 헬스 체크 구성 <br> - Nginx 설정 적용 <br> - Discord 알림 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | 수동 스크립트 작동 여부 확인 | 
+          | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - 챌린지 상세, 인증 내역 목록 <br> - 알림 확인 <br> - 메인 병합, 에러 체크 | [Sprint 3 Retrospective : noah](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-noah) <br> [Sprint 3 Retrospective : huni](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-huni) <br><br>
+          | BE | [ Auth, Member, Challenge, Chatbot 도메인 개발 예정 ] <br> - 프로젝트 셋팅 (프로젝트 생성 및 깃허브 연결) <br> - OAuth + JWT 하이브리드 구현 <br> - 개인 및 단체 챌린지 구현 <br> - 챗봇 구현 | - | 
+          | AI | - 챌린지 이미지 인증 모델 구현 <br> - 챌린지 생성 검열 모델 구현 <br> - 친환경 챌린지 추천 챗봇 구현 | - | [Sprint 3 Retrospective : kellyn](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-kellyn) <br> [Sprint 3 Retrospective : mac](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-mac) <br><br> 
+          | CL | - 헬스 체크 구성 <br> - Nginx 설정 적용 <br> - Discord 알림 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | 수동 스크립트 작동 여부 확인 | [Sprint 3 Retrospective : izzy](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-izzy) <br> [Sprint 3 Retrospective : andrea](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-andrea) <br><br> 
 
 
 
@@ -30,20 +30,16 @@
 
 ## 2. Sprint 3 주요 결과물 🌿
 
+- 도메인 : https://leafresh.app/
+
 - 배너 
 
      <img width="650" alt="image" src="https://github.com/user-attachments/assets/e513ea7b-6637-41a6-9a29-00dcbc231bb0" />
 
-- 도메인 : https://leafresh.app/
 
 - 시연 영상 : 
 
      https://github.com/user-attachments/assets/d0c60e0d-1210-465b-9b86-e76d159e0700
-
-
-
-
-
 
 
 <br>
@@ -67,7 +63,7 @@ stack | sprint 4-1 goal | sprint 4-2 goal
 -- | -- | --
 FE | - MVP 페이지 QA 및 에러 핸들링 <br> - 인증/인가 토큰 재발급 로직 구축 (feat next.js 미들웨어) <br> - 마이페이지 제작 (나뭇잎 상점 제외) | - 마이페이지  제작 마무리 (나뭇잎 상점 제외) <br> - 마이페이지 QA 및 에러 핸들링
 BE |  | 
-AI |  |
+AI | - test code 작성 후 MVP에 대한 성능 테스트 진행 <br> - 에러 처리 고도화 <br> - 챌린지 생성 검열 모델 자체 서빙 코드 구축 <br> - 챌린지 추천 챗봇 모델 자체 서빙 코드 구축 | - 에러 처리 고도화 <br> - 챌린지 이미지 인증 모델 자체 서빙 코드 구축 <br> - 사용자 주간 피드백 모델 자체 서빙 코드 구축 
 CL | - Dev, Prod 환경 분리 구축 <br> - GPU 환경 준비 <br> - v2 인프라 비용 산정 <br> - GitHub 브랜치 전략 정리 | - Terraform 인프라 코드화 <br> - CI/CD 파이프라인 작동 확인 <br> - Terraform 기반 GCP 태그 설정
 
 

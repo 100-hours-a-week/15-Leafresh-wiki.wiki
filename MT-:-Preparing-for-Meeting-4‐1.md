@@ -18,7 +18,7 @@
 
           | stack | completed | not completed | retrospective |
           | -- | -- | -- | -- | 
-          | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - | 
+          | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - 챌린지 상세, 인증 내역 목록 <br> - 알림 확인 <br> - 메인 병합, 에러 체크 | 
           | BE | 
           | AI | - 챌린지 이미지 인증 모델 구현 <br> - 챌린지 생성 검열 모델 구현 <br> - 친환경 챌린지 추천 챗봇 구현 | - | 
           | CL | - 헬스 체크 구성 <br> - Nginx 설정 적용 <br> - Discord 알림 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | 수동 스크립트 작동 여부 확인 | 
@@ -30,9 +30,17 @@
 
 ## 2. Sprint 3 주요 결과물 🌿
 
+- 배너 
+
+     <img width="650" alt="image" src="https://github.com/user-attachments/assets/e513ea7b-6637-41a6-9a29-00dcbc231bb0" />
+
 - 도메인 : https://leafresh.app/
 
 - 시연 영상 : 
+
+     https://github.com/user-attachments/assets/e608018e-ec82-48c0-9226-899d4e6d2ada
+
+
 
 
 <br>

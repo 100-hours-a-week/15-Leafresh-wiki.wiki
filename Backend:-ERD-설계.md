@@ -977,7 +977,7 @@ products | purchase_count | 상품 구매 수량
 
 ## notifications
 
-<img width="628" alt="image" src="https://github.com/user-attachments/assets/c2eb16df-5651-43b1-8107-3a0f53c1b34b" />
+<img width="543" alt="image" src="https://github.com/user-attachments/assets/c3b08952-4b99-4262-8d1f-ff35cb367152" />
 
 **알림 정보를 저장하는 테이블. 사용자의 개인 챌린지 / 단체 챌린지 진행 상황에 따라 생성되며, 각 알림의 제목·내용·읽음 여부 등을 기록함**
 

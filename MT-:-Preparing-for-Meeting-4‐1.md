@@ -38,7 +38,10 @@
 
 - 시연 영상 : 
 
-     https://github.com/user-attachments/assets/e608018e-ec82-48c0-9226-899d4e6d2ada
+     https://github.com/user-attachments/assets/d0c60e0d-1210-465b-9b86-e76d159e0700
+
+
+
 
 
 

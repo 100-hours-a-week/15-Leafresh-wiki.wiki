@@ -26,7 +26,8 @@
 
 ## 2. Sprint 3 주요 결과물
 
-
+- 도메인 : https://leafresh.app/
+- 시연 영상 : 
 
 
 <br>

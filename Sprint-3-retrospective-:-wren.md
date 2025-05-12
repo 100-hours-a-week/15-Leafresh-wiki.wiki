@@ -4,7 +4,7 @@
 
 이번 스프린트에서는 패키지 구조를 단순히 기능 단위가 아닌 도메인 중심(Domain-Driven Design)으로 구성하고, 각 도메인 내부에서도 `application`, `domain`, `infrastructure`, `presentation` 계층을 명확히 분리하여 계층 간 책임(SRP)을 일관되게 지켰다.
 
-- 예를 들어 `challenge`, `auth`, `chatbot`, `image` 등 핵심 도메인을 기준으로 디렉터리를 나누고,
+- 예를 들어 `challenge`, `auth`, `chatbot`, `verification` 등 핵심 도메인을 기준으로 디렉터리를 나누고,
 - 그 안에서도 서비스 로직은 `application.service`, 엔티티와 비즈니스 로직은 `domain`, 외부 연동은 `infrastructure.client`에 위치시켜, 기능의 응집도를 높이고 결합도를 낮췄다.
 - 이를 통해 특정 로직을 변경하거나 확장할 때 변경 범위를 빠르게 파악할 수 있었고, 각 레이어의 책임이 명확해져 협업 효율도 향상되었다.
 

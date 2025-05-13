@@ -8,20 +8,22 @@
 - 기간 : 2025.04.28 (월) ~ 2025.05.11 (일) [2주간 진행]
 
 - 진행 내용 요약
-     - 전체 서비스의 MVP 기능 구현 완료
+     - 전체 서비스의 MVP 기능 90% 구현 완료
      - 시스템 통합 및 테스트 완료
      - 배포 완료
 
 - 내용 간단 요약
-     - 회고를 통해 협업 속도 차이와 일정 공유 부족이 일정 지연의 핵심 원인임을 인식 --> 체계적인 계획을 통한 일정 관리가 필요함을 느낌 
-     - 클린 코드, 코드 리뷰, 실시간 소통 및 트러블슈팅 습관의 필요성
+     - 체계적인 계획의 중요성과 커뮤니케이션 강화 필요
+          - 회고를 통해 협업 속도 차이와 일정 공유 부족이 일정 지연의 핵심 원인임을 인식 --> 체계적인 계획을 통한 일정 관리가 필요함을 느낌 
+     - 협업과 트러블 슈팅의 중요성
+          - 협업을 통해 문제 해결 능력을 강화하고, 트러블슈팅의 신속함과 중요성을 다시 한 번 인식하게 되었음
 
-          | stack | completed | not completed | retrospective |
-          | -- | -- | -- | -- | 
-          | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 <br> (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - 챌린지 상세, 인증 내역 목록 <br> - 알림 확인 <br> - 메인 병합, 에러 체크 | 1. 공용 컴포넌트 개발로 인한 일정 지연 <br> 2. 협업과 커뮤니케이션의 중요성 인식 <br><br> [Sprint 3 Retrospective : noah](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-noah) <br> [Sprint 3 Retrospective : huni](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-huni) 
-          | BE | [ Auth, Member, Challenge, Chatbot 도메인 개발 ] <br> - 프로젝트 셋팅 (프로젝트 생성 및 깃허브 연결) <br> - OAuth + JWT 하이브리드 구현 <br> - 개인 및 단체 챌린지 구현 <br> - 챗봇 구현 | - | 
-          | AI | - 챌린지 이미지 인증 모델 구현 <br> - 챌린지 생성 검열 모델 구현 <br> - 친환경 챌린지 추천 챗봇 구현 | - | 1. 계획의 중요성 <br> 2. 클린 코드와 코드 리뷰의 중요성 <br> 3. 협업에서 소통의 중요성 <br> - 트러블슈팅의 중요성 <br><br> [Sprint 3 Retrospective : kellyn](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-kellyn) <br> [Sprint 3 Retrospective : mac](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-mac)
-          | CL | - 헬스 체크 구성 <br> - Nginx 설정 적용 <br> - Discord 알림 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | 수동 스크립트 작동 여부 확인 | 1. GCP 기반 인프라 구성 및 운영 경험 <br> 2. 디스코드 운영 알림 연동 및 이미지 처리 방식 개선 <br> 3. 기획 및 커뮤니케이션의 유연성 향상 필요성 인식 <br> 4. 개발 일정 계획과 체계화된 관리 필요 <br><br> [Sprint 3 Retrospective : izzy](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-izzy) <br> [Sprint 3 Retrospective : andrea](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-andrea)
+     | stack | completed | not completed | retrospective |
+     | -- | -- | -- | -- | 
+     | FE | - 협업 개발 환경 세팅 (husky) <br> - 공용 컴포넌트 구축 <br> - 공용 커스텀 훅 제공 <br> - 이미지 촬영 모달 <br> - V2 피그마 디자인 <br> - 페이지 제작 <br> (챌린지 목록, 챌린지 생성 · 상세, 챌린지 사진 촬영) | - 챌린지 상세, 인증 내역 목록 <br> - 알림 확인 <br> - 메인 병합, 에러 체크 | 1. 공용 컴포넌트 개발로 인한 일정 지연 <br> 2. 협업과 커뮤니케이션의 중요성 인식 <br><br> [Sprint 3 Retrospective : noah](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-noah) <br> [Sprint 3 Retrospective : huni](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-huni) 
+     | BE | [ Auth, Member, Challenge, Chatbot 도메인 개발 ] <br> - 프로젝트 셋팅 (프로젝트 생성 및 깃허브 연결) <br> - OAuth + JWT 하이브리드 구현 <br> - 개인 및 단체 챌린지 구현 <br> - 챗봇 구현 | - | 1. 도메인 중심의 구조적 설계와 보안 고려를 통해 시스템 안정성과 협업 효율성 향상 <br> 2. MVP 조기 완성과 통합 테스트를 통해 전체 기능의 품질을 확보 <br> (예외 응답의 일관성 부족은 개선이 필요한 부분) <br><br> [Sprint 3 Retrospective : wren](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-wren)
+     | AI | - 챌린지 이미지 인증 모델 구현 <br> - 챌린지 생성 검열 모델 구현 <br> - 친환경 챌린지 추천 챗봇 구현 | - | 1. 계획의 중요성 <br> 2. 클린 코드와 코드 리뷰의 중요성 <br> 3. 협업에서 소통의 중요성 <br> - 트러블슈팅의 중요성 <br><br> [Sprint 3 Retrospective : kellyn](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-kellyn) <br> [Sprint 3 Retrospective : mac](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-mac)
+     | CL | - 헬스 체크 구성 <br> - Nginx 설정 적용 <br> - Discord 알림 연동 <br> - 수동 배포 및 롤백 전략 스크립트화 | 수동 스크립트 작동 여부 확인 | 1. GCP 기반 인프라 구성 및 운영 경험 <br> 2. 디스코드 운영 알림 연동 및 이미지 처리 방식 개선 <br> 3. 기획 및 커뮤니케이션의 유연성 향상 필요성 인식 <br> 4. 개발 일정 지연에 따른 대응 전략 필요 <br><br> [Sprint 3 Retrospective : izzy](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-izzy) <br> [Sprint 3 Retrospective : andrea](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-andrea)
 
 
 

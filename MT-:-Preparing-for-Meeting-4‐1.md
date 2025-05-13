@@ -39,11 +39,6 @@
      <img width="650" alt="image" src="https://github.com/user-attachments/assets/e513ea7b-6637-41a6-9a29-00dcbc231bb0" />
 
 
-- 시연 영상 : 
-
-     https://github.com/user-attachments/assets/d0c60e0d-1210-465b-9b86-e76d159e0700
-
-
 <br>
 
 

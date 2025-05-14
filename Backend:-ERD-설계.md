@@ -561,7 +561,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_participant_records
 
-<img width="781" alt="image" src="https://github.com/user-attachments/assets/d228ab91-a2bb-4500-8a07-c756b1c6d5d2" />
+<img width="773" alt="스크린샷 2025-05-15 오전 1 25 48" src="https://github.com/user-attachments/assets/6fa32dac-6e86-4427-b1e4-23b7e45f3759" />
 
 **단체 챌린지에 참여한 사용자 정보를 저장하는 테이블. 인증 이력 및 활동 통계 집계의 기준이 되는 참여 단위를 관리함**
 

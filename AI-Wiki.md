@@ -20,6 +20,9 @@
 
 ## 🖥️ Unit Test Log
 
+Note | model | Using_model | version | test_date | own
+-- | -- | -- | -- | -- | --
+1️⃣ [Unit Test 1]() | Censorship Model | vertex AI : Gemini-2.0-flash API | MVP | 2025.05.14 | kellyn
 
 <br>
 <br>

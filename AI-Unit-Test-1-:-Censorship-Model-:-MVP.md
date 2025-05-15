@@ -64,7 +64,7 @@
 
 ### 3.1. 테스트 코드
 
-[깃허브 브랜치 바로 가기 : 15-leafresh-AI > feature/feat/#35_model_test](https://github.com/100-hours-a-week/15-Leafresh-AI/tree/feature/feat/%2335_model_test)
+[깃허브 브랜치 바로 가기](https://github.com/100-hours-a-week/15-Leafresh-AI/tree/feature/feat/%2335_model_test)( : 15-leafresh-AI > feature/feat/#35_model_test )
 
    - 테스트 케이스 : censorship_test_case.py
    - 유닛 테스트 코드 : censorship_unit_test.py

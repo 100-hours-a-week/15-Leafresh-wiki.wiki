@@ -9,9 +9,10 @@
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/187b2c0f-613b-43e7-8f3d-a5e5a6e0093e" />
 
-<br />
+<br>
+<br>
 
-## 🌿 설계 목차 
+## 🌿 설계
 
 - 1️⃣ [모델 API 설계](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-%EB%AA%A8%EB%8D%B8-API-%EC%84%A4%EA%B3%84)
 - 2️⃣ [모델 추론 성능 최적화](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-%EB%AA%A8%EB%8D%B8-%EC%B6%94%EB%A1%A0-%EC%84%B1%EB%8A%A5-%EC%B5%9C%EC%A0%81%ED%99%94)
@@ -22,7 +23,7 @@
 - 7️⃣ [서비스 인프라 확장성과 모니터링 설계](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B8%ED%94%84%EB%9D%BC-%ED%99%95%EC%9E%A5%EC%84%B1%EA%B3%BC-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%84%A4%EA%B3%84)
 - 8️⃣ [최종 통합 설계 및 회고](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-%EC%B5%9C%EC%A2%85-%ED%86%B5%ED%95%A9-%EC%84%A4%EA%B3%84-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
 
-<br />
+<br>
 
 ## 🖥️ Unit Test Log
 

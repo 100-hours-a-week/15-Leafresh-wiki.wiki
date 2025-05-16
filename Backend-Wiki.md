@@ -120,7 +120,7 @@ deploy |
 
 ## ERD
 - [ERD Cloud](https://www.erdcloud.com/d/xzGYc82WudG49PnQb)
-- [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/ERD)
+- [테이블 정의서 및 설계 근거, 향후 확장성](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Backend:-ERD-%EC%84%A4%EA%B3%84)
 
 <br />
 

@@ -5,7 +5,7 @@
 
 <br />
 
-## 📌 AI 시스템 아키텍처
+## 📌 AI 전체 시스템 아키텍처
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/187b2c0f-613b-43e7-8f3d-a5e5a6e0093e" />
 

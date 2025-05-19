@@ -4,7 +4,19 @@
 
 ## 1. MVP 회고
 
-- (내용)
+- 내용 간단 요약
+     - 체계적인 계획의 중요성과 커뮤니케이션 강화 필요
+          - 회고를 통해 협업 속도 차이와 일정 공유 부족이 일정 지연의 핵심 원인임을 인식 --> 체계적인 계획을 통한 일정 관리가 필요함을 느낌 
+     - 협업과 트러블 슈팅의 중요성
+          - 협업을 통해 문제 해결 능력을 강화하고, 트러블슈팅의 신속함과 중요성을 다시 한 번 인식하게 되었음
+
+               | stack | retrospective |
+               | -- | -- | 
+               | FE | 1. 공용 컴포넌트 개발로 인한 일정 지연 <br> 2. 협업과 커뮤니케이션의 중요성 인식 <br><br> [Sprint 3 Retrospective : noah](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-noah) <br> [Sprint 3 Retrospective : huni](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-huni) 
+               | BE | 1. 도메인 중심의 구조적 설계와 보안 고려를 통해 시스템 안정성과 협업 효율성 향상 <br> 2. MVP 조기 완성과 통합 테스트를 통해 전체 기능의 품질을 확보 <br> (예외 응답의 일관성 부족은 개선이 필요한 부분) <br><br> [Sprint 3 Retrospective : wren](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-wren)
+               | AI | 1. 계획의 중요성 <br> 2. 클린 코드와 코드 리뷰의 중요성 <br> 3. 협업에서 소통의 중요성 <br> 4. 트러블슈팅의 중요성 <br><br> [Sprint 3 Retrospective : kellyn](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-kellyn) <br> [Sprint 3 Retrospective : mac](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-mac)
+               | CL | 1. GCP 기반 인프라 구성 및 운영 경험 <br> 2. 디스코드 운영 알림 연동 및 이미지 처리 방식 개선 <br> 3. 기획 및 커뮤니케이션의 유연성 향상 필요성 인식 <br> 4. 개발 일정 지연에 따른 대응 전략 필요 <br><br> [Sprint 3 Retrospective : izzy](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-Retrospective-:-izzy) <br> [Sprint 3 Retrospective : andrea](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Sprint-3-retrospective-:-andrea)
+
 
 <br>
 

@@ -45,7 +45,7 @@ wren.kim(김시은) | BE | DB·API 설계, 백엔드 전 개발
 -- | -- 
 FE | TypeScript 5, Next.js 15, Tanstack Query 5, Emotion 11, zustand 5, Chakra-UI 3, LucideIcon 0.488.0, pnpm 10, es-toolkit 1.35.0, date-fns 4.1.0, React-Hook-Form 7, zod 3, (Devdependencies: eslint 9, prettier 3, husky 9, Vitest 3.1.1, React Testing Library 16.3.0)
 BE | Java 21, Spring Boot 3.4.5, JPA (Hibernate), Spring Data JPA, QueryDSL, Spring Security, MySQL 8.0.41, Redis
-AI | Google Vertex AI SDK - Gemini-1.5-pro, Google Vertex AI - Gemini-1.5-Flash, FastAPI v0.115.8, uvicorn v0.34.0, LangChain v0.1.17, RAG, QdrantDB .. etc.
+AI | python v3.12.7, Google Vertex AI SDK - Gemini-1.5-flash, FastAPI v0.115.8, uvicorn v0.34.0, LangChain v0.1.17, RAG, QdrantDB etc.
 CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, Nginx 1.24.0, etc. 
 <br>
 
@@ -62,10 +62,10 @@ CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, Nginx 1.24.0, etc.
 03/31 ~ 04/13 | 서비스 기획 및 기술 검토 : 인강 및 화면 설계서 & 기능 정의서
 04/14 ~ 04/27 | 설계
 04/28 ~ 05/11 | MVP 개발 
-05/12 ~ 05/18 | 1차 배포 및 출시 : 5월 12일 배포 예정 (디스콰이엇에 서비스 출시 홍보)
+05/12 ~ 05/18 | 1차 배포 및 출시 : 5월 19일 배포 (디스콰이엇에 서비스 출시 홍보)
 05/19 ~ 06/08 | 홍보 및 유지보수
 06/09 ~ 06/15 | 업데이트 내용 추가 개발
-06/16 ~ 06/22 | 2차 업데이트 : (디스콰이엇에 서비스 v2 업데이트 홍보)
+06/16 ~ 06/22 | 2차 업데이트 : 6월 16일 (디스콰이엇에 서비스 v2 업데이트 홍보)
 06/23 ~ 06/29 | 유지보수
 06/30 ~ 07/06 | 업데이트 내용 추가 개발
 07/07 ~ 07/13 | 3차 업데이트 : (디스콰이엇에 서비스 v3 업데이트 홍보)

@@ -92,7 +92,15 @@
 
 <br>
 
-### 3.4. 향후 개선 방향
+### 3.4. 실패한 테스트 목록
+
+<img width="550" alt="image (1)" src="https://github.com/user-attachments/assets/64e1012a-2d37-45ed-8229-6cc7270034a1" />  
+
+<br>
+<br>
+
+
+## 4. 향후 개선 방향
 
 - 전체적으로 오탐지율과 과탐지율을 0%로 만드는 것이 목표
 
@@ -103,11 +111,5 @@
      후처리 로직 강화 | 단어 반복, 욕설 필터 등 rule-based 필터 추가로 보완
 
 <br>
-<br>
 
-## 4. 실패한 테스트 목록
-
-<img width="550" alt="image (1)" src="https://github.com/user-attachments/assets/64e1012a-2d37-45ed-8229-6cc7270034a1" />
-
-<br>
 

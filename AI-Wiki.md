@@ -25,7 +25,7 @@
 Note | Using_model | version | test_result | test_date | own
 -- | -- | -- | -- | -- | --
 1️⃣ [Unit Test 1.1](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.1-:-Censorship-Model-:-MVP) | vertex AI : Gemini-2.0-flash API | MVP | 66.0% | 2025.05.14 | kellyn
-2️⃣ [Unit Test 1.2](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.2-:-Censorship-Model-:-MVP) | vertex AI : Gemini-2.0-flash API | MVP | 96.0% | 2025.05.16 | kellyn
+2️⃣ [Unit Test 1.2](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.2-:-Censorship-Model-:-Prompt-Tuning-&-Rule%E2%80%90based-Filtering) | vertex AI : Gemini-2.0-flash API | MVP | 96.0% | 2025.05.16 | kellyn
 
 ### 2. Verify Model
 

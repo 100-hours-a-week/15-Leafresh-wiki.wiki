@@ -46,8 +46,8 @@
 ## 5월 13일 타운홀 미팅 - 주간 발표
 
 <p>
-  <img src="https://github.com/user-attachments/assets/c4ff8cf8-3a6d-4401-8f8b-2bd9656dd838" width="400"/>
   <img src="https://github.com/user-attachments/assets/cdd63fe1-a31e-4add-a58a-a07b79238f6b" width="400"/>
+  <img src="https://github.com/user-attachments/assets/c4ff8cf8-3a6d-4401-8f8b-2bd9656dd838" width="400"/>
 </p>
 
 <br>
@@ -55,11 +55,10 @@
 ## 5월 20일 타운홀 미팅 - 주간 발표
 
 <p>
-  <img src="https://github.com/user-attachments/assets/cdd63fe1-a31e-4add-a58a-a07b79238f6b" width="400"/>
-  <img src="https://github.com/user-attachments/assets/140f1fac-92bd-4b50-bad6-415fe4b9a6da" width="400"/>
+  <img src="https://github.com/user-attachments/assets/eaf749e1-0c68-4d74-b0d9-bb6483cb5435" width="400"/>
+  <img src="https://github.com/user-attachments/assets/9a53efd0-c2a9-4844-9310-d514791eed5f" width="400"/>
 </p>
 
 <br>
 
 ## 5월 27일 타운홀 미팅 - 주간 발표
-

@@ -3,6 +3,8 @@
 ### Date : 2025.03.31 ~ 2025.08.01 (4개월)
 
 ### [MVP 서비스 바로가기](https://leafresh.app/)
+
+### [디스콰이엇에서 만나보기](https://disquiet.io/product/leafresh)
 <br>
 
 ## 목차

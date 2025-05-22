@@ -31,7 +31,7 @@ Note | Using_model | version | test_result | test_date | own
 
 Note | Using_model | version | test_result | test_date | own
 -- | -- | -- | -- | -- | --
-1️⃣ | vertex AI : Gemini-2.0-flash API | MVP |  |  | kellyn
+1️⃣ [Unit Test v1.1]() | vertex AI : Gemini-2.0-flash API | MVP | 75.71% | 2025.05.22 | kellyn
 
 ### 3. Chatbot Model
 

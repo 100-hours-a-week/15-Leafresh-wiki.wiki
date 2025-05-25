@@ -22,7 +22,7 @@
 | 내용 | 기간 | 주요 작업 |
 |------|------|-------------|
 | MVP | 04/28 ~ 05/11 | MVP 기능 개발 |
-| V2 | 05/12 ~ 06/22 | 리펙토링/고도화 및 마이페이지/상점 개발 [(위키 링크)](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8%EB%B3%84-%EA%B0%9C%EB%B0%9C-%EC%9D%BC%EC%A0%95) |
+| V2 | 05/12 ~ 06/22 | 리펙토링/고도화 및 마이페이지/상점 개발 [(위키 링크)](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Frontend:-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8%EB%B3%84-%EA%B0%9C%EB%B0%9C-%EC%9D%BC%EC%A0%95#v2) |
 
 <br />
 

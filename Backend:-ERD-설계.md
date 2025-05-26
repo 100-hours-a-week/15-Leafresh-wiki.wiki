@@ -275,21 +275,25 @@ products | purchase_count | 상품 구매 수량
 
 ## badges
 
-<img width="563" alt="image" src="https://github.com/user-attachments/assets/2a309190-1bab-4f8a-8890-aeec7a8ed34f" />
+<img width="771" alt="스크린샷 2025-05-26 오후 1 40 57" src="https://github.com/user-attachments/assets/2188a9c2-ffb5-48eb-9e65-c3df6dc2075a" />
 
 **사용자의 챌린지 및 활동 업적을 시각적으로 표현하는 뱃지 목록을 저장하는 테이블**
 
 ### 테이블 설명
 
 - 뱃지의 메타 정보를 저장하며, 사용자별 보유 여부는 별도 테이블(MemberBadges)에서 관리
-- 아이콘과 설명을 함께 저장하여 UX 강화를 도모
+- 아이콘, 설명, 유형 등을 함께 저장하여 프론트엔드에서 바로 활용 가능한 구조로 설계
 
 ### 설계 근거 및 고려 사항
 
-1. 정규화 유지
-    - 뱃지 보유 정보는 사용자별 관계 테이블(MemberBadges)로 분리하여 중복 데이터 방지
-2. 표현 확장
-    - 이름과 설명, 이미지 URL을 포함해 프론트에서 바로 활용 가능한 구조로 설계
+1. **정규화 유지**
+    - 사용자별 보유 정보는 별도 테이블(MemberBadges)로 분리하여 중복 데이터 및 갱신 비용을 방지
+2. **표현 확장**
+    - name, acquisition_condition, image_url을 포함하여 UX 강화
+    - type 필드를 통해 뱃지를 그룹별로 분류하여 응답 구조에서 필터링 및 그룹화 용이
+3. **ENUM 사용 이유 (type)**
+    - 주요 뱃지 유형(GROUP, PERSONAL, TOTAL, SPECIAL, EVENT)을 고정값으로 관리하여 일관성 및 안정성 확보
+    - 조회 응답에서 분류 기준으로 사용되어 필터링 및 UI 그룹화에 활용
 
 ## member_badges
 

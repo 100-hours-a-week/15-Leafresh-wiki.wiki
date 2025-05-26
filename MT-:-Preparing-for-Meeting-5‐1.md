@@ -19,7 +19,7 @@
           | FE | - 유저 피드백 반영 (디자인, 기획) <br> - 마이페이지 제작 (70%)  | 마이페이지 제작 |
           | BE | | |
           | AI | - MVP 기준으로 censorship & verify 모델에 대한 유닛 테스트 진행 <br> - 테스트 결과를 기반으로 코드 리팩토링 수행 <br> (MVP 기준 모델 성능 각각 66.0% -> 96.0%, 75.71% -> 98.68%로 향상) <br> - chatbot 모델 유지 보수 및 크롤러 적용 | - |
-          | CL | | |
+          | CL | **MVP 1차 아키텍처 유지보수** <br> &nbsp;&nbsp;- 서버 내부 에러 처리, 비용 알림 로직 개선 <br> &nbsp;&nbsp;- Scouter 연동 및 재부팅 자동 실행 설정 <br> &nbsp;&nbsp;- MySQL 백업, 부하 테스트(k6), 장애 대응 문서 작성 <br> **인프라 자동화** <br> &nbsp;&nbsp;- CI/CD 파이프라인 구성 (Docker & 소스 기반) <br> &nbsp;&nbsp;- 자동 배포 및 긴급 대응 스크립트 테스트 <br> **Terraform 기반 인프라 관리** <br> &nbsp;&nbsp;- DEV 및 GPU 서버 코드 완성| - PROD 환경 인프라 코드 진행 중  |
 
 <br>
 

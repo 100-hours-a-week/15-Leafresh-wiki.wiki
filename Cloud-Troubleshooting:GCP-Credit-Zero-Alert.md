@@ -59,7 +59,7 @@ SELECT
                AND usage_start_time < TIMESTAMP(CURRENT_DATE()), cost, 0)), 2) AS yesterday_cost,
   ROUND(SUM(cost), 2) AS total_cost
 FROM
-  `leafresh.billing_dataset.<테이블>`
+  `leafresh.billing_dataset.[TABLE_NAME]`
 """
 
 @functions_framework.http
@@ -94,7 +94,7 @@ gcloud functions deploy daily_credit_report \
   --trigger-http \
   --entry-point daily_credit_report \
   --region asia-northeast3 \
-  --set-env-vars DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/<비용알람용 WebookURL> \
+  --set-env-vars DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/[비용알람용 WebookURL] \
   --allow-unauthenticated
 ```
 

@@ -1,2 +1,3 @@
 - [백엔드 서버 구동 중 DB 연결 문제](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:-DB-Connection-Error)
 - [Java 버전 불일치로 인한 Spring Boot 실행 실패](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:Java-Version-Mismatch)
+- [GCP 무료 크레딧 사용 시 비용 알림이 ₩0.00으로만 표시되는 문제](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:GCP-Credit-Zero-Alert)

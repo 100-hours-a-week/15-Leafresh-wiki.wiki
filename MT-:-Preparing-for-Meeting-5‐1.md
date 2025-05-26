@@ -17,7 +17,7 @@
           | stack | completed | not completed |
           | -- | -- | -- |
           | FE | - 유저 피드백 반영 (디자인, 기획) <br> - 마이페이지 제작 (70%)  | 마이페이지 제작 |
-          | BE | | |
+          | BE | **에러 핸들링 고도화 및 안정성 확보** <br>- 예외 코드 일원화 및 공통 에러 응답 구조 정비<br>- 기능별 통합 테스트 과정에서 발견된 버그 수정<br>- 잘못된 응답 코드 및 로직 처리 핫픽스 적용<br>**마이페이지 API 구현**<br>- 회원 정보 조회 및 수정 API 구현<br>- 나뭇잎 보유량 조회, 최근 획득 뱃지 조회, 프로필 카드 조회 API 구현<br>**MVP 서비스 배포 대응**<br>- 에러 점검 및 수정 작업을 우선순위로 처리<br>- QA 과정에서 도출된 예외 케이스 보완| 마이페이지 - 뱃지 목록 API 구현|
           | AI | - MVP 기준으로 censorship & verify 모델에 대한 유닛 테스트 진행 <br> - 테스트 결과를 기반으로 코드 리팩토링 수행 <br> (MVP 기준 모델 성능 각각 66.0% -> 96.0%, 75.71% -> 98.68%로 향상) <br> - chatbot 모델 유지 보수 및 크롤러 적용 | - |
           | CL | **MVP 1차 아키텍처 유지보수** <br> &nbsp;&nbsp;- 서버 내부 에러 처리, 비용 알림 로직 개선 <br> &nbsp;&nbsp;- Scouter 연동 및 재부팅 자동 실행 설정 <br> &nbsp;&nbsp;- MySQL 백업, 부하 테스트(k6), 장애 대응 문서 작성 <br> **인프라 자동화** <br> &nbsp;&nbsp;- CI/CD 파이프라인 구성 (Docker & 소스 기반) <br> &nbsp;&nbsp;- 자동 배포 및 긴급 대응 스크립트 테스트 <br> **Terraform 기반 MVP 2차 인프라 관리** <br> &nbsp;&nbsp;- DEV 및 GPU 서버 코드 완성| - PROD 환경 인프라 코드 진행 중  |
 
@@ -69,7 +69,7 @@
      stack | sprint 5-1 goal | sprint 5-2 goal
      -- | -- | --
      FE | - SSE 적용 <br> - 나뭇잎 상점 도메인 도입 <br> - 게시판 도메인 도입  |  - 코드 리펙토링 <br> - 렌더링 최적화 <br> - 테스팅 도입 (E2E, StoryBook)
-     BE | |
+     BE | **도메인 기능 확장 및 API 구현**<br>- 커뮤니티 기능 전체 구현 완료: 게시글/댓글 CRUD, 좋아요, 조회수, 정렬 포함<br>- 상점 기능 API 구현: 상품 등록·조회·주문 처리, 타임딜 상품 관리 포함<br>- 챗봇 기반 챌린지 추천 기능 고도화<br>- 챌린지/리워드 관련 조회 API 확장 (누적 인증 수, 나뭇잎 수 등)<br>**실시간 기능 도입**<br>- 롱폴링 방식 → SSE(Server-Sent Events) 구조로 전환 및 적용 | **안정성 및 배포 대응**<br>- 운영 환경 연동 점검 및 테스트용 계정, 더미 데이터 구성<br>- 에러 응답 고도화 및 QA 테스트 진행<br>- 테크스펙 문서 및 연동 문서 정리<br>**AI 서버 통신 연동**<br>- FE/AI 서버 연동 피드백 요청 생성 API 및 수신 저장 처리 구현<br>- 연동 QA 테스트 및 시나리오 검증 진행
      AI | - 모델 자체 서빙 환경 구축 <br> - SSE 적용 <br> - verify model 자체 서빙 코드 구현 <br> - chatbot model 자체 서빙 코드 구현 | - censorship model 자체 서빙 코드 구현 <br> - feedback model 자체 서빙 코드 구현 <br> - v2.1 unit test 진행 
      CL | - MVP 1차 서버 다른 GCP 계정으로 마이그레이션 <br> - MVP 2차 CI/CD 파이프라인 작동 확인  <br> - DEV 환경 및 GPU 서버 Terraform 코드 정상 작동 확인  <br> - PROD 환경 및 GPU 서버 Terraform 코드 작성 완료   | - PROD 환경 및 GPU 서버 Terraform 작동 확인  <br> - MVP 2차 모니터링 시스템 도입 (Scouter, GCP Alert 등)  <br> - v2 환경에 Secret Manager 적용  <br> &nbsp;&nbsp;- TLS 인증서, `.env` 보안 설정 관리
 

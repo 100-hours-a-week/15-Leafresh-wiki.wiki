@@ -424,8 +424,7 @@ products | purchase_count | 상품 구매 수량
 
 ## personal_challenge_verifications
 
-<img width="945" alt="스크린샷 2025-04-28 오전 12 55 15" src="https://github.com/user-attachments/assets/07ad49e3-1596-49e0-a2bb-19a8be7750a6" />
-
+<img width="875" alt="스크린샷 2025-05-26 오후 1 38 19" src="https://github.com/user-attachments/assets/d9a8adfe-80c5-4e71-bb67-dc84fe1b4333" />
 
 **회원이 참여한 개인 챌린지에 대해 제출한 인증 데이터를 저장하는 테이블**
 
@@ -596,7 +595,7 @@ products | purchase_count | 상품 구매 수량
 
 ## group_challenge_verifications
 
-<img width="959" alt="스크린샷 2025-04-28 오전 12 54 45" src="https://github.com/user-attachments/assets/6563b46a-1f43-4b00-96b2-ce7c579a3cd9" />
+<img width="872" alt="스크린샷 2025-05-26 오후 1 38 26" src="https://github.com/user-attachments/assets/0f36dcd5-8f26-42f4-a54c-1950017bdbce" />
 
 **단체 챌린지 참여자가 제출한 인증 정보를 저장하는 테이블. 이미지와 텍스트로 구성된 인증 콘텐츠와 상태를 관리하며, AI에 의한 승인 결과 저장 기능을 지원함**
 

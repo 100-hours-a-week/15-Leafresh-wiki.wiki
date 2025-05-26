@@ -34,13 +34,13 @@ ERD 설계
 
 **결론:** 이미지 경로의 가변성과 외부 스토리지 사용 가능성을 고려한 결정
 
-### 4. ENUM으로 사용할 코드: VARCHAR(255)
+### 4. ENUM으로 사용할 코드: VARCHAR(n)
 
 **선택 이유**
 
 - DB의 ENUM 타입은 유지보수가 어려움 (새 값 추가 시 DDL 변경 필요)
 - Java(Spring)에서는 @Enumerated(EnumType.STRING)으로 VARCHAR 매핑을 많이 사용함
-- VARCHAR(255)는 거의 모든 ENUM 값에 충분하며, 코드 기반 제약으로 유효성을 보장함
+- VARCHAR(n)는 거의 모든 ENUM 값에 충분하며, 코드 기반 제약으로 유효성을 보장함
 
 **결론:** 유연한 확장성 및 Enum 기반 도메인 제어를 위한 선택
 
@@ -267,7 +267,7 @@ products | purchase_count | 상품 구매 수량
 ### 설계 근거 및 고려 사항
 
 1. ENUM 대신 VARCHAR
-    - name은 ENUM 형태로 쓰되, DB에는 VARCHAR(255)로 저장하여 추후 단계명 수정 및 추가를 유연하게 처리할 수 있도록 함
+    - name은 ENUM 형태로 쓰되, DB에는 VARCHAR(n)로 저장하여 추후 단계명 수정 및 추가를 유연하게 처리할 수 있도록 함
 2. 프론트 UI 연동 고려
     - 이미지(image_url)와 설명(description)은 프론트와의 연동을 고려한 필드로, 시각적 표현과 사용자 경험을 높이기 위한 요소
 3. 확장성

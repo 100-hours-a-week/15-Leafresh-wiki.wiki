@@ -1,5 +1,5 @@
 - [백엔드 서버 구동 중 DB 연결 문제](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:-DB-Connection-Error)
 - [Java 버전 불일치로 인한 Spring Boot 실행 실패](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:Java-Version-Mismatch)
 - [GCP 무료 크레딧 사용 시 비용 알림이 ₩0.00으로만 표시되는 문제](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:GCP-Credit-Zero-Alert)
-- [GCS Fuse 대신 Signed URL 전환 이슈](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:GCS-Fuse-Access-Failure)
+- [GCS Fuse 대신 API 방식 (GCS Client) 전환 이슈](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:GCS-Fuse-to-API-Client)
 - [Scouter APM 연결 오류 (Mac Client 연결 실패)](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/Cloud-Troubleshooting:Scouter-Mac-Connection-Failure)

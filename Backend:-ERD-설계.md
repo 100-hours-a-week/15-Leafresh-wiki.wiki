@@ -286,14 +286,15 @@ products | purchase_count | 상품 구매 수량
 
 ### 설계 근거 및 고려 사항
 
-1. **정규화 유지**
+1. 정규화 유지
     - 사용자별 보유 정보는 별도 테이블(MemberBadges)로 분리하여 중복 데이터 및 갱신 비용을 방지
-2. **표현 확장**
+2. 표현 확장
     - name, acquisition_condition, image_url을 포함하여 UX 강화
     - type 필드를 통해 뱃지를 그룹별로 분류하여 응답 구조에서 필터링 및 그룹화 용이
-3. **ENUM 사용 이유 (type)**
-    - 주요 뱃지 유형(GROUP, PERSONAL, TOTAL, SPECIAL, EVENT)을 고정값으로 관리하여 일관성 및 안정성 확보
-    - 조회 응답에서 분류 기준으로 사용되어 필터링 및 UI 그룹화에 활용
+3. 뱃지 유형(type) 관리 방식
+    - DB에는 VARCHAR로 저장하여 유연한 확장 가능성 확보
+    - 코드 단에서는 Java enum을 통해 GROUP, PERSONAL, TOTAL, SPECIAL, EVENT 값만 사용하도록 제한하여 일관성과 안정성 유지
+    - 응답 시 클라이언트에서 유형별 그룹화 및 필터링에 활용됨
 
 ## member_badges
 

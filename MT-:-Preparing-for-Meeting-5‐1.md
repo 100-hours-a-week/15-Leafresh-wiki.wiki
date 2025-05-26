@@ -16,7 +16,7 @@
 
           | stack | completed | not completed |
           | -- | -- | -- |
-          | FE | | |
+          | FE | - 유저 피드백 반영 (디자인, 기획) <br> - 마이페이지 제작 (70%)  | 마이페이지 제작 |
           | BE | | |
           | AI | - MVP 기준으로 censorship & verify 모델에 대한 유닛 테스트 진행 <br> - 테스트 결과를 기반으로 코드 리팩토링 수행 <br> (MVP 기준 모델 성능 각각 66.0% -> 96.0%, 75.71% -> 98.68%로 향상) <br> - chatbot 모델 유지 보수 및 크롤러 적용 | - |
           | CL | | |
@@ -68,7 +68,7 @@
 
      stack | sprint 5-1 goal | sprint 5-2 goal
      -- | -- | --
-     FE | | 
+     FE | - SSE 적용 <br> - 나뭇잎 상점 도메인 도입 <br> - 게시판 도메인 도입  |  - 코드 리펙토링 <br> - 렌더링 최적화 <br> - 테스팅 도입 (E2E, StoryBook)
      BE | |
      AI | - 모델 자체 서빙 환경 구축 <br> - SSE 적용 <br> - verify model 자체 서빙 코드 구현 <br> - chatbot model 자체 서빙 코드 구현 | - censorship model 자체 서빙 코드 구현 <br> - feedback model 자체 서빙 코드 구현 <br> - v2.1 unit test 진행 
      CL | |

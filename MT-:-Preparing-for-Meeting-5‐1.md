@@ -71,7 +71,7 @@
      FE | - SSE 적용 <br> - 나뭇잎 상점 도메인 도입 <br> - 게시판 도메인 도입  |  - 코드 리펙토링 <br> - 렌더링 최적화 <br> - 테스팅 도입 (E2E, StoryBook)
      BE | |
      AI | - 모델 자체 서빙 환경 구축 <br> - SSE 적용 <br> - verify model 자체 서빙 코드 구현 <br> - chatbot model 자체 서빙 코드 구현 | - censorship model 자체 서빙 코드 구현 <br> - feedback model 자체 서빙 코드 구현 <br> - v2.1 unit test 진행 
-     CL | |
+     CL | - MVP 1차 서버 다른 GCP 계정으로 마이그레이션 <br> - MVP 2차 CI/CD 파이프라인 작동 확인  <br> - DEV 환경 및 GPU 서버 Terraform 코드 정상 작동 확인  <br> - PROD 환경 및 GPU 서버 Terraform 코드 작성 완료   | - PROD 환경 및 GPU 서버 Terraform 작동 확인  <br> - MVP 2차 모니터링 시스템 도입 (Scouter, GCP Alert 등)  <br> - v2 환경에 Secret Manager 적용  <br> &nbsp;&nbsp;- TLS 인증서, `.env` 보안 설정 관리
 
 - 1주 [sprint 5-3] : 에러 핸들링 및 안정화 
 

@@ -31,7 +31,7 @@ Note | Using_model | version | test_result | test_date | own
 
 Note | Using_model | version | test_result | test_date | own
 -- | -- | -- | -- | -- | --
-1️⃣ [Unit Test v1.0.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.1-:-Verify-Model-:-MVP) | vertex AI : Gemini-2.0-flash API | MVP | 75.71% | 2025.05.22 | kellyn
+1️⃣ [Unit Test v1.0.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.0.0-:-Verify-Model-:-MVP) | vertex AI : Gemini-2.0-flash API | MVP | 75.71% | 2025.05.22 | kellyn
 2️⃣ [Unit Test v1.1.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.2-:-Verify-Model-:-LangChain-PromptTemplate-&-Prompt-Tuning-&-Image-Resizing) | vertex AI : Gemini-2.0-flash API | MVP | 98.68% | 2025.05.24 | kellyn
 
 ### 3. Chatbot Model

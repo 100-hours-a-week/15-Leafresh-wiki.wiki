@@ -641,7 +641,7 @@ products | purchase_count | 상품 구매 수량
 
 ## products
 
-<img width="812" alt="스크린샷 2025-06-01 오후 5 35 02" src="https://github.com/user-attachments/assets/bbf7da27-adfb-413b-9728-b74de1790b4e" />
+<img width="729" alt="스크린샷 2025-06-01 오후 9 09 09" src="https://github.com/user-attachments/assets/e8842ce2-dc2d-4c39-bab3-85ca2abd9b33" />
 
 **사용자가 나뭇잎 재화로 교환할 수 있는 리워드 상품 정보를 저장하는 테이블**
 

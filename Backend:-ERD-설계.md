@@ -673,13 +673,13 @@ products | purchase_count | 상품 구매 수량
 
 ## timedeal_policies
 
-<img width="682" alt="image" src="https://github.com/user-attachments/assets/ab5a02ed-d468-454c-89cb-484d24a76f02" />
+<img width="653" alt="스크린샷 2025-06-01 오후 3 34 15" src="https://github.com/user-attachments/assets/a6fcd8a5-6d8c-44d9-9379-9ac1bc379dd8" />
 
 **타임딜 기간 및 할인 정책을 관리하기 위한 테이블**
 
 ### 테이블 설명
 
-- 특정 상품에 대해 타임딜 이벤트를 설정하고, 시작·종료 시간과 할인 가격 정보를 저장하기 위한 테이블
+- 특정 상품에 대해 타임딜 이벤트를 설정하고, 시작·종료 시간, 할인율, 할인 가격 정보를 저장하기 위한 테이블
 - 프론트엔드에서는 해당 정보를 기반으로 실시간 할인 여부와 남은 시간 등을 계산하여 사용자에게 노출
 - 상품별로 복수 개의 타임딜 정책을 가질 수 있도록 1:N 구조로 설계되었으며,
 이는 타임딜 이력 관리 또는 사전 예약 타임딜 운영을 고려한 확장 가능성 확보 목적
@@ -697,6 +697,8 @@ products | purchase_count | 상품 구매 수량
     - 이 로직은 서비스 레이어 또는 쿼리 DTO 내에서 구현
 3. 정규화된 가격 구조
     - 본래 가격은 Products.price, 할인 가격은 TimeDealPolicies.discounted_price로 분리 설계
+    - 할인율 필드(discounted_percentage)로 UI 단에서 할인 배너 노출이나 계산에 활용 가능
+    - 할인 가격과 할인율은 중복되는 정보지만, 사용자 경험과 효율적 데이터 응답을 고려하여 함께 저장
     - 할인 종료 시 원래 가격으로 복원되므로, 명확한 역할 분리가 가능함
 4. Soft Delete
     - 삭제 시 실제 레코드를 제거하지 않고 deleted_at 값을 활용해 필터링함

@@ -673,7 +673,7 @@ products | purchase_count | 상품 구매 수량
 
 ## timedeal_policies
 
-<img width="653" alt="스크린샷 2025-06-01 오후 3 34 15" src="https://github.com/user-attachments/assets/a6fcd8a5-6d8c-44d9-9379-9ac1bc379dd8" />
+<img width="631" alt="스크린샷 2025-06-01 오후 3 46 26" src="https://github.com/user-attachments/assets/8d1a550e-f920-44a3-a084-8ac949dd85ab" />
 
 **타임딜 기간 및 할인 정책을 관리하기 위한 테이블**
 
@@ -700,10 +700,15 @@ products | purchase_count | 상품 구매 수량
     - 할인율 필드(discounted_percentage)로 UI 단에서 할인 배너 노출이나 계산에 활용 가능
     - 할인 가격과 할인율은 중복되는 정보지만, 사용자 경험과 효율적 데이터 응답을 고려하여 함께 저장
     - 할인 종료 시 원래 가격으로 복원되므로, 명확한 역할 분리가 가능함
-4. Soft Delete
+4. 타입딜 한정 재고(stock)
+    - 타임딜 기간에만 적용되는 한정 수량 필드를 도입하여, 일반 상품 재고와 구분
+    - 타임딜 진행 중에는 timedeal_policies.stock을 기준으로 남은 수량을 표시하고 감소 처리
+    - 타임딜이 종료되면 자동으로 products.stock 기반으로 조회/구매 전환 가능
+    - 선착순 타임딜, 한정 판매 등의 마케팅 전략을 구현하기 위한 기반 구조
+5. Soft Delete
     - 삭제 시 실제 레코드를 제거하지 않고 deleted_at 값을 활용해 필터링함
     - 운영자 실수 대응, 복구, 통계 분석을 위한 설계
-5. 삭제일 인덱스 설정
+6. 삭제일 인덱스 설정
     - Soft Delete된 데이터를 효율적으로 조회/필터링하기 위해 `deleted_at` 컬럼에 인덱스를 설정함
     - WHERE 조건에 자주 사용되는 컬럼에 인덱스를 부여함으로써 조회 성능을 개선함
 

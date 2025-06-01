@@ -641,7 +641,7 @@ products | purchase_count | 상품 구매 수량
 
 ## products
 
-<img width="958" alt="image" src="https://github.com/user-attachments/assets/a3d8906f-f5f9-442f-b528-b5758994fd6f" />
+<img width="812" alt="스크린샷 2025-06-01 오후 5 35 02" src="https://github.com/user-attachments/assets/bbf7da27-adfb-413b-9728-b74de1790b4e" />
 
 **사용자가 나뭇잎 재화로 교환할 수 있는 리워드 상품 정보를 저장하는 테이블**
 
@@ -723,7 +723,7 @@ products | purchase_count | 상품 구매 수량
 
 ## product_purchases
 
-<img width="603" alt="image" src="https://github.com/user-attachments/assets/4d4c7369-b04c-4326-889c-39c59c85e6da" />
+<img width="570" alt="스크린샷 2025-06-01 오후 5 35 07" src="https://github.com/user-attachments/assets/1dcde0cf-4624-4f4c-b679-78e21a106e5f" />
 
 **사용자의 상품 구매 정보를 저장하며, 일반 상품과 타임딜 상품을 모두 포괄하는 내역성 데이터를 관리하기 위한 테이블**
 

@@ -71,3 +71,7 @@
 <br>
 
 ## 6월 5일 타운홀 미팅 - 주간 발표
+<p>
+  <img src="https://github.com/user-attachments/assets/477dcc51-37fc-4393-8847-298004270422" width="400"/>
+  <img src="https://github.com/user-attachments/assets/433b5fc8-5e99-4aba-8b70-a951944511dc" width="400"/>
+</p>

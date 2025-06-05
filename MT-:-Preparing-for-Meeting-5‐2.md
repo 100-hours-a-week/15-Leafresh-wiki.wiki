@@ -9,6 +9,9 @@
 
      - 챗봇 코드 리팩토링 진행 -> 추천 결과 누르면 생성 가능하게 
      - 마이페이지 구현 완료 -> 프로필 카드 + 획득한 뱃지 + 주간 피드백 등 확인 가능 
+          
+          <img width="250" src="https://github.com/user-attachments/assets/ab8f111a-4f27-4dc1-aef3-77ea3efb6f8e" />
+
      - 나뭇잎 상점 구현 완료
 
           <img width="300" alt="image" src="https://github.com/user-attachments/assets/83bcffd9-9b52-4721-84cd-3a1018d69262" />

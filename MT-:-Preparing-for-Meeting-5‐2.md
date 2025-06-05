@@ -28,6 +28,9 @@
 
           <img width="300" alt="image" src="https://github.com/user-attachments/assets/f563e825-e864-4285-a8fa-2356c9e76470" />
 
+          <img width="300" alt="image" src="https://github.com/user-attachments/assets/e9a483de-5b41-4d2e-a537-c7668076c886" />
+
+     - 푸터의 피드 탭에 들어가서 게시물 확인 가능 
 
 <br>
 

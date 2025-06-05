@@ -18,6 +18,7 @@
 
           <img width="300" alt="image" src="https://github.com/user-attachments/assets/83bcffd9-9b52-4721-84cd-3a1018d69262" />
 
+     - FE : 구글 애널리틱스 (GA) 붙임
      - polling -> SSE 변경 일부 진행 완료 (80%)
      - dev 환경 구축 (CI/CD)  
      - AI 모델 관련 진행상황 아래에서 상세 설명  

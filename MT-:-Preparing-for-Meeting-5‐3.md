@@ -19,6 +19,9 @@
 
 ## 2. Sprint 5-2 주요 변경점 🌿
 ### 메인 페이지 리모델링
+
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/bc86fae7-cf39-42f1-b07e-c1795a97f6ce" />
+
 ### 나뭇잎, 인증 피드, 마이 페이지, SSE (챗봇) 도입
 
 

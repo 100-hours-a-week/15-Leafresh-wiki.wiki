@@ -44,7 +44,7 @@
 
     | stack | 목표 | 예정 소요일 |
     | -- | -- | -- |
-    | FE |||
+    | FE | 1. API 연동 및 QA 테스트 <br> 2. 챗봇 SSE 기능 구현 <br> 3. FSD구조 디렉토리 리펙토링 | 1. 3일 <br> 2. 3일 <br> 3. 2일 |
     | BE |||
     | AI |||
     | CL |1. Prod 환경 구축 <br> 2. Vault 적용 및 CI/CD에 반영 <br> 3. 모니터링 시스템 (Grafana + Prometheus + etc..) <br> 4. Prod 환경 부하테스트 |1. 3일 <br> 2. 1일 <br> 3. 2~3일 <br> 4. 1일|

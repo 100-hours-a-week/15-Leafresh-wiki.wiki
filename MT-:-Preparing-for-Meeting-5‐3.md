@@ -33,8 +33,6 @@
 <br>
 <img width="325" alt="image" src="https://github.com/user-attachments/assets/57325aaf-aed3-4a2a-b669-65738f4de7b7" />
 
-
-
 <br>
 
 ## 3. Sprint 5-3 진행 중인 사항 🌿

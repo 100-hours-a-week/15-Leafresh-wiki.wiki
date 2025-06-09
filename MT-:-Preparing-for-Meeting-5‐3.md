@@ -10,7 +10,7 @@
 
     | stack | completed | not completed |
     | -- | -- | -- |
-    | FE |||
+    | FE | - 각 도메인 UI 구성 (나뭇잎 상점 탭, 마이페이지 탭, 인증 탭)<br> - 메인페이지 디자인 대격변|  - API 테스트 및 QA (+챗봇 SSE AI<->BE<->FE 연동) |  
     | BE |||
     | AI |||
     | CL |- 테라폼을 이용한 Dev 환경 구축 완료 <br> - CI/CD 구현 완료 <br> - 버저닝 내용 수정| - Prod 환경 Terraform으로 구축 <br> - HashiCorp의 Vault 적용  |

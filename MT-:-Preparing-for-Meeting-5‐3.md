@@ -18,7 +18,7 @@
 <br>
 
 ## 2. Sprint 5-2 주요 변경점 🌿
-
+### 메인 페이지 리모델링
 
 
 <br>
@@ -34,7 +34,7 @@
     | FE |||
     | BE |||
     | AI |||
-    | CL |1. Prod 환경 구축 <br> 2. Vault 적용 및 CI/CD에 반영 <br> 3. 모니터링 시스템 (Grafana + Prometheus + etc..)|1. 3일 <br> 2. 1일 <br> 3. 2~3일|
+    | CL |1. Prod 환경 구축 <br> 2. Vault 적용 및 CI/CD에 반영 <br> 3. 모니터링 시스템 (Grafana + Prometheus + etc..) <br> 4. Prod 환경 부하테스트 |1. 3일 <br> 2. 1일 <br> 3. 2~3일 <br> 4. 1일|
 
 <br>
 

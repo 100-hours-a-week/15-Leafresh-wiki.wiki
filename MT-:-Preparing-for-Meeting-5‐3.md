@@ -47,7 +47,7 @@
     | -- | -- | -- |
     | FE | 1. API 연동 및 QA 테스트 <br> 2. 챗봇 SSE 기능 구현 <br> 3. FSD구조 디렉토리 리펙토링 | 1. 3일 <br> 2. 3일 <br> 3. 2일 |
     | BE |||
-    | AI |||
+    | AI | 클라우드 배포 후 에러 핸들링 진행중 | 약 4-5일 예상 |
     | CL |1. Prod 환경 구축 및 Blue-Green 테스트 <br> 2. Vault 적용 및 CI/CD에 반영 <br> 3. 모니터링 시스템 (Grafana + Prometheus + etc..) <br> 4. Prod 환경 부하테스트 |1. 3일 <br> 2. 1일 <br> 3. 2~3일 <br> 4. 1일|
 
 <br>
@@ -57,7 +57,7 @@ stack | sprint 6-1 목표 |
 -- | -- |
 FE |- ISR 활용 <br> - 렌더링 최적화 <br> - 테스트 코드 작성 |
 BE |- 버그 픽스 및 성능 최적화 <br> - 피드백 수집 후 기능 개선|
-AI |1. Image <br> - AI 인증 결과 기반 챌린지 자동 분류<br>2. Text/LLM<br> - 피드백 기능 테스트 및 개선 작업 진행 | 
+AI | 1. Image <br> - 테스트 케이스 추가 후 v2에 대한 유닛 테스트 진행 <br> - 코드 리팩토링 및 파인튜닝 시도 예정 <br> 2. Text/LLM <br> - 텍스트 모델 (censorship, chatbot, feedback) 테스트 및 개선 작업 진행 | 
 CL |- Prod 환경 공식 배포 <br> - v2용 구축 보고서, 트러블슈팅 로그 문서 작성 <br> - v3용 AWS EKS 도입 준비 |
 
 

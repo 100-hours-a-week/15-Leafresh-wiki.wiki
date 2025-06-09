@@ -22,9 +22,13 @@
 
 <img width="800" alt="image" src="https://github.com/user-attachments/assets/bc86fae7-cf39-42f1-b07e-c1795a97f6ce" />
 
-### 나뭇잎, 인증 피드, 마이 페이지, SSE (챗봇) 도입
+### 나뭇잎 상점, 인증 피드, 마이 페이지, SSE (챗봇) 도입
 
+나뭇잎 상점
 <img width="325" alt="image" src="https://github.com/user-attachments/assets/0d72ac9f-ca28-4040-a74e-9094725caf8c" />
+
+인증 피드
+<img width="325" alt="image" src="https://github.com/user-attachments/assets/57325aaf-aed3-4a2a-b669-65738f4de7b7" />
 
 
 

@@ -57,7 +57,7 @@ stack | sprint 6-1 목표 |
 -- | -- |
 FE |- ISR 활용 <br> - 렌더링 최적화 <br> - 테스트 코드 작성 |
 BE |- 버그 픽스 및 성능 최적화 <br> - 피드백 수집 후 기능 개선|
-AI | 1. Image <br> - 테스트 케이스 추가 후 v2에 대한 유닛 테스트 진행 <br> - 코드 리팩토링 및 파인튜닝 시도 예정 <br> 2. Text/LLM <br> - 텍스트 모델 (censorship, chatbot, feedback) 테스트 및 개선 작업 진행 | 
+AI | 1. Image <br> - 테스트 케이스 추가 후 v2에 대한 유닛 테스트 진행 <br> - 코드 리팩토링 및 파인튜닝 시도 예정 (데이터셋이 존재하지 않음 -> 생성 필요) <br> 2. Text/LLM <br> - 텍스트 모델 (censorship, chatbot, feedback) 테스트 및 개선 작업 진행 | 
 CL |- Prod 환경 공식 배포 <br> - v2용 구축 보고서, 트러블슈팅 로그 문서 작성 <br> - v3용 AWS EKS 도입 준비 |
 
 

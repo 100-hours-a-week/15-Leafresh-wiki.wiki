@@ -25,9 +25,11 @@
 ### 나뭇잎 상점, 인증 피드, 마이 페이지, SSE (챗봇) 도입
 
 나뭇잎 상점
+<br>
 <img width="325" alt="image" src="https://github.com/user-attachments/assets/0d72ac9f-ca28-4040-a74e-9094725caf8c" />
 
 인증 피드
+<br>
 <img width="325" alt="image" src="https://github.com/user-attachments/assets/57325aaf-aed3-4a2a-b669-65738f4de7b7" />
 
 

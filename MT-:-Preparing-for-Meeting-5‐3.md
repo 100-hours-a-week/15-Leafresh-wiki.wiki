@@ -13,7 +13,7 @@
     | FE |||
     | BE |||
     | AI |||
-    | CL |||
+    | CL |- 테라폼을 이용한 Dev 환경 구축 완료 <br> - CI/CD 구현 완료 <br> - 버저닝 내용 수정| - Prod 환경 Terraform으로 구축 <br> - HashiCorp의 Vault 적용  |
 
 <br>
 
@@ -34,7 +34,7 @@
     | FE |||
     | BE |||
     | AI |||
-    | CL |||
+    | CL |1. Prod 환경 구축 <br> 2. Vault 적용 및 CI/CD에 반영 <br> 3. 모니터링 시스템 (Grafana + Prometheus + etc..)|1. 3일 <br> 2. 1일 <br> 3. 2~3일|
 
 <br>
 
@@ -44,7 +44,7 @@ stack | sprint 6-1 목표 |
 FE ||
 BE ||
 AI || 
-CL ||
+CL |- Prod 환경 공식 배포 <br> - v2용 구축 보고서, 트러블슈팅 로그 문서 작성 <br> - v3용 AWS EKS 도입 준비 |
 
 
 <br>

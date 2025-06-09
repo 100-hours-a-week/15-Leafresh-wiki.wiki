@@ -54,7 +54,7 @@
 ## 4. Sprint 6 진행 예정 상황 🌿
 stack | sprint 6-1 목표 | 
 -- | -- |
-FE ||
+FE | ISR 활용 <br> 렌더링 최적화 <br> 테스트 코드 작성 <br> |
 BE ||
 AI || 
 CL |- Prod 환경 공식 배포 <br> - v2용 구축 보고서, 트러블슈팅 로그 문서 작성 <br> - v3용 AWS EKS 도입 준비 |

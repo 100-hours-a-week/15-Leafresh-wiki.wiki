@@ -13,13 +13,12 @@
 
 - 내용 간단 요약
      - 
-     - 
-          | stack | completed | not completed |
-          | -- | -- | -- |
-          | FE |||
-          | BE |||
-          | AI |||
-          | CL |||
+| stack | completed | not completed |
+| -- | -- | -- |
+| FE |||
+| BE |||
+| AI |||
+| CL |||
 
 <br>
 
@@ -39,12 +38,12 @@
 <br>
 
 ## 4. Sprint 6 일정 🌿
-     stack | sprint 6-1 goal | 진행 사유
-     -- | -- | --
-     FE ||
-     BE ||
-     AI || 
-     CL ||
+stack | sprint 6-1 goal | 진행 
+-- | -- | --
+FE ||
+BE ||
+AI || 
+CL ||
 
 
 <br>

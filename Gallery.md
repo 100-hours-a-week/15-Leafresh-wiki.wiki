@@ -80,8 +80,8 @@
 
 ## 6월 10일 타운홀 미팅 - 주간 발표
 <p>
-  <img src="" width="400"/>
-  <img src="" width="400"/>
+  <img src="https://github.com/user-attachments/assets/ccf55376-a597-46ad-95b1-46831d9b55aa" width="400"/>
+  <img src="https://github.com/user-attachments/assets/db678bec-215b-448c-a2c1-d782f4933d09" width="400"/>
 </p>
 
 <br>

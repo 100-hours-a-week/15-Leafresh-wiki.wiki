@@ -8,6 +8,7 @@ no | sprint | date | document | no | sprint | date | document
 3 | 3-2 | 5월 8일 목요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-3%E2%80%902) | 4 | 4-1 | 5월 13일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-4%E2%80%901)
 5 | 4-2 | 5월 20일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-4%E2%80%902) | 6 | 5-1 | 5월 27일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-5%E2%80%901)
 7 | 5-2 | 6월 5일 목요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-5%E2%80%902) | 8 | 5-3 | 6월 10일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-5%E2%80%903)
+9 | 6-1 | 6월 17일 화요일 | | 10 | 6-2 | 6월 24일 화요일 | 
 
 <br><br>
 

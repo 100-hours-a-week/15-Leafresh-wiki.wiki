@@ -92,7 +92,7 @@
       load_in_4bit=True,  # 4비트 양자화 활성화
       bnb_4bit_compute_dtype=torch.float16,  # 계산은 16비트로 수행
       bnb_4bit_use_double_quant=True,  # 이중 양자화로 메모리 추가 절약
-      bnb_4bit_quant_type="fp4"  # 4비트 부동소수점
+      bnb_4bit_quant_type="nf4" # Normalized Float 4‑bit
   )
   ```
 - 양자화 타입 문제:

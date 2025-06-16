@@ -66,29 +66,34 @@ services:
 
 <br>
 
-## 3. Sprint 5-3 진행 중인 사항 🌿
+## 3. Sprint 6 목표 🌿
 
-- 기간 : 2025.06.16 (월) ~ 2025.06.22 (일)
+- 기간 : 2025.06.16 (월) ~ 2025.06.29 (일)
 
 - 목표
+    - 
 
     | stack | 목표 | 예정 소요일 |
     | -- | -- | -- |
     | FE | -- | -- |
     | BE | -- | -- |
-    | AI | -- | -- |
-    | CL | 1. 모니터링 PROD 환경에 구축<br>2. Vault에 env 적용 후 github actions와 연동<br>3. 구축 보고서 작성 <br>4. 부하 테스트 후 로드밸런서 작동 확인 | 1. 3일<br>2. 1일<br>3. 1일<br>4. 1일 |
+    | AI | 1. 사용자 피드백 기반 기능 추가 <br> 2. 유닛 테스트 및 코드 리팩토링 | 2-3일 <br> 7일 |
+    | CL | 1. 모니터링 PROD 환경에 구축<br>2. Vault에 env 적용 후 github actions와 연동<br>3. 구축 보고서 작성 <br>4. 부하 테스트 후 로드밸런서 작동 확인 | 3일 <br>  1일 <br> 1일 <br> 1일 |
 
 <br>
 
-## 4. Sprint 6 진행 예정 상황 🌿
+## 4. Sprint 6-1 진행 사항 🌿
+
 - 기간 : 2025.06.16 (월) ~ 2025.06.22 (일)
 
 - 목표
+
 
     | stack | completed | not completed |
     | -- | -- | -- |
     | FE | -- | -- |  
     | BE | -- | -- |  
     | AI | -- | -- |  
-    | CL | 1. AWS EKS 환경 전환 준비: Terraform, k8s 이용<br>2. vault 완전 적용<br>3. ArgoCD, Helm 도입 | -- |  
+    | CL | 1. AWS EKS 환경 전환 준비: Terraform, k8s 이용 <br> 2. vault 완전 적용 <br> 3. ArgoCD, Helm 도입 | -- |  
+
+<br>

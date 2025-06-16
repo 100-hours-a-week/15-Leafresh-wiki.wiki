@@ -19,6 +19,46 @@
 
 ## 2. 주요 트러블슈팅 🌿
 
+### AI
+
+1. 양자화 설정 변경 (8비트 → 4비트)
+- 증상: 8비트 양자화 시 메모리 부족 및 OOM(Out of Memory) 발생
+- 원인: 
+  - 8비트 양자화가 float16보다 메모리를 더 많이 사용하는 경우 발생
+  - 임시 버퍼와 추가 메모리 오버헤드로 인한 문제
+- 해결책: 4비트 양자화로 변경
+ ```py
+  # 현재 코드
+  device = "cuda" if torch.cuda.is_available() else "cpu"
+  quantization_config = BitsAndBytesConfig(
+      load_in_4bit=True,  # 4비트 양자화 활성화
+      bnb_4bit_compute_dtype=torch.float16,  # 계산은 16비트로 수행
+      bnb_4bit_use_double_quant=True,  # 이중 양자화로 메모리 추가 절약
+      bnb_4bit_quant_type="fp4"  # 4비트 부동소수점
+  )
+  ```
+- 양자화 타입 문제:
+  - `fp4`는 CPU에서 지원되지 않음
+  - GPU에서는 `fp4`가 정상 동작
+
+2. 빈 이벤트 전송 방지
+
+- 증상:
+  - `event:null` 이벤트가 프론트엔드로 전송되는 문제 발생
+  - 유효하지 않은 이벤트로 인한 프론트엔드 처리 오류
+
+-  원인:
+  - LLM 모델에서 반환되는 이벤트 중 예외처리에 해당 되지 않는 경우가 발생
+  - 이러한 빈 이벤트가 그대로 프론트엔드로 전송되어 문제 발생
+
+- 해결책:
+`chatbot_router.py`의 이벤트 처리 로직 수정:
+```python
+if not event_type or not data_from_llm_model:
+    continue  # 유효하지 않은 이벤트는 건너뛰기
+```
+
+
 ### Cloud
 
 1. GCS와 BE(SpringBoot), FE(Nextjs) 연결 중 CORS 에러 발생

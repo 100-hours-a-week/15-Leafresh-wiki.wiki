@@ -17,9 +17,10 @@
 
 <br>
 
-## 2. Sprint 5-3 주요 트러블슈팅 🌿
+## 2. 주요 트러블슈팅 🌿
 
-**Cloud**
+### Cloud
+
 1. GCS와 BE(SpringBoot), FE(Nextjs) 연결 중 CORS 에러 발생
     - 문제 발생 이유: CORS Origin 헤더를 등록하지 않고 통신한 후 문제 발생
     - 해결 방식: `gsutil cors set cors.json gs://foo-bar` 명령어로 GCS에 적용 후 문제 해결

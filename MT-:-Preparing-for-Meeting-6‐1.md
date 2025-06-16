@@ -1,4 +1,4 @@
-# 📋 주간 보고 : Sprint 6
+# 📋 주간 보고 : Sprint 5 -> Sprint 6
 
 <br>
 

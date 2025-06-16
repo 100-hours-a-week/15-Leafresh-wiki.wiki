@@ -15,5 +15,5 @@ no | sprint | date | document | no | sprint | date | document
 ## Link
 
 - [PM Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/PM-Meeting-Log-(with-Alex))
-- [TownHall Meeting](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/TownHall-Meeting)
+- [TownHall Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/TownHall-Meeting-Log)
 - [PL Meeting Log](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/PL-Meeting-Log)

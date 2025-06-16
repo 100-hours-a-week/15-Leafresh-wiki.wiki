@@ -19,9 +19,9 @@
 
 ## 2. 주요 트러블슈팅 🌿
 
-### FE
+## FE
 
-#### 1. 롱폴링
+### 1. 롱폴링
 
 - 대상: (개인, 단체) 챌린지 인증 결과, 피드백, 단체 챌린지 생성 검열 (중복 시간의 챌린지 방지 등)
 - 증상:
@@ -71,7 +71,7 @@
     }
     ```
 
-#### 2. 프론트엔드 프록시 API Route 추가
+### 2. 프론트엔드 프록시 API Route 추가
 
 - 증상 : dev, prod 배포 환경에서 통신 API 경로를 사설 IP 주소(`10.x.x.x`)로 설정해두면, CSR을 수행하는 코드에서 dev 서버에 요청이 아닌 사용자 컴퓨터로 요청이 보내지는 문제 발생
     
@@ -165,10 +165,10 @@
     - Next.js에 불필요하게 모든 요청에 부하가 가해진다.
     - 확장성 ❌ : 사설 IP 주소로 통신하다 보니, 서버의 IP가 바뀐다거나 (내부 DNS로 해결가능 - 비용) /  MSA 환경에서 다른 VPC에 서버가 위치하는 경우 또 다른 프록시 구현 필요 (협업)
 
-### AI
+## AI
 
-#### ChatBot
-1. 양자화 설정 변경 (8비트 → 4비트)
+## ChatBot
+### 1. 양자화 설정 변경 (8비트 → 4비트)
 - 증상: 8비트 양자화 시 메모리 부족 및 OOM(Out of Memory) 발생
 - 원인: 
   - 8비트 양자화가 float16보다 메모리를 더 많이 사용하는 경우 발생
@@ -188,7 +188,7 @@
   - `fp4`는 CPU에서 지원되지 않음
   - GPU에서는 `fp4`가 정상 동작
 
-2. 빈 이벤트 전송 방지(SSE)
+### 2. 빈 이벤트 전송 방지(SSE)
 
 - 증상:
   - `event:null` 이벤트가 프론트엔드로 전송되는 문제 발생
@@ -206,9 +206,9 @@
   ```
 
 
-### Cloud
+## Cloud
 
-1. GCS와 BE(SpringBoot), FE(Nextjs) 연결 중 CORS 에러 발생
+### 1. GCS와 BE(SpringBoot), FE(Nextjs) 연결 중 CORS 에러 발생
     - 문제 발생 이유: CORS Origin 헤더를 등록하지 않고 통신한 후 문제 발생
     - 해결 방식: `gsutil cors set cors.json gs://foo-bar` 명령어로 GCS에 적용 후 문제 해결
 ```json
@@ -219,15 +219,15 @@
       "https://leafresh.app"
  ```
 
-2. Terraform 구성 중 $ 인코딩 문제
+### 2. Terraform 구성 중 $ 인코딩 문제
     - 문제 발생 이유: nginx 설정 중 $ 기호만 사용할 경우, terraform이 이를 변수로 인식해 처리함 &rarr; 지정이 안된 값이므로 빈칸으로 파싱됨
     - 해결 방식: 이스케이프 문자(\$)로 변환 후 적용
 
-3. CI/CD: action 내부 변수 공유 가능 범위
+### 3. CI/CD: action 내부 변수 공유 가능 범위
     - 문제 발생 이유: 한 job에서 발생한 값을 다른 job에서 활용하려 할 때, 각 job이 별개의 VM으로 실행됨.
     - 해결 방식: $GITHUB_OUTPUT, $GITHUB_ENV 등으로 다른 곳에서 사용하려는 변수를 별도로 저장해 사용함.
 
-4. docker-compose로 nginx 실행 시 proxy_pass 설정 문제
+### 4. docker-compose로 nginx 실행 시 proxy_pass 설정 문제
     - 문제 발생 이유: docker-compose를 이용해 nginx를 실행 시, pass하려는 스택의 실행 이름을 proxy_pass로 지정하지 않아 문제 발생.
     - 하단의 코드와 같이 설정 후 해결됨.
 ```yml
@@ -247,7 +247,7 @@ services:
         proxy_pass http://app:3000; ## 여기도 app으로 설정해야 한다
 ```
 
-5. Redis 캐시 사라짐 문제
+### 5. Redis 캐시 사라짐 문제
     - 문제 발생 상황: docker-compose로 실행 중인 redis 캐시 키값이, SSH 연결이 해제된 이후 사라지는 현상 발생
     - 적용한 해결 방안 상황: daemonize yes로 설정 후 진행했지만, 계속 restart되어 해결 안됨, 로그 확인 결과 공격 아님 <br>&rarr; GCP Memorystore로 이전 확정, Cloud Monitoring 적용 확정, 내부 IP로만 접근 가능
 

@@ -76,6 +76,100 @@
     }
     ```
 
+#### 2. 프론트엔드 프록시 API Route 추가
+
+- 증상 : dev, prod 배포 환경에서 통신 API 경로를 사설 IP 주소(`10.x.x.x`)로 설정해두면, CSR을 수행하는 코드에서 dev 서버에 요청이 아닌 사용자 컴퓨터로 요청이 보내지는 문제 발생
+    
+<img width="615" alt="image" src="https://github.com/user-attachments/assets/ab7064ff-9625-4fb2-9f09-1498e24ff744" />
+
+    
+- 해결책:
+    - 프론트의 모든 요청을 nextjs 서버로 보낸 후, Spring-Boot로 보내는 프록시 기능을 구현
+        
+        ```tsx
+        // app/api/proxy/[...path]
+        /**
+         * 로컬 : https://springboot.dev-leafresh.app
+         * 배포 : http://10.x.x.x:8080 // 실제 배포 경로
+         */
+        const BACKEND_ORIGIN = process.env.NEXT_PUBLIC_API_URL!
+        
+        const proxyToBackend = async (method: string, req: NextRequest) => {
+          const backendPath = req.nextUrl.pathname.replace(/^\/api\/proxy\//, '')
+          const search = req.nextUrl.search
+          const url = `${BACKEND_ORIGIN}/${backendPath}${search}`
+        
+          // 🟢 요청 헤더 복사
+          const headers = new Headers()
+          req.headers.forEach((value, key) => {
+            headers.set(key, value)
+          })
+        
+          // 🟢 바디 처리 (GET 외)
+          let body: BodyInit | undefined = undefined
+          if (method !== 'GET' && method !== 'HEAD') {
+            body = await req.text()
+          }
+        
+          const response = await fetch(url, {
+            method,
+            headers,
+            body,
+            credentials: 'include', // 중요: 쿠키 전달
+          })
+        
+          // ✅ 응답 헤더 복사
+          const responseHeaders = new Headers()
+        
+          // 1. 일반 헤더 복사 (Set-Cookie 제외)
+          response.headers.forEach((value, key) => {
+            if (key.toLowerCase() !== 'set-cookie') {
+              responseHeaders.set(key, value)
+            }
+          })
+        
+          // 2. Set-Cookie 복사 (중복 허용)
+          const rawSetCookie = response.headers.get('set-cookie')
+          const allSetCookies = rawSetCookie ? rawSetCookie.split(',').filter(v => v.toLowerCase().includes('expires=')) : []
+        
+          for (const cookie of allSetCookies) {
+            responseHeaders.append('Set-Cookie', cookie)
+          }
+        
+          // 🟢 응답 바디 복사
+          let responseBody: BodyInit | null = null
+          if (response.status !== 204) {
+            responseBody = await response.arrayBuffer()
+          }
+        
+          return new Response(responseBody, {
+            status: response.status,
+            headers: responseHeaders,
+          })
+        }
+        
+        // ✅ 모든 메서드 라우팅
+        export async function GET(req: NextRequest) {
+          return proxyToBackend('GET', req)
+        }
+        export async function POST(req: NextRequest) {
+          return proxyToBackend('POST', req)
+        }
+        export async function PUT(req: NextRequest) {
+          return proxyToBackend('PUT', req)
+        }
+        export async function DELETE(req: NextRequest) {
+          return proxyToBackend('DELETE', req)
+        }
+        export async function PATCH(req: NextRequest) {
+          return proxyToBackend('PATCH', req)
+        }
+        ```
+        
+- 단점: 확장성 있지 않은 구현
+    - Next.js에 불필요하게 모든 요청에 부하가 가해진다.
+    - 사설 IP 주소로 통신하다 보니, 서버의 IP가 바뀐다거나 (내부 DNS로 해결가능 - 비용) /  MSA 환경에서 다른 VPC에 서버가 위치하는 경우 또 다른 프록시 구현 필요 (협업)
+
 ### AI
 
 #### ChatBot

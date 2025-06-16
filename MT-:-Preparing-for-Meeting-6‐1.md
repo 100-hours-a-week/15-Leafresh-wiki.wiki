@@ -30,6 +30,51 @@
 - 해결책:
     - 롱폴링 요청이 필요한 `id` 값을 localStorage에 저장 후, 전역 상태로 저장하여 백그라운드에서 실행 <br>
        → 페이지 어디에 위치해있든, 롱폴링 결과를 정상적으로 받으면 알림 (토스트) 가 띄워진다.
+- 해결책:
+    - 롱폴링 요청이 필요한 `id` 값을 localStorage에 저장 후, 전역 상태로 저장하여 백그라운드에서 실행
+        
+        → 페이지 어디에 위치해있든, 롱폴링 결과를 정상적으로 받으면 알림 (토스트) 가 띄워진다.
+        
+    
+    ```tsx
+    
+    const PollingWatcher = () => {
+      const openToast = useToast()
+      const { personalChallengeIds, removeChallengeId } = usePollingStore()
+    
+      /** 이벤트 핸들러 */
+      const handleOnCompleteChallenge = (type: PollingTarget, challengeId: number) => {
+        // #1. 챌린지 제거
+        removeChallengeId(challengeId)
+    
+        // #2.토스트 띄우기
+        openToast(ToastType.Success, `인증 결과 도착!\n알림창을 확인해주세요`)
+      }
+      return (
+        <>
+          {personalChallengeIds.map(id => (
+            <PollingChallengeResult
+              key={id}
+              type={PollingTarget.PERSONAL_CHALLENGE_VERIFICATION_RESULT}
+              challengeId={id}
+              onComplete={handleOnCompleteChallenge}
+            />
+          ))}
+        </>
+      )
+    }
+    ```
+    
+    ```tsx
+    const RootLayout = ({children}: Readonly<{children: React.ReactNode}>) => {
+      return (
+        <>
+          <PollingWatcher /> {/* 롱폴링 상태 조회  */}
+          {children}
+        </>
+      )
+    }
+    ```
 
 ### AI
 

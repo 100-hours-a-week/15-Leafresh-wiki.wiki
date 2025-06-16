@@ -45,4 +45,4 @@
     | FE | -- | -- |  
     | BE | -- | -- |  
     | AI | -- | -- |  
-    | CL | 1. AWS EKS 환경 전환 준비<br>2. vault 완전 적용<br>3. ArgoCD, Helm 도입 | -- |  
+    | CL | 1. AWS EKS 환경 전환 준비: Terraform, k8s 이용<br>2. vault 완전 적용<br>3. ArgoCD, Helm 도입 | -- |  

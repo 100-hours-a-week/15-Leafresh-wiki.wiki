@@ -1,6 +1,6 @@
 # Leafresh AI Wiki
 
-### [MVP 서비스 바로가기](https://leafresh.app/)
+### [서비스 바로가기](https://leafresh.app/)
 [AI Repository](https://github.com/100-hours-a-week/15-Leafresh-AI)
 
 <br />

@@ -47,16 +47,16 @@
   - `event:null` 이벤트가 프론트엔드로 전송되는 문제 발생
   - 유효하지 않은 이벤트로 인한 프론트엔드 처리 오류
 
--  원인:
+- 원인:
   - LLM 모델에서 반환되는 이벤트 중 예외처리에 해당 되지 않는 경우가 발생
   - 이러한 빈 이벤트가 그대로 프론트엔드로 전송되어 문제 발생
 
 - 해결책:
-`chatbot_router.py`의 이벤트 처리 로직 수정:
-```python
-if not event_type or not data_from_llm_model:
-    continue  # 유효하지 않은 이벤트는 건너뛰기
-```
+  - `chatbot_router.py`의 이벤트 처리 로직 수정:
+  ```python
+   if not event_type or not data_from_llm_model:
+      continue  # 유효하지 않은 이벤트는 건너뛰기
+  ```
 
 
 ### Cloud

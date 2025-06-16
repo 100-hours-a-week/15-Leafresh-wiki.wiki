@@ -10,7 +10,7 @@
 
     | stack | completed | not completed |
     | -- | -- | -- |
-    | FE | - V2 페이지 개발 API 테스트 | - 챗봇 SSE 기능 개발 <br> - UCT 기반 시간 핸들링 |  
+    | FE | - V2 페이지 개발 <br> - dev 통신 연결 | - 챗봇 SSE 기능 개발 <br> - UCT 기반 시간 핸들링 |  
     | BE | -- | -- |  
     | AI | - 모델 GPU 서버에 올린 후 dev에서 테스트 진행 (4개 기능) <br> - 에러 핸들링 <br> - 챗봇 SSE 적용 | - 챗봇 멀티 스레드 적용 |  
     | CL | - CI/CD 구현 완료 <br> - DEV 환경 구현 완료 <br> - 캐시문제 해결 완료 | - PROD 환경 구현 중 <br> - 모니터링 구성 중 |  
@@ -179,18 +179,3 @@ services:
 
 <br>
 
-## 4. Sprint 6-1 진행 사항 🌿
-
-- 기간 : 2025.06.16 (월) ~ 2025.06.22 (일)
-
-- 목표
-
-
-    | stack | completed | not completed |
-    | -- | -- | -- |
-    | FE | -- | -- |  
-    | BE | -- | -- |  
-    | AI | -- | -- |  
-    | CL | 1. AWS EKS 환경 전환 준비: Terraform, k8s 이용 <br> 2. vault 완전 적용 <br> 3. ArgoCD, Helm 도입 | -- |  
-
-<br>

@@ -1,4 +1,4 @@
-# 📋 주간 보고 : Sprint 5
+# 📋 주간 보고 : Sprint 6
 
 <br>
 
@@ -12,14 +12,13 @@
     | -- | -- | -- |
     | FE | -- | -- |  
     | BE | -- | -- |  
-    | AI | -- | -- |  
-    | CL | CI/CD 구현 완료<br>DEV 환경 구현 완료<br>캐시문제 해결 완료 | PROD 환경 구현 중<br>모니터링 구성 중 |  
+    | AI | - 모델 GPU 서버에 올린 후 dev에서 테스트 진행 (4개 기능) <br> - 에러 핸들링 <br> - 챗봇 SSE 적용 | - 챗봇 멀티 스레드 적용 |  
+    | CL | - CI/CD 구현 완료 <br> - DEV 환경 구현 완료 <br> - 캐시문제 해결 완료 | - PROD 환경 구현 중 <br> - 모니터링 구성 중 |  
 
 <br>
 
-## 2. Sprint 5-3 주요 변경점 🌿
+## 2. Sprint 5-3 주요 트러블슈팅 🌿
 
-### Sprint 기간 중 트러블슈팅 일지
 **Cloud**
 1. GCS와 BE(SpringBoot), FE(Nextjs) 연결 중 CORS 에러 발생
     - 문제 발생 이유: CORS Origin 헤더를 등록하지 않고 통신한 후 문제 발생
@@ -63,6 +62,8 @@ services:
 5. Redis 캐시 사라짐 문제
     - 문제 발생 상황: docker-compose로 실행 중인 redis 캐시 키값이, SSH 연결이 해제된 이후 사라지는 현상 발생
     - 적용한 해결 방안 상황: daemonize yes로 설정 후 진행했지만, 계속 restart되어 해결 안됨, 로그 확인 결과 공격 아님 <br>&rarr; GCP Memorystore로 이전 확정, Cloud Monitoring 적용 확정, 내부 IP로만 접근 가능
+
+<br>
 
 ## 3. Sprint 5-3 진행 중인 사항 🌿
 

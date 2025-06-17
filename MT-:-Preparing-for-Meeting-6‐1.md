@@ -73,7 +73,7 @@
 
 ### 2. 프론트엔드 프록시 API Route 추가
 
-- 증상 : dev, prod 배포 환경에서 통신 API 경로를 사설 IP 주소(`10.x.x.x`)로 설정해두면, CSR을 수행하는 코드에서 dev 서버에 요청이 아닌 내부망으로 요청이 보내지는 문제 발생
+- 증상 : dev, prod 배포 환경에서 통신 API 경로를 사설 IP 주소(`10.x.x.x`)로 설정해두면, CSR을 수행하는 코드에서 dev 서버에 요청이 아닌 클라이언트의 내부망으로 요청이 보내지는 문제 발생
     
 <img width="615" alt="image" src="https://github.com/user-attachments/assets/ab7064ff-9625-4fb2-9f09-1498e24ff744" />
 

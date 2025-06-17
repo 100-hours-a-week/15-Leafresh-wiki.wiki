@@ -79,7 +79,7 @@
 
     
 - 해결책:
-    - 프론트의 모든 요청을 nextjs 서버로 보낸 후, Spring-Boot로 보내는 프록시 기능을 구현
+    - 프론트의 모든 요청을 `nextjs` 서버로 보낸 후, `Spring-Boot`로 보내는 프록시 기능을 구현
         
         ```tsx
         // app/api/proxy/[...path]

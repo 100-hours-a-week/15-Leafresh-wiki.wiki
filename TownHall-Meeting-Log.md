@@ -84,7 +84,7 @@ week | link | week | link | week | link
 ## 6월 17일 타운홀 미팅
 
 - Langfuse : LLM 모니터링 툴 
-- Open AI Studio : 데이터 생성 잘됨
+- Open AI Studio : 데이터 생성에 좋음
 
 <br> 
 <br>

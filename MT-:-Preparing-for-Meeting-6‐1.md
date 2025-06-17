@@ -10,10 +10,10 @@
 
     | stack | completed | not completed |
     | -- | -- | -- |
-    | FE | - V2 페이지 개발 <br> - dev 통신 연결  | - 챗봇 SSE 기능 연동 및 개발 <br> - UCT 기반 시간 핸들링 |  
-    | BE | - Redis 기반 인증 피드 구현 및 TTL + DB fallback 구조 적용 <br> - 나뭇잎 상점 재고 캐시 및 Lua Script 기반 원자적 처리 로직 구현 <br> - 챗봇 SSE 전송 구조 개선 및 Virtual Thread 연동 테스트 완료 <br> - Memory Store, Cloud SQL 전환 및 환경변수 적용 완료 | - 챗봇 SSE 종료 시 연결 안정성 점검 및 예외 케이스 정리 필요<br> - 캐시 TTL 정책 미세 튜닝 필요 <br> - 인증 피드 fallback 시점의 TTL 재적용 로직 추가 예정 |  
-    | AI | - (4개 기능) 자체 모델 GPU 서버에 올린 후 dev에서 테스트 진행  <br> - 에러 핸들링 <br> - 챗봇 SSE 적용 | - 챗봇 멀티 스레드 적용 |  
-    | CL | - CI/CD 구현 <br> - DEV 환경 구축 <br> - 서버 캐시문제 해결 완료 | - PROD 환경 구축 중 <br> - 모니터링 구성 중 |  
+    | **FE** | - V2 페이지 개발 <br> - dev 통신 연결  | - 챗봇 SSE 기능 연동 및 개발 <br> - UCT 기반 시간 핸들링 |  
+    | **BE** | - Redis 기반 인증 피드 구현 및 TTL + DB fallback 구조 적용 <br> - 나뭇잎 상점 재고 캐시 및 Lua Script 기반 원자적 처리 로직 구현 <br> - 챗봇 SSE 전송 구조 개선 및 Virtual Thread 연동 테스트 완료 <br> - Memory Store, Cloud SQL 전환 및 환경변수 적용 완료 | - 챗봇 SSE 종료 시 연결 안정성 점검 및 예외 케이스 정리 필요<br> - 캐시 TTL 정책 미세 튜닝 필요 <br> - 인증 피드 fallback 시점의 TTL 재적용 로직 추가 예정 |  
+    | **AI** | - (4개 기능) 자체 모델 GPU 서버에 올린 후 dev에서 테스트 진행  <br> - 에러 핸들링 <br> - 챗봇 SSE 적용 | - 챗봇 멀티 스레드 적용 |  
+    | **CL** | - CI/CD 구현 <br> - DEV 환경 구축 <br> - 서버 캐시문제 해결 완료 | - PROD 환경 구축 중 <br> - 모니터링 구성 중 |  
 
 <br>
 

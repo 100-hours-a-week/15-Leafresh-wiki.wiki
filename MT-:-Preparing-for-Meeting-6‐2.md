@@ -13,7 +13,7 @@
     | -- | -- | -- |
     | FE |  |  |  
     | BE |  |  |
-    | AI | - chatbot & feedback Mistral 모델 구현 완료 및 트러블 슈팅| - chatbot vLLM 적용 & 파인튜닝 |
+    | AI | - chatbot & feedback 모델 양자화(4비트) 구현 및 트러블 슈팅| - chatbot vLLM 적용 & 파인튜닝 |
     | CL |-prod 환경 구축 완료 (LB, 모니터링, Cloud SQL 등 도입)<br>-v2용 구축 보고서 작성 완료<br>-AWS 마이그레이션 준비를 위한 계정 생성 | -prod용 CI/CD 구축 미흡 |
 
 <br>

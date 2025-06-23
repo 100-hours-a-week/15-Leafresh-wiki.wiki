@@ -14,11 +14,22 @@
     | FE |  |  |  
     | BE |  |  |
     | AI |  |  |
-    | CL |  |  |
+    | CL |-prod 환경 구축 완료 (LB, 모니터링, Cloud SQL 등 도입)<br>-v2용 구축 보고서 작성 완료<br>-AWS 마이그레이션 준비를 위한 계정 생성 | -prod용 CI/CD 구축 미흡 |
 
 <br>
 
 ## 2. Sprint 6-1 주요 변경점 🌿
+
+**FE**
+
+**BE**
+
+**AL**
+
+**CL**
+- docker 환경 구성 완료
+- TCP 로드밸런서 사용한 FE-BE 연결
+
 
 
 ## 3. Sprint 6-2 진행 중인 사항 🌿
@@ -32,17 +43,17 @@
     | FE |  |  |
     | BE | |
     | AI |  |  |
-    | CL | ||
+    | CL |1. prod 환경 CI/CD 연결<br>2. GCS &rarr; S3 마이그레이션<br>3. k8s 도입 준비 및 EKS 연계 적용<br>4. ArgoCD, Helm 도입 |1. 2일<br>2. 1일<br>3. 4일<br>4. 2일 |
 
 <br>
 
-## 4. Sprint 6 진행 예정 상황 🌿
-stack | sprint 6-2 목표 | 
+## 4. Sprint 7 진행 예정 상황 🌿
+stack | sprint 7 목표 | 
 -- | -- |
 FE | |
 BE | |
 AI |  | 
-CL | |
+CL |-모니터링 서비스 AWS 환경에 적용<br>-다중계정 환경 구성<br>-Terraform 적용|
 
 
 <br>

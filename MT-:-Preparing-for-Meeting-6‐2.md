@@ -46,6 +46,6 @@ CL | |
 
 
 <br>
-![제목 없음](https://github.com/user-attachments/assets/dfd7a00e-3f2b-48b0-aa97-c8431dc9407c)
 
+<img src="https://github.com/user-attachments/assets/6ddc7667-3ad3-4b6d-bda9-b19a4555e0c0" width="500">
 

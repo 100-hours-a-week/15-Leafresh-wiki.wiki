@@ -13,7 +13,7 @@
     | -- | -- | -- |
     | FE |  |  |  
     | BE |  |  |
-    | AI | - chatbot & feedback Mistral 모델 구현 완료 및 트러블 슈팅| -vLLM 적용 & 파인튜닝 |
+    | AI | - chatbot & feedback Mistral 모델 구현 완료 및 트러블 슈팅| - chatbot vLLM 적용 & 파인튜닝 |
     | CL |-prod 환경 구축 완료 (LB, 모니터링, Cloud SQL 등 도입)<br>-v2용 구축 보고서 작성 완료<br>-AWS 마이그레이션 준비를 위한 계정 생성 | -prod용 CI/CD 구축 미흡 |
 
 <br>
@@ -25,7 +25,7 @@
 **BE**
 
 **AL**
-
+- vLLM 서버 도입 &
 **CL**
 - docker 환경 구성 완료
 - TCP 로드밸런서 사용한 FE-BE 연결
@@ -52,7 +52,7 @@ stack | sprint 7 목표 |
 -- | -- |
 FE | |
 BE | |
-AI |  | 
+AI |- 사용자 대화 기반 챗봇 답변 적용 | 
 CL |-모니터링 서비스 AWS 환경에 적용<br>-다중계정 환경 구성<br>-Terraform 적용|
 
 

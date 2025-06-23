@@ -25,7 +25,7 @@
     - 모델은 디스크에 저장
 - 기반 환경 : GCP CPU Instance (torch.float32)
 - 입력 구조 : Vertex AI에서 사용하던 Prompt와 동일한 구조를 그대로 활용
-- 검열 로직 : Vertex AI에서 사용하던 validate() 메서드를 동일하게 이식 + 입출력 구조 변경
+- 검열 로직 : Vertex AI에서 사용하던 `validate()` 메서드를 동일하게 이식 + 입출력 구조 변경
 
 <br>
 

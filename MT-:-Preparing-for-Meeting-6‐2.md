@@ -47,7 +47,7 @@
 
 <br>
 
-## 4. Sprint 7 진행 예정 상황 🌿
+## 4. Sprint 7 진행 예정 사항 🌿
 stack | sprint 7 목표 | 
 -- | -- |
 FE | |

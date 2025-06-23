@@ -44,7 +44,7 @@
     | -- | -- | -- |
     | FE |1. PWA 적용<br>2. 이미지 최적화| 1. 2일<br>2. 4일 |
     | BE |1. AI와 Pub/Sub 관리<br>2. 쿼리 최적화 | 1. 1일<br>2. 6일
-    | AI |  |  |
+    | AI |1. chatbot vLLM 적용<br>2.Mistral 모델 파인튜닝  |1. 1일<br>2. 3일|
     | CL |1. prod 환경 CI/CD 연결<br>2. GCS &rarr; S3 마이그레이션<br>3. k8s 도입 준비 및 EKS 연계 적용<br>4. ArgoCD, Helm 도입 |1. 2일<br>2. 1일<br>3. 4일<br>4. 2일 |
 
 <br>

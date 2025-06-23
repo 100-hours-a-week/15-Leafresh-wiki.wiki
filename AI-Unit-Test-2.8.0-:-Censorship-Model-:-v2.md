@@ -48,7 +48,7 @@
 
 ### 3.1. 테스트 보고서 요약
 
-<img width="400" alt="image (18)" src="https://github.com/user-attachments/assets/09c37e3b-8ca1-4e4c-ad67-3286b085a339" />
+<img width="500" alt="image (18)" src="https://github.com/user-attachments/assets/09c37e3b-8ca1-4e4c-ad67-3286b085a339" />
 
 - **정확도 : 66.0%**
     - 모델이 기대한 결과(예상 값)와 정확히 일치한 테스트 수 (정답을 맞춘 수)

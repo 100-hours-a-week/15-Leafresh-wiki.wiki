@@ -86,6 +86,13 @@ week | link | week | link | week | link
 - Langfuse : LLM 모니터링 툴 
 - Open AI Studio : 데이터 생성에 좋음
 
+<br>
+
+## 6월 24일 타운홀 미팅
+
+- 다음주에는 v3에 대한 이야기를 하면 좋을 것 같음
+- 바뀐 모습에 대한 시연을 하면 좋을 것 같음 
+
 <br> 
 <br>
 

@@ -96,8 +96,8 @@
 
 ## 6월 24일 타운홀 미팅 - 주간 발표
 <p>
-  <img src="https://github.com/user-attachments/assets/8ef968e9-86ab-4633-bca5-ce091cd7e63f" width="400"/>
   <img src="https://github.com/user-attachments/assets/364611ef-db9f-4294-9b29-b3edcaf0d0d4" width="400"/>
+  <img src="https://github.com/user-attachments/assets/8ef968e9-86ab-4633-bca5-ce091cd7e63f" width="400"/>
 </p>
 
 <br>

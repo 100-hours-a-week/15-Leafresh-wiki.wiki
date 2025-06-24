@@ -63,5 +63,4 @@ CL |-모니터링 서비스 AWS 환경에 적용<br>-다중계정 환경 구성<
 
 <br>
 
-<img src="https://github.com/user-attachments/assets/6ddc7667-3ad3-4b6d-bda9-b19a4555e0c0" width="500">
 

@@ -24,19 +24,19 @@
 
 Note | Using_model | version | test_result | test_date | own
 -- | -- | -- | -- | -- | --
-1️⃣ [Unit Test v1.0.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.0.0-:-Censorship-Model-:-MVP) | vertex AI : Gemini-2.0-flash API | MVP | 66.0% | 2025.05.14 | kellyn
-2️⃣ [Unit Test v1.1.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.1.0-:-Censorship-Model-:-Prompt-Tuning-&-Rule%E2%80%90based-Filtering) | vertex AI : Gemini-2.0-flash API | MVP | 96.0% | 2025.05.16 | kellyn
+1️⃣ [Unit Test v1.0.0 : MVP Release](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.0.0-:-Censorship-Model-:-MVP) | vertex AI : Gemini-2.0-flash | MVP | 66.0% | 2025.05.14 | kellyn
+2️⃣ [Unit Test v1.1.0 : MVP Refactoring](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.1.0-:-Censorship-Model-:-Prompt-Tuning-&-Rule%E2%80%90based-Filtering) | vertex AI : Gemini-2.0-flash | MVP | 96.0% | 2025.05.16 | kellyn
  |  |  |  |  | 
-3️⃣ [Unit Test v2.8.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-2.8.0-:-Censorship-Model-:-v2) | HyperCLOVAX-1.5B | v2 | 66.0% | 2025.06.20 | kellyn
-4️⃣ [Unit Test v2.9.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-2.9.0-:-Censorship-Model-:-v2) | HyperCLOVAX-1.5B | v2 | 87.27% | 2025.06.22 | kellyn
+3️⃣ [Unit Test v2.8.0 : v2 Release](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-2.8.0-:-Censorship-Model-:-v2) | HyperCLOVAX-1.5B | v2 | 66.0% | 2025.06.20 | kellyn
+4️⃣ [Unit Test v2.9.0 : v2 Refactoring](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-2.9.0-:-Censorship-Model-:-v2) | HyperCLOVAX-1.5B | v2 | 87.27% | 2025.06.22 | kellyn
 
 
 ### 2. Verify Model
 
 Note | Using_model | version | test_result | test_date | own
 -- | -- | -- | -- | -- | --
-1️⃣ [Unit Test v1.0.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.0.0-:-Verify-Model-:-MVP) | vertex AI : Gemini-2.0-flash API | MVP | 75.71% | 2025.05.22 | kellyn
-2️⃣ [Unit Test v1.1.0](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.1.0-:-Verify-Model-:-LangChain-PromptTemplate-&-Prompt-Tuning-&-Image-Resizing) | vertex AI : Gemini-2.0-flash API | MVP | 98.68% | 2025.05.24 | kellyn
+1️⃣ [Unit Test v1.0.0 : MVP Release](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.0.0-:-Verify-Model-:-MVP) | vertex AI : Gemini-2.0-flash | MVP | 75.71% | 2025.05.22 | kellyn
+2️⃣ [Unit Test v1.1.0 : MVP Refactoring](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI-Unit-Test-1.1.0-:-Verify-Model-:-LangChain-PromptTemplate-&-Prompt-Tuning-&-Image-Resizing) | vertex AI : Gemini-2.0-flash | MVP | 98.68% | 2025.05.24 | kellyn
  |  |  |  |  | 
 
 

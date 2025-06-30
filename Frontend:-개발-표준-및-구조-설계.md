@@ -1,76 +1,210 @@
-
-
-
 ## 1. 폴더 구조
 
 ### 1.1 FSD (Featured-Sliced Design) 구조
 
-- **페이지/기능 단위**로 폴더를 쪼갠다.
-- **“사용자 경험 흐름”** 을 기준으로 개발하고 관리한다.
-- 하나의 기능(Feature)이 **필요한 모든 것**(컴포넌트, API, 상태, 타입 등)을 자기 폴더 안에 **자급자족**한다.
+FSD 구조는 Layers - Slices - Segments 단위로 프로젝트를 구성합니다.
 
-```
+또한, 다음과 같은 규칙으로 구성되어야 합니다.
+
+**1. 각 레이어는 자신보다 상위에 있는 레이어만 의존할 수 있다. (app은 모든 레이어에 의존가능하지만 shared는 다른 레이어에 의존할 수 없습니다.)**
+
+**2. index.ts 파일을 통해 하위 레이어가 진입할 수 있는 코드를 명시한다**
+
+이 규칙들을 기본으로하며 각 레이어에서는 크게 4개의 하위 폴더구조를 지닐 수 있습니다.
+
+<img width="600" alt="image" src="https://github.com/user-attachments/assets/10d965d3-a532-4763-9cc2-897cb9565064" />
+
+### 1.1.1 Layers
+
+FSD에는 기본적으로 총 7가지 레이어가 존재합니다.
+
+- **(하위 레이어)** **shared - entities - features - widgets - app** **(상위 레이어)**
+    - `processes` 의 경우 공식문서에서 Deprecated 되어서 생략합니다.
+    - `pages`의 경우 Next.js를 사용함에 따라 폴더 구조로 라우팅이 가능하므로 생략합니다.
+- 각 레이어의 역할은 다음과 같습니다.
+    - `app` : nextjs의 페이지가 정의되는 폴더입니다.
+    - `widgets` : 독립적이고 **큰 기능 또는 UI 덩어리**를 의미하며, **하나의 유스케이스** 전체를 전달하는 컴포넌트입니다.
+        
+        > 페이지에서 하나의 Section을 담당
+        > 
+    - `features` : 비즈니스 가치를 제공하는 **하나의 기능 단위**로, **재사용 가능한 형태로 구현된 사용자 액션 → 사용자 상호작용**
+    - `entities` : 프로젝트에서 다루는 **핵심 비즈니스 엔티티**들을 의미
+    - `shared` : 특정한 비즈니스 로직에 종속되지 않고 **재사용 가능한 컴포넌트와 유틸리티**가 포함됩니다. UI 도 있을 수 있고 유틸 함수들이 포함될 수 있습니다.
+
+```bash
+public/
+├── font/             # 폰트 파일
+├── icon/             # 정적 아이콘 파일
+├── images/           # 정적 이미지 파일
+│
 src/
 ├── app/              # Next.js 앱 라우터 
-│   ├── layout.tsx
-│   └── page.tsx
 │
-├── shared/           # 프로젝트 전체 공통 모듈
-│   ├── constants/      # 도메인 공통 상수
-│   ├── hooks/          # 재사용 가능한 React Hooks
-│   ├── styles/         # 글로벌 및 공통 스타일 파일
-│   ├── config/         # 환경 설정, SEO 설정 등
-│   ├── lib/            # 범용 유틸리티 함수
-│   └──── api/          # 공통 API 클라이언트 (fetcher, axios 인스턴스 등)
-│   ├── types/          # 전역 타입/인터페이스
-│   └── components/     # 공통 UI 컴포넌트 (Button, Modal 등)
-│
-├── entities/         # 비즈니스 핵심 엔티티 단위
-│   ├── member/         # 사용자
-│   ├── challenge/      # 챌린지
-│   ├── post/           # 게시판
-│   ├── store/          # 상점
-│   └── chatbot/        # 챗봇
+├── widgets/          # 레이아웃 컴포넌트 
 │
 ├── features/         # 기능 단위 폴더 (페이지/사용자 플로우 중심)
-│   ├── auth/           # 로그인, 회원가입, 소셜로그인
-│   ├── mypage/         # 마이페이지 관련 화면 + 기능
-│   ├── challenge/      # 챌린지 메인/참여/인증/생성 등
-│   ├── chatbot/        # 챗봇 추천 기능
-│   ├── post/           # 포스팅 목록/작성/상세
-│   ├── store/          # 나뭇잎 상점 (아이템 구매)
 │
-
+├── entities/         # 비즈니스 핵심 엔티티 단위
+│
+├── shared/           # 프로젝트 전체 공통 모듈
+│
 ├── middleware.ts     # Next.js 미들웨어
 ├── package.json
 ├── tsconfig.json
 └── ...
 ```
 
-[Sprint 3-1주차]
+### 1.1.2 Slices
 
-- 프로젝트 세팅
-- 로그인, 회원가입
-- 공통 기능 개발 (컴포넌트, 커스텀 훅, 래퍼)
+Slices는 각 레이어의 하위 디렉토리로 코드를 그룹화하는 것에 목적이 있습니다.
 
-[Sprint 3-2주차]
+이는 서비스의 도메인을 단위로 폴더를 구성합니다.
 
-- 추가 공통 기능 개발
-- 챌린지 서비스 구현
-- 챗봇 구현
+**서비스 도메인 목록**
 
-[Sprint 3-2주차]
+1. **main :** 메인화면
+2. **challenge :** 챌린지와 관련된 탭, 페이지 전체를 의미합니다.
+3. **feed :** 피드 탭
+4. **store :** 나뭇잎 상점 관련 탭을 의미합니다.
+5. **member :** 마이페이지 및 회원 관련 페이지 및 기능 전체를 의미합니다.
+
+```bash
+# 예시: Layer(entities) + slices
+entities/          # Layer
+├── challenge/     # Slice
+├── feed/          # Slice   
+├── store/         # Slice
+├── member/        # Slice
+```
+
+### 1.1.3 Segments
+
+각 레이어의 슬라이스는 세그먼트를 가지는데, 필요한 폴더만 채택하여 사용합니다.
+
+사용가능한 세그먼트 목록
+
+- `api` - 필요한 서버 요청.
+- `ui` - 슬라이스의 UI 컴포넌트.
+- `model` - 비즈니스 로직, 즉 상태와의 상호 작용. actions 및 selectors가 이에 해당
+- `lib` - 슬라이스 내에서 사용되는 보조 기능.
+- `config` - 슬라이스에 필요한 구성값이지만 구성 세그먼트는 거의 필요하지 않음.
+- `consts` - 상수 데이터
+
+각 Layer의 각 Slice가 가지는 Segments는 다음과 같습니다.
+
+1. **widgets (전체 컴포넌트)** 
+    
+    (각 widget에 대해)
+    
+    - `model` : 각 전체 컴포넌트를 구성하는 타입, 상수 (Type + Props)
+        - `types` : 타입 정의 파일
+        - `consts` : **정적 데이터 → entities로 옮기기!**
+    - `ui` : 각 페이지를 구성하는 컴포넌트의 본체 + CSS
+        - `styles` : 스타일 파일
+        - `**` : 위젯 파일
+2. **features (기능)**
+    
+    (각 Slice의 Segment - 폴더에 대해)
+    
+    - `api` : 해당 폴더의 api를 활용한 Tanstack-Query의 `Query`, `Mutation`을 반환하는 **API 커스텀 훅 함수**
+    - `components`  : widget을 구성하는 컴포넌트 + CSS
+        
+        (각 컴포넌트에 대해)
+        
+        - `model`
+            - `types` : 타입 정의 파일
+            - `(consts)` : 해당 컴포넌트에서만 사용하는 상수 파일
+        - `ui`
+            - `컴포넌트 파일`
+            - `styles` : 스타일 파일
+    - `model` : widget을 구성하는 상수, 타입
+    - `lib` : 유틸 함수
+    
+3. **entities (데이터)**
+    
+    (각 Slice에 대해)
+    
+    - `api` : `get-` `update-` `delete-` 등의 동사로 시작하는 **API 호출 함수**
+    - `model`
+        - `types` : 타입 정의 파일
+        - `consts`: 해당 Slice의 정적 데이터 (상수)
+    
+    > **데이터만을 다루는 Segment로 별도의 ui 폴더는 불필요합니다.**
+    > 
+
+1. **shared (공통)**
+    - `components`
+    - `config`
+        - `provider`
+    - `hooks`
+    - `context`
+    - `consts`
+    - `lib`
+        - `ui`
+        - `api`
+        - `types`
+        - `styles`
+        - `utils`
+            - `date`
+    
+
+### 1.1.4 공개 · 비공개 API
+
+1. 모든 파일에 `index.ts` 를 통해 외부로 공개하고 싶은 파일을 지정합니다.
+2. 타입스크립트 설정 (tsconfig.json)을 통해 다음과 같이 폴더 경로를 세분화합니다.
+    
+    ```json
+    "paths": {
+      "@public/*": ["./public/*"],
+      "@app/*": ["./src/app/*"],
+      "@widgets/*": ["./src/widgets/*"],
+      "@features/*": ["./src/features/*"],
+      "@entities/*": ["./src/entities/*"],
+      "@shared/*": ["./src/shared/*"]
+    }
+    ```
+    
+    - 같은 폴더에 위치하는 경우 상대경로 (”../”) 등을 통해 import합니다.
+        
+        예시
+        
+        ```tsx
+        import { ChallengeGroupVerificationListPageProps } from '../model/types'
+        ```
+        
+    - 외부 폴더에 위치하는 경우 모두 하나의 import를 통해 관리합니다.
+        
+        예시
+        
+        ```tsx
+        import { ChallengeGroupDetailsPage } from '@widgets/challenge'
+        ```
+        
+
+### 1.1.5 스타일링 코드 관리
+
+1. 스타일링 코드는 외부 `*.style.ts` 파일에 관리하며, 모든 스타일을 `export` 합니다.
+2. 스타일을 사용하는 경우
+    1. `import * as S from './styles’` 로 스타일을 주입
+    2. `S.` Prefix를 사용하여 코드 간소화
+        
+        ```tsx
+        <S.Wrapper>
+        	{children}
+        </S.Wrapper>
+        ```
+        
 
 ## 2. Git 브랜칭 전략
 
 ### 2.1 팀 브랜칭 전략
 
-![image](https://github.com/user-attachments/assets/7bfff4ee-8ca0-4cea-b324-a4f6b8833c7e)
+<img width="851" alt="image" src="https://github.com/user-attachments/assets/b331e387-f2b6-404d-b407-e266d4ec4169" />
 
 - `main`  : Production에 배포되는 브랜치
 - `develop` : Develop에 배포되는 브랜치
 - `feature`
-    - 이슈종류에 따라 브랜치 경로 생성 후 작업
+    - 이슈 종류에 따라 브랜치 경로 생성 후 작업
         - 브랜치명 컨벤션: `feature/{이슈종류}/{기능명}`
         
         이슈 종류
@@ -80,7 +214,7 @@ src/
         | **feat** | 새로운 기능 구현 (페이지/컴포넌트/기능) | feat/implement-login-page |
         | **docs** | 문서 작성/수정 이슈 (README, 개발 문서 등) | docs/add-installation-guide |
         | **style** | CSS 수정, 스타일만 수정하는 이슈 | style/update-button-color |
-        | **bug** | 발견된 버그 수정 이슈 | bug/fix-challenge-participation-error |
+        | **fix** | 발견된 버그 수정 이슈 | bug/fix-challenge-participation-error |
         | **chore** | 설정 파일 수정, 빌드 설정, 기타 자잘한 작업 | chore/add-eslint-config |
         | **infra** | 배포 및 서버 인프라 환경 설정 이슈 | infra/setup-vercel-deployment |
         | **refactor** | 코드 리팩토링 (기능 변화 없이 코드 품질 개선) | refactor/optimize-challenge-flow |
@@ -110,67 +244,75 @@ hotfix → main
 
 ### 3.1 파일, 폴더 컨벤션
 
-1. 폴더: **소문자**, kebab-case
-2. 파일
-    
-    라우팅 파일은 next.js의 기본 설정인 `page.tsx`, `layout.tsx`로 설정합니다.
-    
-    - 컴포넌트 : PascalCase
-    - 외 라이브러리 파일 : kebab-case
-        - 커스텀 훅 파일 : **use 접두사**를 붙입니다.
+파일과 폴더는 기본적으로`kebab-case` 로 작성합니다.
+
+- HTTP 요청관련 파일 : `get-`, `update-`, `delete-` 등 **동사로 시작하는 접두사**를 붙입니다.
+- 커스텀 훅 : **use 접두사**를 붙입니다.
+
+라우팅 파일명은 next.js의 기본 설정인 `page.tsx`, `layout.tsx`로 설정합니다.
 
 ### 3.2 컴포넌트 기본 형식
 
-프로젝트 내의모든 컴포넌트의 형식을 통일화하기 위해 IDE의 Snippet을 활용합니다.
-
-**사용 방법**
-
-1. `{프로젝트 루트 경로}/.vscode/json.code-snippets` 폴더를 생성합니다.
-2. 다음 내용을 붙여넣습니다.
+1. Next.js 파일 구조의 `app`  레이어 파일
     
-    ```tsx
+    라우팅을 담당하는 모든 파일은  `export default로 구성되어 하므로 아래` vscode snippet을 이용하여 생성합니다.
+    
+
+1. 1.을 제외한 모든 파일은 `default` 를 포함하지 않고 export하여 FSD 파일 구조의 `index.ts` 와 결합하여, 공개 API 형식으로 구성합니다.
+    
+    또한, `default export` 를 사용하지 않음으로써 import 형식이 자동 정리됩니다.
+    
+
+**Snippet 설정 및 사용 방법**
+
+1. `{프로젝트 루트 경로}/.vscode` 폴더를 생성합니다.
+2. `json.code-snippets` 파일을 생성하고, 아래 내용을 붙여 넣습니다.
+    
+    ```json
     {
-      "TypeScript Component Convention": {
-        "scope": "javascript,typescript,javascriptreact,typescriptreact",
-        "prefix": ["tscmp"],
+      // export default 형식 스니핏 (Next.js 라우팅 컴포넌트)
+      "Route Page Snippet (tsrcmp)": {
+        "prefix": "tscmp",
         "body": [
-          "import { cn } from '@lib/utils/utils';",
           "import { ReactNode } from 'react';",
           "",
-          "interface ${1:ComponentName}Props {",
+          "interface ${1:Component}Props {",
           "  className?: string;",
-          "  $2",
           "}",
           "",
-          "const ${1:ComponentName} = ({ className }: ${1:ComponentName}Props): ReactNode => {",
+          "const ${1:Component} = ({ className }: ${1:ComponentProps}): ReactNode => {",
           "  return (",
-          "    <div className={cn(className)}>${1:ComponentName}</div>",
+          "    <div className={className}>${1:Component}</div>",
           "  );",
           "};",
           "",
-          "export default ${1:ComponentName};"
+          "export default ${1:Component};",
         ],
-        "description": "React Functional Component with TypeScript including className prop and cn utility"
-      }
+        "description": "TypeScript React Component Template with fixed Component name",
+      },
+      // export 형식 스니핏 (Next.js 라우팅 외 컴포넌트)
+      "React TypeScript Component (tscmp)": {
+        "prefix": "tscmp",
+        "body": [
+          "import { ReactNode } from 'react';",
+          "",
+          "interface ${1:Component}Props {",
+          "  className?: string;",
+          "}",
+          "",
+          "export const ${1:Component} = ({ className }: ${1:Component}Props): ReactNode => {",
+          "  return (",
+          "    <div className={className}>${1:Component}</div>",
+          "  );",
+          "};",
+        ],
+        "description": "TypeScript React Component Template with Component name focus",
+      },
     }
+    
     ```
     
-3.  Typescript Component를 의미하는 `tscmp` + ENTER를 하면 아래 컴포넌트 형식을 사용할 수 있습니다.
-
-```tsx
-import { ReactNode } from 'react'
-
-interface ComponentNameProps {
-  className?: string
-}
-
-const ComponentName = ({ className }: ComponentNameProps): ReactNode => {
-  return <div className={className}>ComponentName</div>
-}
-
-export default ComponentName
-
-```
+3. `tsrcmp`(export default 형식 스니핏) / `tscmp`(export 형식 스니핏)을 치고 Shift + Enter를 누르면 컴포넌트 형식이 구성됩니다.
 
 ### 3.3 식별자 컨벤션
 
@@ -182,9 +324,9 @@ export default ComponentName
     
     | 파스칼 케이스 (PascalCase) | 카멜 케이스 (camelCase) | UPPER_SNAKE_CASE |
     | --- | --- | --- |
-    | 컴포넌트명 (`const PageComponent = () ⇒ {}`) | 변수명  | 전역 변수 (`const DISCOUNT_RATE`) |
-    | 인터페이스 - Props (`interface ComponentProps`) | 이벤트 핸들러 (`const swipeHandler = () ⇒ {}`) |  |
-    | 타입 (`type ChanllengeType = {}` ) |  |  |
+    | 컴포넌트명 (`const PageComponent = () ⇒ {}`) | 변수명 (`const challenges = [challenge1,…]`) | 전역 변수 (`const DISCOUNT_RATE`) |
+    | 인터페이스 - Props (`interface ComponentProps`) | 이벤트 핸들러 (`const handleSwipe = () ⇒ {}`) |  |
+    | 타입 (`type Chanllenge = {}` ) |  |  |
 5. props로 전달되는 이벤트 핸들러는 **“on” 접두사**는 붙입니다.
     
     ```tsx
@@ -316,78 +458,71 @@ export default ComponentName
 - 예시 코드 (추후 변경 예정)
     
     ```tsx
-    // eslint.config.mjs
+    import simpleImportSort from 'eslint-plugin-simple-import-sort'
+    import unusedImport from 'eslint-plugin-unused-imports'
+    import { dirname } from 'path'
+    import { fileURLToPath } from 'url'
     
-    import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
-    import tseslint from 'typescript-eslint'
-    import pluginImport from 'eslint-plugin-import'
-    import pluginSimpleImportSort from 'eslint-plugin-simple-import-sort'
-    import pluginUnusedImports from 'eslint-plugin-unused-imports'
-    import pluginReactHooks from 'eslint-plugin-react-hooks'
+    import { FlatCompat } from '@eslint/eslintrc'
     
-    /** @type {import('eslint').Linter.FlatConfig[]} */
-    export default [
-      // 기본 환경 설정
+    const __filename = fileURLToPath(import.meta.url)
+    const __dirname = dirname(__filename)
+    
+    const compat = new FlatCompat({
+      baseDirectory: __dirname,
+    })
+    
+    const eslintConfig = [
+      ...compat.extends('next/core-web-vitals', 'next/typescript'),
+      { ignores: ['.next', '.lintstagedrc.js'] },
       {
-        files: ['**/*.{js,ts,jsx,tsx}'],
-        languageOptions: {
-          ecmaVersion: 'latest',
-          sourceType: 'module',
-        },
-        linterOptions: {
-          reportUnusedDisableDirectives: true,
-        },
-      },
-    
-      // TypeScript 설정
-      ...tseslint.config({
-        strict: true,
-        tsconfigPath: './tsconfig.json',
-      }),
-    
-      // React Hooks 설정
-      {
-        plugins: { 'react-hooks': pluginReactHooks },
+        plugins: { 'simple-import-sort': simpleImportSort, 'unused-imports': unusedImport }, // 플러그인 추가
         rules: {
-          'react-hooks/rules-of-hooks': 'error',
-          'react-hooks/exhaustive-deps': 'warn',
-        },
-      },
-    
-      // Import 정렬
-      {
-        plugins: { 'simple-import-sort': pluginSimpleImportSort },
-        rules: {
-          'simple-import-sort/imports': 'error',
+          // simpleImportSort
+          'simple-import-sort/imports': [
+            'error',
+            {
+              groups: [
+                ['^node:', '^\\w'], // 1. node, builtin 모듈
+                ['^react', '^@?\\w'], // 2. 외부 라이브러리 (react 관련 우선)
+                ['^@app/', '^@entities/', '^@features/', '^@shared/', '^@public/'], // 3. 내부 alias 경로 - @app, @features 등
+                ['^\\u0000', '^\\.\\.(?!/?$)', '^\\.'], // 4. 상대경로 import
+                ['^.+\\.s?css$'], // 5. 스타일 import
+              ],
+            },
+          ],
           'simple-import-sort/exports': 'error',
-        },
-      },
     
-      // Unused imports 정리
-      {
-        plugins: { 'unused-imports': pluginUnusedImports },
-        rules: {
+          // unusedImport
           'unused-imports/no-unused-imports': 'error',
           'unused-imports/no-unused-vars': [
             'warn',
             { vars: 'all', varsIgnorePattern: '^_', args: 'after-used', argsIgnorePattern: '^_' },
           ],
-        },
-      },
     
-      // Prettier 연동
-      eslintPluginPrettierRecommended,
+          // typescript
     
-      // 추가 규칙 커스터마이징
-      {
-        rules: {
+          // react-hooks
+          'react-hooks/rules-of-hooks': 'error',
+          'react-hooks/exhaustive-deps': 'warn',
+    
+          // 추가 규칙
           'no-console': ['warn', { allow: ['warn', 'error'] }],
           'prefer-const': 'error',
           '@typescript-eslint/no-explicit-any': 'error',
+          '@typescript-eslint/no-implicit-any-catch': 'off', // 이걸 켜면 unknown 강제
+          '@typescript-eslint/no-unused-vars': [
+            'warn',
+            { args: 'after-used', argsIgnorePattern: '^_', caughtErrors: 'none' },
+          ],
           '@typescript-eslint/explicit-function-return-type': 'off',
+          '@typescript-eslint/no-empty-interface': 'off', // 빈 인터페이스 허용
+          '@typescript-eslint/no-empty-object-type': 'off', // 빈 객체 타입 허용
         },
       },
     ]
+    
+    export default eslintConfig
     
     ```
     
@@ -404,7 +539,7 @@ export default ComponentName
 ## 5. 반응형 디자인 지원 전략
 
 - 기본 개발 화면 크기 고정
-    - **가로 폭(width) : 390px**
+    - **가로 폭(width) : 430px**
     - **세로 길이(height) : 100dvh**
 - “모바일 기준 화면”만 대응
 - PC 환경에서는 화면 중앙에 고정 배치
@@ -436,202 +571,212 @@ next.js 에서는 zero configuration 방법으로 브라우저 지원을 명시�
 }
 ```
 
-
-<details>
-<summary><strong>임시 - Polyfill & SEO</strong></summary>
-
-## Polyfill
-
-- Leafresh 프로젝트는 Next.js 15버전을 사용  
-- Next.js 15 버전은 `fetch`, `Promise`, `URL` 등의 핵심 기능은 자체적으로 polyfill이 가능하기 때문에 필요한 기능이 필요할 때만 자동으로 polyfill이 되도록 설계한다.  
-- 위의 과정을 통해 전역으로 자동 적용되도록 한다.
-
-```bash
-pnpm add core-js
-pnpm add -D @babel/preset-env
-ts
-복사
-편집
-// next.config.mjs
-import { defineConfig } from 'next'
-
-export default defineConfig({
-  webpack(config) {
-    const originalEntry = config.entry;
-    config.entry = async () => {
-      const entries = await originalEntry();
-      if (entries['main-app'] && !entries['main-app'].includes('./src/polyfills.ts')) {
-        entries['main-app'].unshift('./src/polyfills.ts');
-      }
-      return entries;
-    };
-    return config;
-  },
-});
-json
-복사
-편집
-// .babelrc
-{
-  "presets": [
-    [
-      "@babel/preset-env",
-      {
-        "useBuiltIns": "usage",
-        "corejs": {
-          "version": 3,
-          "proposals": true
-        },
-        "loose": true
-      }
-    ],
-    "next/babel"
-  ]
-}
-ts
-복사
-편집
-// src/polyfills.ts
-
-// 배열
-import 'core-js/es/array/includes';
-import 'core-js/es/array/flat';
-import 'core-js/es/array/flat-map';
-
-// 객체
-import 'core-js/es/object/assign';
-import 'core-js/es/object/entries';
-import 'core-js/es/object/values';
-
-// 문자열
-import 'core-js/es/string/starts-with';
-import 'core-js/es/string/ends-with';
-import 'core-js/es/string/includes';
-import 'core-js/es/string/replace-all';
-
-// 데이터 구조
-import 'core-js/es/map';
-import 'core-js/es/set';
-
-// 구형 브라우저 대응 (선택)
-// import 'core-js/es/global-this';
-SEO (임시)
-1. SEO 기본값 세팅
-ts
-복사
-편집
-// src/app/seo/metadata.ts
-import type { Metadata } from 'next';
-
-export const defaultMetadata: Metadata = {
-  title: 'Leafresh | 작은 실천, 큰 변화',
-  description: 'Leafresh는 지속 가능한 삶을 위해 친환경 챌린지를 실천하고 공유하는 커뮤니티 플랫폼입니다.',
-  keywords: ['Leafresh', '환경', '친환경', 'ESG', '지속가능성', '친환경 챌린지', '커뮤니티', '나뭇잎', '나뭇잎 상점'],
-  openGraph: {
-    title: 'Leafresh | 작은 실천, 큰 변화',
-    description: 'Leafresh는 일상 속 친환경 활동을 기록하고 공유하는 공간입니다.',
-    url: 'https://leafresh.site',
-    siteName: 'Leafresh',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Leafresh OpenGraph Image',
+- 임시
+    
+    ## Polyfill
+    
+    - Leafresh 프로젝트는 Next.js 15버전을 사용
+    - Next.js 15 버전은 `fetch`, `Promise`, `URL` 등의 핵심 기능은 자체적으로 polyfill이 가능하기 때문에 필요한 기능이 필요할 때만 자동으로 polyfill이 되도록 설계한다.
+    - 위의 과정을 통해 전역으로 자동 적용되도록 한다.
+    
+    ```bash
+    pnpm add core-js
+    pnpm add -D @babel/preset-env
+    ```
+    
+    ```tsx
+    //next.config.mjs
+    import { defineConfig } from 'next'
+    
+    export default defineConfig({
+      webpack(config) {
+        const originalEntry = config.entry;
+        config.entry = async () => {
+          const entries = await originalEntry();
+          if (entries['main-app'] && !entries['main-app'].includes('./src/polyfills.ts')) {
+            entries['main-app'].unshift('./src/polyfills.ts');
+          }
+          return entries;
+        };
+        return config;
       },
-    ],
-    locale: 'ko_KR',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Leafresh | 작은 실천, 큰 변화',
-    description: 'Leafresh에서 환경을 위한 작은 행동을 함께 기록하세요.',
-    images: ['/og-image.png'],
-  },
-};
-2. 각 페이지에 메타데이터 연결
-ts
-복사
-편집
-import { defaultMetadata } from '@/app/seo/metadata';
-
-export const metadata = {
-  ...defaultMetadata,
-  title: '게시글 목록 | Leafresh',
-  description: 'Leafresh 커뮤니티에서 다양한 환경 챌린지 게시글을 만나보세요.',
-};
-
-export default function PostPage() {
-  return (
-    <GridBox>
-      {/* 게시글 리스트 */}
-    </GridBox>
-  );
-}
-3. 동적 SEO 생성 - generateMetadata()
-ts
-복사
-편집
-import { defaultMetadata } from '@/app/seo/metadata';
-
-export async function generateMetadata({ params }: { params: { postId: string } }) {
-  const res = await fetch(`https://api.leafresh.app/posts/${params.postId}`);
-  const post = await res.json();
-
-  return {
-    title: `${post.title} | Leafresh`,
-    description: post.content.slice(0, 80) + '...',
-    openGraph: {
-      images: [
-        {
-          url: post.imageUrl || '/og-image.png',
-          width: 1200,
-          height: 630,
+    });
+    
+    ```
+    
+    ```tsx
+    //.babelrc
+    {
+      "presets": [
+        [
+          "@babel/preset-env",
+          {
+            "useBuiltIns": "usage",
+            "corejs": {
+              "version": 3,
+              "proposals": true
+            },
+            "loose": true  // 번들 사이즈 감소(번들 최적화)
+          }
+        ],
+        "next/babel"
+      ]
+    }
+    ```
+    
+    ```tsx
+    // src/polyfills.ts
+    
+    //배열 관련
+    import 'core-js/es/array/includes';       // Array.prototype.includes
+    import 'core-js/es/array/flat';            // Array.prototype.flat
+    import 'core-js/es/array/flat-map';        // Array.prototype.flatMap
+    
+    //객체 관련
+    import 'core-js/es/object/assign';         // Object.assign
+    import 'core-js/es/object/entries';        // Object.entries
+    import 'core-js/es/object/values';         // Object.values
+    
+    //문자열 관련
+    import 'core-js/es/string/starts-with';    // String.prototype.startsWith
+    import 'core-js/es/string/ends-with';      // String.prototype.endsWith
+    import 'core-js/es/string/includes';       // String.prototype.includes
+    import 'core-js/es/string/replace-all';    // String.prototype.replaceAll
+    
+    //데이터 구조
+    import 'core-js/es/map';                   // Map
+    import 'core-js/es/set';                   // Set
+    
+    // (선택적) 매우 구형 브라우저 대응할 때만 필요
+    // import 'core-js/es/global-this';        // globalThis (필요 시만)
+    
+    ```
+    
+    ## SEO(임시)
+    
+    1. SEO 기본값 세팅
+    
+    ```tsx
+    // src/app/seo/metadata.ts
+    
+    import type { Metadata } from 'next';
+    
+    export const defaultMetadata: Metadata = {
+      title: 'Leafresh | 작은 실천, 큰 변화',
+      description: 'Leafresh는 지속 가능한 삶을 위해 친환경 챌린지를 실천하고 공유하는 커뮤니티 플랫폼입니다.',
+      keywords: ['Leafresh', '환경', '친환경', 'ESG', '지속가능성', '친환경 챌린지', '커뮤니티', '나뭇잎', '나뭇잎 상점'],
+      openGraph: {
+        title: 'Leafresh | 작은 실천, 큰 변화',
+        description: 'Leafresh는 일상 속 친환경 활동을 기록하고 공유하는 공간입니다.',
+        url: 'https://leafresh.site', // 실제 서비스 도메인
+        siteName: 'Leafresh',
+        images: [
+          {
+            url: '/og-image.png',
+            width: 1200,
+            height: 630,
+            alt: 'Leafresh OpenGraph Image',
+          },
+        ],
+        locale: 'ko_KR',
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Leafresh | 작은 실천, 큰 변화',
+        description: 'Leafresh에서 환경을 위한 작은 행동을 함께 기록하세요.',
+        images: ['/og-image.png'],
+      },
+    };
+    
+    ```
+    
+    1. 각 페이지에 metadata 연결
+    - 예시
+    
+    ```tsx
+    import { defaultMetadata } from '@/app/seo/metadata';
+    
+    export const metadata = {//기본값 가져온 후, 필요한 값 override
+      ...defaultMetadata,
+      title: '게시글 목록 | Leafresh',
+      description: 'Leafresh 커뮤니티에서 다양한 환경 챌린지 게시글을 만나보세요.',
+    };
+    
+    export default function PostPage() {
+      return (
+        <GridBox>
+          {/* 게시글 리스트 */}
+        </GridBox>
+      );
+    }
+    ```
+    
+    1. 동적 SEO 생성 - `generateMetadata()` 사용
+    - 예시
+    
+    ```tsx
+    import { defaultMetadata } from '@/app/seo/metadata';
+    
+    export async function generateMetadata({ params }: { params: { postId: string } }) {
+      const res = await fetch(`https://api.leafresh.app/posts/${params.postId}`);
+      const post = await res.json();
+    
+      return {
+        title: `${post.title} | Leafresh`,
+        description: post.content.slice(0, 80) + '...',
+        openGraph: {
+          images: [
+            {
+              url: post.imageUrl || '/og-image.png',
+              width: 1200,
+              height: 630,
+            },
+          ],
         },
-      ],
-    },
-  };
-}
-
-export default function ParticularPostPage() {
-  return (
-    <div>
-      {/* 게시글 상세 */}
-    </div>
-  );
-}
-4. robots.txt, sitemap 설정
-1. 라이브러리 설치
-bash
-복사
-편집
-pnpm add next-sitemap
-2. 설정 파일 생성 (next-sitemap.config.js)
-js
-복사
-편집
-/** @type {import('next-sitemap').IConfig} */
-module.exports = {
-  siteUrl: 'https://leafresh.app',
-  generateRobotsTxt: true,
-  sitemapSize: 7000,
-  changefreq: 'daily',
-  priority: 0.7,
-  exclude: ['/404', '/500'],
-  robotsTxtOptions: {
-    policies: [
-      { userAgent: '*', allow: '/' },
-    ],
-  },
-};
-3. package.json에 postbuild 스크립트 추가
-json
-복사
-편집
-{
-  "scripts": {
-    "postbuild": "next-sitemap"
-  }
-}```
-</details>
+      };
+    }
+    
+    export default function ParticularPostPage() {
+      return (
+          {/* 게시글 상세 */}
+      );
+    }
+    
+    ```
+    
+    - robots.txt, sitemap 설정
+    1. robots.txt 자동생성용 라이브러리 설치
+        
+        ```bash
+        pnpm add next-sitemap
+        ```
+        
+    2. `root`에 `next-sitemap.config.js` 파일 생성
+    
+    ```tsx
+    /** @type {import('next-sitemap').IConfig} */
+    module.exports = {
+      siteUrl: 'https://leafresh.app', // 실제 운영 도메인
+      generateRobotsTxt: true,          // robots.txt 자동 생성
+      sitemapSize: 7000,                // (선택) sitemap 하나에 몇 개 URL 넣을지
+      changefreq: 'daily',              // (선택) 페이지 업데이트 빈도 (Google에 힌트)
+      priority: 0.7,                    // (선택) 페이지 우선순위
+      exclude: ['/404', '/500'],        // (선택) 크롤링 금지할 경로
+      robotsTxtOptions: {
+        policies: [
+          { userAgent: '*', allow: '/' },     // 모든 봇에게 모든 페이지 허용
+        ],
+      },
+    };
+    ```
+    
+    1. `pakage.json`에 빌드 스크립트 추가
+    
+    ```tsx
+    {
+      "scripts": {
+        "postbuild": "next-sitemap"
+      }
+    }
+    ```

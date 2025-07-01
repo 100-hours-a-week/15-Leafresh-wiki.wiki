@@ -104,6 +104,14 @@
 
 ## 7월 1일 타운홀 미팅 - 주간 발표
 <p>
+  <img src="https://github.com/user-attachments/assets/cb278a77-43f7-40b4-92ed-47a660846fc5" width="400"/>
+  <img src="https://github.com/user-attachments/assets/e53faacc-8ab9-41ea-9671-6d4e95c6676e" width="400"/>
+</p>
+
+<br>
+
+## 7월 8일 타운홀 미팅 - 주간 발표
+<p>
   <img src="" width="400"/>
   <img src="" width="400"/>
 </p>

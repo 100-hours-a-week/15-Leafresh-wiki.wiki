@@ -43,6 +43,7 @@
 
 
 ---
+# 잠깐!
 
 <div align="center">
   <img src="https://github.com/user-attachments/assets/091842b2-b4d5-4900-99d3-eb4c34e7b841" alt="qrcode_leafresh app" />

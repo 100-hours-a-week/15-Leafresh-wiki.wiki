@@ -14,6 +14,10 @@ week | link | week | link | week | link
 
 <br>
 
+## [PL Meeting Preparation](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI:-PL-Meeting-Preparation)
+
+<br>
+
 ## 4월 2일 수요일
 
 stack | note | etc

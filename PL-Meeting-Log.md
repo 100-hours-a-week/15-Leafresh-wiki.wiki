@@ -14,7 +14,7 @@ week | link | week | link | week | link
 
 <br>
 
-## [PL Meeting Preparation](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI:-PL-Meeting-Preparation)
+### [PL Meeting Preparation](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/AI:-PL-Meeting-Preparation)
 
 <br>
 

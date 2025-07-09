@@ -84,11 +84,27 @@
 
 <img width="550" alt="스크린샷 2025-07-09 오전 9 59 25" src="https://github.com/user-attachments/assets/5d6a5a91-8e9b-4c1d-83a7-35e9f38b5e95" />
 
+- 정확도 `75.71% -> 98.68%`로 23%p 이상 향상, 특히 오탐율 0.0% 달성 -> 챌린지 문맥에 맞는 이미지 판단의 안정성 확보
+
+- 프롬프트 정교화(LangChain PromptTemplate 도입) 및 초고해상도 이미지 리사이징 적용 -> LLM 입력의 일관성 확보 + 챌린지 의미 기반 판단 정확도 향상
+
+- 총 76개의 테스트 케이스 중 75개 정상 판별, 과탐율도 `1.32%`로 대폭 개선 -> 기존의 흐릿한 이미지, 불명확한 문구 등의 이슈 대부분 해결 
+
+
 ### 4-2. 챌린지 생성 검열 모델 (Censorship Model)
 
 <img width="550" alt="스크린샷 2025-07-09 오전 10 01 08" src="https://github.com/user-attachments/assets/2c5fe48e-a33b-4ab5-ab87-0bf183ec6aaa" />
 
-- (테스트 결과 2개 삽입 및 간단 설명)
+- MVP Release vs. MVP Refactoring (VertexAI)
+    - Prompt Tuning & Rule-Based Filter (5개) 도입
+    - 정확도 : `66.0% -> 96.0%`로 30%p 향상
+
+- V2 Release vs. V2 Refactoring (HyperCLOVAX-1.5B)
+    - Prompt 질문 형태 변경 및 이분화 & Rule-Based Filter 추가
+    - 정확도 : `66.0% -> 87.27%`로 약 21.3%p 향상
+    - 과탐율 : 34.0% -> 5.45%로 대폭 감소
+
+- `동일 조건의 테스트에서 HyperCLOVAX-1.5B 자체 모델이 87.27%의 정확도 달성, VertexAI의 90.91%와 유사한 성능 확보!`
 
 <br>
 

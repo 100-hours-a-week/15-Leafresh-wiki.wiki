@@ -1,28 +1,55 @@
-## MVP 아키텍처
+## 1. MVP Bigbang AI Architecture
 
-- (간단 설명)
+<img width="1000" alt="MVP_Bigbang_AI아키텍처" src="https://github.com/user-attachments/assets/fb6837d8-5ab1-4531-90e1-27e5d3bfa215" />
 
+- 모델 3개 존재
+
+    - 챌린지 이미지 인증 모델 | Verify Model | VertexAI (Gemini-2.0-flash)
+        - 비동기 API로 통신 + 모델 자체적으로 Task Queue(Cloud Pub/Sub)를 사용하여 메시지 관리
+        - 사용자의 사진은 전달받은 URL을 통해서 GCS에 접근 -> 해당 사진 다운로드 받아서 처리 
+
+    - 챌린지 생성 검열 모델 | Censorship Model | VertexAI (Gemini-2.0-flash)
+        - 동기 API로 통신
+        - 단순히 모든 유사도는 prompt를 통해 VertexAI가 걸러내는 방식
+
+    - 챗봇 모델 | Chatbot Model | VertexAI (Gemini-2.0-flash)
+        - 카테코리 기반으로 3개 추천해주는 API와 자유 채팅으로 3개 추천해주는 API 구현 
+        - LangChain과 RAG를 활용하여 친환경과 관련된 내용 추천 
+
+- (피드백 모델은 나중에 추가)
 <br>
 
-## V2 아키텍처
+## 2. V2 CI/CD AI Architecture
+
+<img width="1000" alt="V2_CI:CD_AI아키텍처" src="https://github.com/user-attachments/assets/27257832-e8c2-4606-b813-c3a7a631fa8e" />
 
 - (추가된 부분 간단 설명)
 
 <br>
 
-## V3 아키텍처
+## 3. V3 Kubernetes AI Architecture
+
+<img width="1000" alt="V3_Kubernetes_AI아키텍처" src="https://github.com/user-attachments/assets/bac96f78-c8ef-45c3-b6d8-00f36aea181c" />
 
 - (추가된 부분 간단 설명)
 
 <br>
 
-## Unit Test Result
+## 4. Unit Test Result
+
+### 4-1. 챌린지 이미지 인증 모델 (Verify Model)
+
+<img width="550" alt="스크린샷 2025-07-09 오전 9 59 25" src="https://github.com/user-attachments/assets/5d6a5a91-8e9b-4c1d-83a7-35e9f38b5e95" />
+
+### 4-2. 챌린지 생성 검열 모델 (Censorship Model)
+
+<img width="550" alt="스크린샷 2025-07-09 오전 10 01 08" src="https://github.com/user-attachments/assets/2c5fe48e-a33b-4ab5-ab87-0bf183ec6aaa" />
 
 - (테스트 결과 2개 삽입 및 간단 설명)
 
 <br>
 
-## Multiprocessing
+## 5. Multiprocessing
 
 - (간단 설명)
 

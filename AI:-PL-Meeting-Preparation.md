@@ -27,9 +27,21 @@
 - 자체모델로 바뀌면서 GPU 서버 2개로 나누어서 운영 
 
 - 모델 4개 존재
+
     - 챌린지 이미지 인증 모델 | Verify Model | LLaVA-13B -> VertexAI (Gemini-2.0-flash)
+        - BE->AI 통신을 API에서 Cloud Pub/Sub을 통신으로 변경
+        - 이벤트 챌린지와 개인 챌린지는 LangChain의 PromptTemplate을 사용하여 미리 저장 -> 요청이 들어오면 key값을 통해 prompt을 찾아서 모델에 삽입
+        - 단체 챌린지에서 인증 요청이 들어올 경우 MongoDB에 해당 챌린지에 대한 Prompt가 있는지 확인 
+            - 있을 경우 : 해당 prompt를 가져와서 모델에 삽입
+            - 없을 경우 : VertexAI를 통해서 인증에 필요한 프롬프트를 만듦 -> MongoDB에 저장하고, 모델에 삽입
 
     - 챌린지 생성 검열 모델 | Censorship Model | Mistral-7B -> HyperCLOVAX-1.5B
+        - HyperCLOVAX 모델로 변경하면서, 프롬프트를 2단계로 변경하여 진행
+        - 진행 과정
+            - Rule-Based Filtering : 사전에 11개 항목 정의
+            - 1차 prompt : 친환경 주제 적합성 판단
+            - Date Filtering : 동일 기간의 기존 챌린지 확인
+            - 2차 prompt : 유사 챌린지 존재 여부 판단 
 
     - 챗봇 모델 | Chatbot Model | Mistral-7B
 
@@ -41,7 +53,8 @@
 
 <img width="1000" alt="V3_Kubernetes_AI아키텍처" src="https://github.com/user-attachments/assets/bac96f78-c8ef-45c3-b6d8-00f36aea181c" />
 
-- (추가된 부분 간단 설명)
+- LLaVA-13B 모델의 서빙 불가능함으로 인해서 GPU 서버 2개에서 'CPU 서버 하나, GPU 서버 하나'로 변경 
+- 모델 4개 존재
 
 <br>
 

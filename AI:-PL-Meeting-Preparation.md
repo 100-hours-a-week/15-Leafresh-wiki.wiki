@@ -7,6 +7,7 @@
     - 챌린지 이미지 인증 모델 | Verify Model | VertexAI (Gemini-2.0-flash)
         - 비동기 API로 통신 + 모델 자체적으로 Task Queue(Cloud Pub/Sub)를 사용하여 메시지 관리
         - 사용자의 사진은 전달받은 URL을 통해서 GCS에 접근 -> 해당 사진 다운로드 받아서 처리 
+        - Pub/Sub을 사용하면서 Worker가 상시 돌아가야했는데, 파이썬의 멀티 스레딩을 사용하여 백그라운드 처리
 
     - 챌린지 생성 검열 모델 | Censorship Model | VertexAI (Gemini-2.0-flash)
         - 동기 API로 통신
@@ -23,7 +24,16 @@
 
 <img width="1000" alt="V2_CI:CD_AI아키텍처" src="https://github.com/user-attachments/assets/27257832-e8c2-4606-b813-c3a7a631fa8e" />
 
-- (추가된 부분 간단 설명)
+- 자체모델로 바뀌면서 GPU 서버 2개로 나누어서 운영 
+
+- 모델 4개 존재
+    - 챌린지 이미지 인증 모델 | Verify Model | LLaVA-13B -> VertexAI (Gemini-2.0-flash)
+
+    - 챌린지 생성 검열 모델 | Censorship Model | Mistral-7B -> HyperCLOVAX-1.5B
+
+    - 챗봇 모델 | Chatbot Model | Mistral-7B
+
+    - 피드백 모델 | Feedback Model | Mistral-7B
 
 <br>
 

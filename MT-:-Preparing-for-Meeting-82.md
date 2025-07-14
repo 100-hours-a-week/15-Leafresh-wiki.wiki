@@ -53,4 +53,4 @@
 | FE | 1. 힙 메모리 OOM 해결 <br> 2. 렌더링 최적화 <br> 3. 번들링 최적화 | 1. 1일 <br> 2. 3~4일 <br> 3. 3일 |
 | BE |  |  |
 | AI |  |  |
-| CL | 1. Helm으로 서비스 템플릿을 구성, Argo CD로 GitOps 기반 자동 배포 |  |
+| CL | 1. Helm 서비스 템플릿 구성, Argo CD GitOps 기반 자동 배포 |  |

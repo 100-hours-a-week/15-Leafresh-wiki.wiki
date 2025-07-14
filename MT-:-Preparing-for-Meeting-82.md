@@ -52,6 +52,6 @@
 | stack | Sprint 8 목표 | 예상 소요 기간 |
 |--|--|--|
 | FE | 1. 힙 메모리 OOM 해결 <br> 2. 렌더링 최적화 <br> 3. 번들링 최적화 | 1. 1일 <br> 2. 3~4일 <br> 3. 3일 |
-| BE |  |  |
+| BE | 1. 타임딜 구매 로직 동시성 테스트 <br> 2. 동시 구매 시 분산락/캐시 동기화 안정성 검증 <br> 3. GCP → AWS 이전 (RDS, S3, SQS 등)  | 1,2. 2일 <br> 3. 병렬 작업 |
 | AI | 1. GCP -> AWS (Cloud Pub/Sub -> SQS + SNS, GCS -> S3) <br> 2. AWS 연동 테스트 진행 | 1. 1-2일 <br> 2. 1일 |
 | CL | 1. Helm 서비스 템플릿 구성, Argo CD GitOps 기반 자동 배포 |  |

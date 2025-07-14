@@ -11,7 +11,7 @@
 | FE | 1. SSR 이후 불필요한 Refetching 제거 <br> 2. 특가간 발생한 에러 핸들링 <br> 3. 타임딜 시작 가이드라인 제공  | 1. 로그인 필요 경로의 인증 여부 확인 로직을 클라이언트 -> 미들웨어로 변경 <br> 2. 힙 메모리가 OOM되는 이슈 |
 | BE |  |  |
 | AI |  |  |
-| CL | 1. Prometheus + Grafana 모니터링 시스템 구축  <br> 2. PROD 환경 CI/CD 파이프라인 수정 <br> 3. AWS 인프라 구축 | 1. Pub/Sub 메시지 흐름에 대한 모니터링 연동 |
+| CL | 1. Prometheus + Grafana 모니터링 시스템 구축  <br> 2. PROD 환경 CI/CD 파이프라인 수정 <br> 3. AWS 인프라 구축 (EC2, SQS, SNS, S3, CloudWatch, ACM)  | 1. Pub/Sub 메시지 흐름에 대한 모니터링 연동 |
 
 <br>
 

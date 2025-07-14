@@ -8,7 +8,7 @@
 
 | stack | 완료한 작업 (Done) | 미완료 작업 (Not Done) |
 |--|--|--|
-| FE | 1. SSR 이후 불필요한 Refetching 제거 <br> 2. 특가간 발생한 에러 핸들링 <br> 3. 타임딜 시작 가이드라인 제공  | 1. 로그인 필요 경로의 인증 여부 확인 로직을 클라이언트 -> 미들웨어로 변경 <br> 2. 렌더링 최적화 |
+| FE | 1. SSR 이후 불필요한 Refetching 제거 <br> 2. 특가간 발생한 에러 핸들링 <br> 3. 타임딜 시작 가이드라인 제공  | 1. 로그인 필요 경로의 인증 여부 확인 로직을 클라이언트 -> 미들웨어로 변경 <br> 2. 힙 메모리가 OOM되는 이슈 |
 | BE |  |  |
 | AI |  |  |
 | CL |  |  |
@@ -23,7 +23,12 @@
 
 <img width="228" height="517" alt="image" src="https://github.com/user-attachments/assets/2baec576-7e16-473c-8fbd-56eda20ae61e" />
 
-2. 
+2. SSR 이후 클라이언트에서 정보 재요청 보내는 경우 핸들링
+
+`prefetchQuery`로 데이터를 SSR을 구현하여, 데이터를 불러왔음에도 불구하고 클라이언트에서 데이터를 재요청하는 오류 해결
+
+[트러블 슈팅 내용](https://github.com/100-hours-a-week/15-Leafresh-wiki/issues/98)
+
 
 **BE**
 
@@ -39,7 +44,7 @@
 
 | stack | Sprint 8 목표 | 예상 소요 기간 |
 |--|--|--|
-| FE |  |  |
+| FE | 1. 힙 메모리 OOM 해결 <br> 2. 렌더링 최적화 <br> 3. 번들링 최적화 | 1. 1일 <br> 2. 3~4일 <br> 3. 3일 |
 | BE |  |  |
 | AI |  |  |
 | CL |  |  |

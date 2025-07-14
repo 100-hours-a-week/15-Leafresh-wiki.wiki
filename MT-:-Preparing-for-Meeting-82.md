@@ -11,7 +11,7 @@
 | FE | 1. SSR 이후 불필요한 Refetching 제거 <br> 2. 특가간 발생한 에러 핸들링 <br> 3. 타임딜 시작 가이드라인 제공  | 1. 로그인 필요 경로의 인증 여부 확인 로직을 클라이언트 -> 미들웨어로 변경 <br> 2. 힙 메모리가 OOM되는 이슈 |
 | BE |  |  |
 | AI |  |  |
-| CL |  |  |
+| CL | 1. Prometheus + Grafana 모니터링 시스템 구축  <br> 2. PROD 환경 CI/CD 파이프라인 수정 | 1. Pub/Sub 메시지 흐름에 대한 모니터링 연동 |
 
 <br>
 
@@ -35,6 +35,11 @@
 **AI**
 
 **CL**
+## Prometheus와 Grafana를 연동해 모니터링 시스템 구축
+<img width="1512" height="598" alt="스크린샷 2025-07-14 오후 9 22 20" src="https://github.com/user-attachments/assets/f1d6d094-35df-4290-a9b6-39046378ed40" />
+<img width="1078" height="688" alt="스크린샷 2025-07-14 오후 9 24 09" src="https://github.com/user-attachments/assets/2055385d-7145-4c41-9d51-ee012fee9d0c" />
+<img width="1260" height="684" alt="스크린샷 2025-07-14 오후 9 27 06" src="https://github.com/user-attachments/assets/d8f55e0a-9233-4eb6-a723-83d3dc664b5b" />
+
 
 <br>
 

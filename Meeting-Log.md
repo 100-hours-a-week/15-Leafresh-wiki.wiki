@@ -10,7 +10,7 @@ no | sprint | date | document | no | sprint | date | document
 7 | 5-2 | 6월 5일 목요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-5%E2%80%902) | 8 | 5-3 | 6월 10일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-5%E2%80%903)
 9 | 6-1 | 6월 17일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-6%E2%80%901) | 10 | 6-2 | 6월 24일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-6%E2%80%902)
 11 | 7 | 7월 1일 화요일 |[타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-7)| 12 | 8-1 | 7월 8일 화요일 | [타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-8)
-13 | 8-2 | 7월 15일 화요일 |[타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-8-1)| 14 |  |  | 
+13 | 8-2 | 7월 15일 화요일 |[타운홀 주간 발표](https://github.com/100-hours-a-week/15-Leafresh-wiki/wiki/MT-:-Preparing-for-Meeting-82)| 14 |  |  | 
 
 <br><br>
 

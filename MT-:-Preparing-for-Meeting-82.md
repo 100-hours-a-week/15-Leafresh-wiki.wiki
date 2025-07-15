@@ -29,6 +29,16 @@
 
         [트러블 슈팅 내용](https://github.com/100-hours-a-week/15-Leafresh-wiki/issues/98)
 
+[이전 - 32번 클라이언트 요청 존재]
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/fe1121b6-46c2-4e75-a07f-e2761bed1001" />
+
+
+[이후 - 32번 클라이언트 요청 삭제]
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/f4fd4b39-217d-4b7a-8127-8db031f8721f" />
+
+
 
 ### BE
 

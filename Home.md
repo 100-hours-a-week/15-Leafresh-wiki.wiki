@@ -48,7 +48,7 @@ wren.kim(김시은) | BE | DB·API 설계, 백엔드 전 개발
 FE | TypeScript 5, Next.js 15, Tanstack Query 5, Emotion 11, zustand 5, Chakra-UI 3, LucideIcon 0.488.0, pnpm 10, es-toolkit 1.35.0, date-fns 4.1.0, React-Hook-Form 7, zod 3, (Devdependencies: eslint 9, prettier 3, husky 9, Vitest 3.1.1, React Testing Library 16.3.0)
 BE | Java 21, Spring Boot 3.4.5, MySQL 8.0.41, Redis (Jedis, RedisBloom), JPA (Hibernate), Spring Data JPA, QueryDSL, Spring Security, OAuth2 Client (Kakao Login), JWT, ShedLock, JUnit5, Mockito, Testcontainers, SigNoz
 AI | python v3.12.7, Google Vertex AI SDK - Gemini-1.5-flash, FastAPI v0.115.8, uvicorn v0.34.0, LangChain v0.1.17, RAG, QdrantDB etc.
-CL | AWS-EC2, EKS, ECS, RDS, Terraform, GitHub Actions, Nginx 1.24.0, etc. 
+CL | Terraform, AWS (VPC, NAT Gateway, EC2, SQS, SNS, EKS, S3, Route53, ACM, ASG, ALB, IAM, RDS), GCP (GCE, GCS, Cloud DNS, Secret Manager, Pub/Sub, Cloud CDN, LB, MIG, IAM, Instance Template, Cloud SQL), K8s, Docker, Github Actions, ArgoCD, Helm, Prometheus, Grafana, Loki, Nginx 1.24.0, etc. 
 <br>
 
 ## 주요 기능

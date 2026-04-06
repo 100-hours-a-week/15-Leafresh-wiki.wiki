@@ -56,112 +56,91 @@ graph LR
 #### 4.1. 임베딩 모델 성능 비교
 > "메모리 모드"QdrantDB로 실험 진행하였음 <br>
 > Qdrant에서 사용하는 벡터 유사도(HNSW + cosine/dot 등)는 동일하게 동작함. 즉, 검색 결과는 서버 모드와 같음
+> 기존 영어 기반 모델에서 벗어나 한국어 특화 Bi-Encoder 모델들을 비교 대상으로 선정하였으며,
+> 검색 결과의 품질을 객관적으로 검증하기 위해 Cross-Encoder(bongsoo/kpf-cross-encoder-v1) 모델을 '심판'으로 활용하여 시멘틱 정확도를 측정함.
 <br>
 
 - 실행 코드
-
+상세 실험 과정 및 원본 코드는 [[Google Colab 링크](https://colab.research.google.com/drive/169mV78CB6ukCpBKgLE3Mwud-jZDlD6jj?usp=sharing)]에서 확인 가능합니다.
 ```python
 import time
+import pandas as pd
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Qdrant
 from langchain.schema import Document
-from sentence_transformers.util import cos_sim
-from sentence_transformers import SentenceTransformer
-import pandas as pd
+from sentence_transformers import CrossEncoder
 
-# 모델 리스트
+# 1. 테스트 모델 리스트 (한국어 특화 및 다국어 모델)
 embedding_models = [
-    "all-MiniLM-L6-v2",
-    "multi-qa-MiniLM-L6-cos-v1",
-    "multi-qa-mpnet-base-dot-v1",
-    "intfloat/e5-base-v2",
-    "BAAI/bge-small-en-v1.5"
+    "jhgan/ko-sroberta-multitask",
+    "snunlp/KR-SBERT-V40K-klueNLI-augSTS",
+    "BAAI/bge-m3",
+    "intfloat/multilingual-e5-large"
 ]
 
-# 테스트 문서
-texts = [
-    "플라스틱을 줄이기 위해 텀블러를 사용하자.",
-    "걷기나 자전거를 통해 탄소중립을 실천하자.",
-    "에너지 절약을 위해 전등을 끄는 습관을 들이자.",
-    "제로웨이스트 실천을 위해 다회용기를 사용하자.",
-    "비건 식단을 통해 기후변화에 대응하자.",
-]
+# 2. '심판' 모델 설정 (검색 결과의 의미론적 정확도 측정)
+cross_encoder = CrossEncoder('bongsoo/kpf-cross-encoder-v1')
 
-# 사용자 질문
+# 테스트 데이터 및 질문
+texts = ["플라스틱을 줄이기 위해 텀블러를 사용하자.", "걷기나 자전거를 통해 탄소중립을 실천하자.", ...]
 query = "앉아서 일하는 사무직이 환경을 위해 실천할 수 있는 챌린지는?"
 
-# 결과 저장
 results = []
 
-# 실험 시작
 for model_name in embedding_models:
-    print(f"\n[모델] {model_name}")
-    
-    # 1. 임베딩 객체 생성 + 속도 측정
+    # A. 임베딩 및 검색 속도 측정
     start_time = time.time()
     embeddings = HuggingFaceEmbeddings(model_name=model_name)
-    raw_model = SentenceTransformer(model_name)
-    query_vec = raw_model.encode(query, convert_to_tensor=True)
-    encode_time = time.time() - start_time
-
-    # 2. Qdrant 벡터스토어 (메모리)
+    
     qdrant = Qdrant.from_documents(
-        documents=[Document(page_content=t) for t in texts],
-        embedding=embeddings,
-        collection_name="test-collection",
+        [Document(page_content=t) for t in texts],
+        embeddings,
         location=":memory:"
     )
-
-    # 3. RAG 검색
+    
     retriever = qdrant.as_retriever(search_kwargs={"k": 3})
     docs = retriever.invoke(query)
+    elapsed_time = time.time() - start_time
 
-    # 4. 유사도 계산
-    sim_score = 0
-    for doc in docs:
-        doc_vec = raw_model.encode(doc.page_content, convert_to_tensor=True)
-        sim_score += float(cos_sim(query_vec, doc_vec)[0][0])
-    avg_sim = sim_score / len(docs)
+    # B. Cross-Encoder를 이용한 결과 품질 검증 (Semantic Accuracy)
+    # 질문과 검색된 문서 쌍을 입력하여 정밀 점수 계산
+    pairs = [[query, doc.page_content] for doc in docs]
+    scores = cross_encoder.predict(pairs)
+    avg_semantic_score = scores.mean()
 
-    # 5. 결과 저장
     results.append({
         "모델명": model_name,
-        "평균 유사도": round(avg_sim, 4),
-        "임베딩 속도 (s)": round(encode_time, 4),
-        "상대 성능": ""
+        "시멘틱 정확도": round(avg_semantic_score, 4),
+        "소요 시간(s)": round(elapsed_time, 4),
+        "효율성 점수": round(avg_semantic_score / elapsed_time, 2)
     })
 
-# 결과 정리
-df = pd.DataFrame(results)
-df["상대 성능"] = (
-    df["평균 유사도"] / df["임베딩 속도 (s)"]
-).apply(lambda x: round(x, 2))
-df = df.sort_values(by="상대 성능", ascending=False)
-
-import IPython
-IPython.display.display(df)
+# 결과 출력
+df = pd.DataFrame(results).sort_values(by="효율성 점수", ascending=False)
+display(df)
 ```
 <br>
 
 - 실행 결과
 
-<img width="850" alt="Image" src="https://github.com/user-attachments/assets/fae13586-7f2a-43e4-9b40-f88e49767f79" />
+<img width="80%" alt="image" src="https://github.com/user-attachments/assets/15dfd803-771d-4349-9afd-0dc7dfe8f578"/>
 
 <br>
 
-| Rank | Model Name                 | Avg. Similarity | Embedding Time (s) | Efficiency Score |
-|------|----------------------------|------------------|---------------------|------------------|
-| 1    | multi-qa-mpnet-base-dot-v1 | 0.8174           | 5.4485              | 0.15             |
-| 2    | BAAI/bge-small-en-v1.5     | 0.8659           | 5.9381              | 0.15             |
-| 3    | intfloat/e5-base-v2        | 0.8858           | 6.4884              | 0.14             |
-| 4    | multi-qa-MiniLM-L6-cos-v1  | 0.7737           | 6.0615              | 0.13             |
-| 5    | all-MiniLM-L6-v2           | 0.6824           | 7.0033              | 0.10             |
+Rank | Model Name | Semantic Accuracy (CE) | Embedding Time (s) | Relative Performance
+-- | -- | -- | -- | --
+1 | jhgan/ko-sroberta-multitask | 0.3979 | 3.1393 | 12.67
+2 | snunlp/KR-SBERT-V40K-klueNLI-augSTS | 0.3958 | 3.1375 | 12.62
+3 | distiluse-base-multilingual-cased-v1 | 0.2627 | 3.3008 | 7.96
+4 | intfloat/multilingual-e5-large | 0.3958 | 6.2952 | 6.29
+5 | BAAI/bge-m3 | 0.3124 | 7.3934 | 4.23
 
 - 결론 요약
-  - intfloat/e5-base-v2: 가장 높은 유사도(0.8858)이지만, 속도가 다소 느림
-  - BAAI/bge-small-en-v1.5: 유사도(0.8659)도 높고 속도(5.93초)도 상대적으로 빠르며, 정확도-속도 균형이 가장 우수
-  - all-MiniLM-L6-v2: 속도는 빠르지만 유사도가 낮아, 정밀한 추천에는 부적합
-  - 따라서 RAG 기반 추천 시스템의 임베딩 모델로는 BAAI/bge-small-en-v1.5 선택 
+  - 최우수 모델 선정: **jhgan/ko-sroberta-multitask**가 시멘틱 정확도(0.3979)와 임베딩 속도(3.14초) 모두에서 가장 우수한 균형을 보임.
+  - 한국어 성능 우위: 기존 e5나 bge 같은 다국어 모델보다 한국어 특화 모델인 ko-sroberta와 KR-SBERT가 훨씬 빠른 속도와 높은 효율성을 기록함.
+  - 속도 차이: ko-sroberta는 bge-m3 대비 약 2.3배 빠른 임베딩 속도를 보여 실시간 추천 시스템에 가장 적합함.
+  - 최종 결정: RAG 기반 추천 시스템의 임베딩 모델로 **jhgan/ko-sroberta-multitask**를 채택함.
+
 <br>
 
 #### 4.2. 임베딩 생성 및 인덱싱
@@ -174,7 +153,7 @@ documents = TextLoader("challenge_docs.txt").load()
 splitter = CharacterTextSplitter(chunk_size=500, chunk_overlap=50)
 docs = splitter.split_documents(documents)
 
-embedding_fn = SentenceTransformerEmbeddings(model_name="BAAI/bge-small-en-v1.5")
+embedding_fn = SentenceTransformerEmbeddings(model_name="jhgan/ko-sroberta-multitask")
 vectorstore = Qdrant(
   collection_name="challenge-collection",
   embedding_function=embedding_fn,

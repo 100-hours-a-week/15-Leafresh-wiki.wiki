@@ -123,7 +123,9 @@ display(df)
 
 - 실행 결과
 
+<p align="center">
 <img width="80%" alt="image" src="https://github.com/user-attachments/assets/15dfd803-771d-4349-9afd-0dc7dfe8f578"/>
+</p>
 
 <br>
 
